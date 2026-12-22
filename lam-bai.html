@@ -575,12 +575,23 @@
       veCongThuc(document.getElementById("phieu-hs"));
 
       const lopGhi = document.getElementById("lop-hoc").value.trim();
-      await sb.from("bai_lam").insert({
+      const rowData = {
         de_thi_id: de.id,
         ho_ten: document.getElementById("ho-ten").value.trim(),
         lop_hoc: lopGhi ? `${lopGhi} (Mã ${maDe})` : `Mã ${maDe}`,
         so_dung: soDung, tong_cau: tongTN, diem, file_tu_luan: uploadedFiles
-      });
+      };
+      let { error: insErr } = await sb.from("bai_lam").insert(rowData);
+      if (insErr && /file_tu_luan/i.test(insErr.message || "")) {
+        const { file_tu_luan, ...fallbackRow } = rowData;
+        const retry = await sb.from("bai_lam").insert(fallbackRow);
+        insErr = retry.error;
+      }
+      if (insErr) {
+        kqBox.innerHTML += `<p style="margin:6px 0 0;color:#b91c1c;font-weight:700;">⚠️ Chưa lưu được điểm lên máy chủ: ${esc(insErr.message)}</p>`;
+      } else {
+        kqBox.innerHTML += `<p style="margin:6px 0 0;color:#15803d;font-weight:600;">✓ Đã lưu bài làm &amp; điểm lên hệ thống giáo viên.</p>`;
+      }
     }
 
     taiDe();

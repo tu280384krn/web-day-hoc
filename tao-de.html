@@ -1215,6 +1215,14 @@
     let allDeCache = [], allBaiLamCache = [];
     const ESSAY_KEY = "diem_tu_luan_v1";
 
+    function tachLopVaMa(row) {
+      const raw = String(row.lop_hoc || "").trim();
+      const m = raw.match(/^(.*?)\s*\(Mã\s*([^)]+)\)$/i);
+      if (m) return { lop: m[1].trim() || "-", ma: row.ma_de || m[2].trim() };
+      const m2 = raw.match(/^Mã\s*(.+)$/i);
+      if (m2) return { lop: "-", ma: row.ma_de || m2[1].trim() };
+      return { lop: raw || "-", ma: row.ma_de || "-" };
+    }
     function docDiemTLMap() {
       try { return JSON.parse(localStorage.getItem(ESSAY_KEY) || "{}"); } catch { return {}; }
     }
@@ -1247,9 +1255,9 @@
       }
       curDiemRows = data || [];
       const lopSel = document.getElementById("loc-lop");
-      const lops = [...new Set(curDiemRows.map(r => (r.lop_hoc || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
+      const lops = [...new Set(curDiemRows.map(r => tachLopVaMa(r).lop).filter(l => l && l !== "-"))].sort((a, b) => a.localeCompare(b, "vi"));
       lopSel.innerHTML = `<option value="">Tất cả lớp (${curDiemRows.length})</option>` + lops.map(l => {
-        const cnt = curDiemRows.filter(r => (r.lop_hoc || "").trim() === l).length;
+        const cnt = curDiemRows.filter(r => tachLopVaMa(r).lop === l).length;
         return `<option value="${esc(l)}">${esc(l)} (${cnt})</option>`;
       }).join("");
       document.getElementById("tim-hs").value = "";
@@ -1263,7 +1271,7 @@
       const sortBy = document.getElementById("sap-xep-diem").value;
       const mapTL = docDiemTLMap();
       let rows = curDiemRows.filter(r => {
-        if (lop && (r.lop_hoc || "").trim() !== lop) return false;
+        if (lop && tachLopVaMa(r).lop !== lop) return false;
         if (kw && !String(r.ho_ten || "").toLowerCase().includes(kw)) return false;
         return true;
       });
@@ -1316,8 +1324,8 @@
           return `<tr>
             <td>${i + 1}</td>
             <td><strong>${esc(r.ho_ten)}</strong></td>
-            <td>${esc(r.lop_hoc)}</td>
-            <td>${esc(r.ma_de || "-")}</td>
+            <td>${esc(tachLopVaMa(r).lop)}</td>
+            <td>${esc(tachLopVaMa(r).ma)}</td>
             <td>${r.so_dung}/${r.tong_cau}</td>
             <td>${r.diem}</td>
             <td><input type="text" inputmode="decimal" value="${tlVal}" placeholder="0" onchange="luuDiemTL(${r.id}, this.value)" style="width:54px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px;text-align:center;"></td>
@@ -1373,14 +1381,18 @@
       const box = document.getElementById("khu-so-tong-hop");
       box.classList.remove("hidden");
       document.getElementById("bang-so-tong-hop").innerHTML = "<p>Đang tổng hợp dữ liệu từ tất cả đề...</p>";
-      const [{ data: dsDe }, { data: dsBai }] = await Promise.all([
+      const [{ data: dsDe, error: errDe }, { data: dsBai, error: errBai }] = await Promise.all([
         sb.from("de_thi").select("id, tieu_de, created_at").order("created_at", { ascending: true }),
         sb.from("bai_lam").select("*").order("created_at", { ascending: true })
       ]);
+      if (errDe || errBai) {
+        document.getElementById("bang-so-tong-hop").innerHTML = `<p style="color:#b91c1c;font-weight:600;">Lỗi tải dữ liệu Supabase: ${esc((errDe || errBai).message)}</p>`;
+        return;
+      }
       allDeCache = dsDe || [];
       allBaiLamCache = dsBai || [];
       const lopSel = document.getElementById("tong-hop-lop");
-      const lops = [...new Set(allBaiLamCache.map(r => (r.lop_hoc || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
+      const lops = [...new Set(allBaiLamCache.map(r => tachLopVaMa(r).lop).filter(l => l && l !== "-"))].sort((a, b) => a.localeCompare(b, "vi"));
       lopSel.innerHTML = `<option value="">Tất cả lớp</option>` + lops.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
       renderSoDiemTongHop();
       box.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1389,11 +1401,12 @@
     function buildSoDiemMatrix() {
       const lop = document.getElementById("tong-hop-lop").value;
       const mapTL = docDiemTLMap();
-      const filtered = allBaiLamCache.filter(r => !lop || (r.lop_hoc || "").trim() === lop);
+      const filtered = allBaiLamCache.filter(r => !lop || tachLopVaMa(r).lop === lop);
       const stuMap = new Map();
       filtered.forEach(r => {
-        const key = `${String(r.lop_hoc || "").trim().toUpperCase()}__${String(r.ho_ten || "").trim().toLowerCase()}`;
-        if (!stuMap.has(key)) stuMap.set(key, { ho_ten: r.ho_ten || "", lop_hoc: r.lop_hoc || "", scores: {} });
+        const info = tachLopVaMa(r);
+        const key = `${info.lop.toUpperCase()}__${String(r.ho_ten || "").trim().toLowerCase()}`;
+        if (!stuMap.has(key)) stuMap.set(key, { ho_ten: r.ho_ten || "", lop_hoc: info.lop, scores: {} });
         const tong = layDiemTong(r, mapTL);
         const cur = stuMap.get(key).scores[r.de_thi_id];
         // Nếu học sinh nộp nhiều lần cùng đề, giữ điểm cao nhất
