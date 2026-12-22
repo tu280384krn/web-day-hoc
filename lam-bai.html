@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Làm Bài Trực Tuyến</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Be Vietnam Pro", Arial, sans-serif; background: #f4f7fb; margin: 0; padding: 14px; color: #0f172a; line-height: 1.5; }
+    .start-box { max-width: 520px; margin: 40px auto; background: #fff; padding: 26px; border-radius: 16px; box-shadow: 0 6px 24px rgba(15,23,42,0.08); border: 1px solid #e2e8f0; }
+    .timer { position: sticky; top: 8px; background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 12px; z-index: 20; flex-wrap: wrap; }
+    .ma-de-badge { background: #2563eb; color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px; }
+    .split { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+    .cards-wrap { max-width: 860px; margin: 0 auto; }
+
+    /* Khung đề đã đảo (Chế độ 1: Hiển thị cả đề đã đảo bên trái) */
+    .paper-panel { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 22px 24px; max-height: calc(100vh - 96px); overflow-y: auto; }
+    .paper-head { text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 16px; }
+    .paper-head h3 { margin: 0 0 4px; font-size: 18px; }
+    .paper-head p { margin: 0; font-size: 13.5px; color: #475569; }
+    .paper-q { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed #e2e8f0; font-size: 15.5px; line-height: 1.55; }
+    .paper-q .stem { white-space: pre-line; margin-bottom: 6px; }
+    .paper-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; padding-left: 10px; font-size: 15px; }
+    @media (max-width: 640px) { .paper-opts { grid-template-columns: 1fr; } }
+    .paper-tf-list { padding-left: 14px; font-size: 15px; }
+    .paper-tf-list div { margin: 3px 0; }
+
+    .sheet-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; max-height: calc(100vh - 96px); overflow-y: auto; }
+    .cards-wrap .sheet-panel { max-height: none; padding: 18px; }
+    @media (max-width: 900px) { .paper-panel, .sheet-panel { max-height: none; } }
+
+    .part-title { background: #eff6ff; color: #1e3a8a; border-left: 4px solid #2563eb; padding: 9px 12px; border-radius: 8px; font-weight: 700; font-size: 14.5px; margin: 16px 0 10px; }
+    .mcq-wrap { border-bottom: 1px solid #f1f5f9; padding: 7px 8px; border-radius: 7px; }
+    .mcq-wrap.dung { background: #dcfce7; }
+    .mcq-wrap.sai { background: #fee2e2; }
+    .mcq-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; gap: 8px; }
+    .mcq-opts { display: flex; gap: 6px; }
+    .bubble { width: 32px; height: 32px; border-radius: 999px; border: 1.5px solid #94a3b8; background: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .bubble.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+    /* Giao diện Chế độ 2: Cắt từng câu cỡ chữ lớn */
+    .q-card { border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; background: #fff; }
+    .q-card.dung { border-color: #22c55e; background: #f0fdf4; }
+    .q-card.sai { border-color: #ef4444; background: #fef2f2; }
+    .q-stem { font-size: 18px; font-weight: 500; color: #0f172a; margin-bottom: 12px; white-space: pre-line; line-height: 1.58; }
+    .q-num { font-weight: 800; color: #1d4ed8; }
+    .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 640px) { .opt-grid { grid-template-columns: 1fr; } }
+    .opt-btn { display: flex; align-items: flex-start; gap: 10px; text-align: left; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; background: #fff; font-size: 16.5px; font-family: inherit; cursor: pointer; color: #0f172a; line-height: 1.45; }
+    .opt-btn:hover:not(:disabled) { border-color: #2563eb; background: #eff6ff; }
+    .opt-btn.active { border-color: #2563eb; background: #2563eb; color: #fff; }
+    .opt-btn.active .opt-letter { background: rgba(255,255,255,0.22); color: #fff; border-color: rgba(255,255,255,0.5); }
+    .opt-letter { min-width: 28px; height: 28px; border-radius: 999px; border: 1.5px solid #94a3b8; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
+    .tf-card-big { border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; background: #fff; }
+    .tf-item-big { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid #e2e8f0; margin-top: 8px; font-size: 16.5px; flex-wrap: wrap; }
+    .tf-item-big.dung { background: #dcfce7; border-color: #86efac; }
+    .tf-item-big.sai { background: #fee2e2; border-color: #fca5a5; }
+    .tf-choices { display: flex; gap: 12px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+    .tf-choices input { transform: scale(1.15); margin-right: 4px; }
+
+    .exp { font-size: 13.5px; color: #1e293b; margin-top: 8px; background: #f8fafc; border-left: 3px solid #2563eb; padding: 8px 10px; border-radius: 6px; }
+    .tf-card { border: 1px solid #e2e8f0; border-radius: 9px; padding: 8px 10px; margin-bottom: 8px; font-size: 13.5px; }
+    .tf-item { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px; border-radius: 6px; }
+    .tf-item.dung { background: #dcfce7; }
+    .tf-item.sai { background: #fee2e2; }
+    .essay-upload { border: 1.5px dashed #a78bfa; background: #f5f3ff; border-radius: 10px; padding: 14px; text-align: center; font-size: 13.5px; }
+    input[type="text"] { width: 100%; padding: 11px 13px; border: 1.5px solid #cbd5e1; border-radius: 9px; margin: 5px 0 8px; font-size: 15.5px; font-family: inherit; }
+    .btn-main { background: #2563eb; color: #fff; border: none; padding: 13px 18px; border-radius: 10px; font-size: 15.5px; font-weight: 700; cursor: pointer; width: 100%; font-family: inherit; margin-top: 10px; }
+    .btn-sub { background: #7c3aed; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .ket-qua { background: #eff6ff; border: 1.5px solid #93c5fd; padding: 14px; border-radius: 12px; text-align: center; margin-bottom: 12px; }
+    .warn-box { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; padding: 14px; border-radius: 10px; font-size: 14px; }
+    .inline-media { max-width: 100%; max-height: 280px; vertical-align: middle; margin: 4px 2px; border-radius: 6px; }
+    .katex { font-size: 1.06em; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div id="loading" style="text-align:center;padding:40px;font-weight:600;">Đang tải đề thi...</div>
+
+  <div id="start-box" class="start-box hidden">
+    <h2 id="de-title" style="margin-top:0;"></h2>
+    <p id="de-meta" style="color:#475569;font-size:14px;"></p>
+    <label><strong>Họ và tên học sinh</strong></label>
+    <input type="text" id="ho-ten" placeholder="Nhập họ tên đầy đủ">
+    <label><strong>Lớp</strong></label>
+    <input type="text" id="lop-hoc" placeholder="Ví dụ: 11A1">
+    <button class="btn-main" onclick="batDau()">Bắt đầu làm bài (tạo mã đề riêng)</button>
+  </div>
+
+  <div id="quiz-box" class="hidden">
+    <div class="timer">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span id="hs-info"></span>
+        <span id="ma-de-badge" class="ma-de-badge"></span>
+      </div>
+      <span id="dong-ho">00:00</span>
+    </div>
+
+    <div id="layout-root" class="split">
+      <!-- Chế độ 1: Chỉ hiển thị ĐỀ ĐÃ ĐẢO (không hiển thị đề gốc) -->
+      <div id="paper-panel" class="paper-panel hidden"></div>
+
+      <div class="sheet-panel">
+        <div id="ket-qua" class="ket-qua hidden"></div>
+        <div id="phieu-hs"></div>
+        <button id="btn-nop" class="btn-main" onclick="nopBai()">Nộp bài &amp; Chấm điểm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const deId = new URLSearchParams(location.search).get("id");
+    const ABCD = ["A", "B", "C", "D"];
+    const CH2 = ["a", "b", "c", "d"];
+    let de = null, sheet = null, daNop = false, timerId = null, isCardsMode = false, maDe = "";
+    // order*: thứ tự câu hỏi đã đảo (chỉ số gốc)
+    // mcqOptOrder[origIdx]: mảng hoán vị 4 phương án A/B/C/D (chỉ số gốc 0..3)
+    // tfOptOrder[origIdx]: mảng hoán vị 4 ý a/b/c/d (chỉ số gốc 0..3)
+    let orderMcq = [], orderTf = [], orderShort = [];
+    let mcqOptOrder = [], tfOptOrder = [];
+    let hsMcq = [], hsTf = [], essayFiles = [];
+
+    function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function suaLoiTex(str) {
+      let s = String(str || "");
+      // Sửa lỗi \text{\lim...} hoặc \text{...} chứa lệnh toán (giữ nguyên các đề đã tải lên trước đó)
+      s = s.replace(/\\text\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, (full, inner) => {
+        if (/\\(lim|to|frac|sqrt|sum|int|infty|le|ge|ne|cdot|times)|[_^]/.test(inner)) {
+          return inner + " ";
+        }
+        return full;
+      });
+      return s;
+    }
+    function anNhanMucDo(s) {
+      if (!sheet || !sheet.hide_level_tag) return s;
+      return String(s || "").replace(/[\[\(]\s*(nhận\s*biết|nhan\s*biet|thông\s*hiểu|thong\s*hieu|vận\s*dụng\s*thấp|van\s*dung\s*thap|vận\s*dụng\s*cao|van\s*dung\s*cao|vận\s*dụng|van\s*dung|nb|th|vdt|vdc|vd|biết|hiểu|mức\s*[1-4]|muc\s*[1-4])\s*[\]\)]\s*/gi, "");
+    }
+    function renderNoiDung(s) {
+      return esc(suaLoiTex(anNhanMucDo(s))).replace(/\[\[IMGURL:([^\]]+)\]\]/g, (_, url) => `<img src="${url}" class="inline-media" alt="Hình minh họa">`);
+    }
+    function veCongThuc(el) {
+      if (typeof renderMathInElement === "function" && el) {
+        try {
+          renderMathInElement(el, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "$", right: "$", display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) { console.warn("Lỗi render công thức:", e); }
+      } else {
+        setTimeout(() => { if (typeof renderMathInElement === "function" && el) veCongThuc(el); }, 300);
+      }
+    }
+    function chuanHoa(s) { return String(s || "").trim().toLowerCase().replace(/\s+/g, "").replace(/,/g, "."); }
+    function lamSachTen(ten) { return ten.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^a-zA-Z0-9.\-_]/g, "_"); }
+
+    // Bộ sinh số ngẫu nhiên chất lượng cao (dùng crypto)
+    function randInt(max) {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const buf = new Uint32Array(1);
+        window.crypto.getRandomValues(buf);
+        return buf[0] % max;
+      }
+      return Math.floor(Math.random() * max);
+    }
+    function tronMang(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = randInt(i + 1);
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function taoChữKyDao(oMcq, oTf, oShort, mOpts, tOpts) {
+      return [
+        oMcq.join(","),
+        oTf.join(","),
+        oShort.join(","),
+        mOpts.map(x => x.join("")).join("."),
+        tOpts.map(x => x.join("")).join(".")
+      ].join("|");
+    }
+
+    // Sinh đề đảo ĐẢM BẢO khác nhau giữa các học sinh (dựa trên cả chữ ký hoán vị câu + hoán vị phương án A/B/C/D + ý a/b/c/d)
+    function sinhMaDeDuyNhat(sh) {
+      const mk = n => Array.from({ length: n }, (_, i) => i);
+      const storageKey = `used_sigs_${deId}`;
+      let usedSigs = [];
+      try { usedSigs = JSON.parse(localStorage.getItem(storageKey) || "[]"); } catch {}
+
+      const canDaoBatKy = !!(sh.mcq || sh.tf || sh.short);
+      let oMcq, oTf, oShort, mOpts, tOpts, sig;
+
+      const tronTheoMucDo = (n, lvArr, doShuf) => {
+        const idx = mk(n);
+        if (!doShuf) return idx;
+        if (!sheet.shuffle_by_level || !Array.isArray(lvArr) || !lvArr.some(x => x > 0)) return tronMang(idx);
+        const orderLv = [1, 2, 3, 4, 0];
+        const out = [];
+        for (const lv of orderLv) {
+          const grp = idx.filter(i => (Number(lvArr[i]) || 0) === lv);
+          if (grp.length) out.push(...tronMang(grp));
+        }
+        return out;
+      };
+
+      for (let attempt = 0; attempt < 30; attempt++) {
+        oMcq = tronTheoMucDo(sheet.mcq.length, sheet.mcq_lvl, sh.mcq);
+        oTf = tronTheoMucDo(sheet.tf.length, sheet.tf_lvl, sh.tf);
+        oShort = tronTheoMucDo(sheet.short.length, sheet.short_lvl, sh.short);
+        mOpts = mk(sheet.mcq.length).map(() => sh.mcq ? tronMang([0, 1, 2, 3]) : [0, 1, 2, 3]);
+        tOpts = mk(sheet.tf.length).map(() => sh.tf ? tronMang([0, 1, 2, 3]) : [0, 1, 2, 3]);
+        sig = taoChữKyDao(oMcq, oTf, oShort, mOpts, tOpts);
+        if (!canDaoBatKy || !usedSigs.includes(sig)) break;
+      }
+
+      if (canDaoBatKy) {
+        usedSigs.push(sig);
+        if (usedSigs.length > 200) usedSigs = usedSigs.slice(-200);
+        try { localStorage.setItem(storageKey, JSON.stringify(usedSigs)); } catch {}
+      }
+
+      // Tạo Mã đề 3 chữ số (101 - 999)
+      const code = String(101 + randInt(899));
+      return { oMcq, oTf, oShort, mOpts, tOpts, code };
+    }
+
+    function coDuLieuCauHoi() {
+      const m = Array.isArray(sheet.mcq_q) && sheet.mcq_q.some(q => q && q.stem);
+      const t = Array.isArray(sheet.tf_q) && sheet.tf_q.some(q => q && q.stem);
+      const s = Array.isArray(sheet.short_q) && sheet.short_q.some(q => q && q.stem);
+      const e = Array.isArray(sheet.essay_q) && sheet.essay_q.some(q => q && q.stem);
+      return m || t || s || e;
+    }
+
+    async function taiDe() {
+      if (!deId) { document.getElementById("loading").textContent = "Thiếu mã đề thi!"; return; }
+      const { data, error } = await sb.from("de_thi").select("*").eq("id", deId).single();
+      if (error || !data) { document.getElementById("loading").textContent = "Không tìm thấy đề thi."; return; }
+      de = data; sheet = data.cau_hoi?.[0];
+      if (!sheet || sheet.type !== "sheet") { document.getElementById("loading").textContent = "Đề này thuộc định dạng cũ."; return; }
+      document.getElementById("loading").classList.add("hidden");
+      document.getElementById("start-box").classList.remove("hidden");
+      document.getElementById("de-title").textContent = data.tieu_de;
+      const tong = sheet.mcq.length + sheet.tf.length + sheet.short.length + (sheet.essay || 0);
+      const modeText = sheet.display_mode === "cards" ? "Từng câu cỡ chữ lớn" : "Hiển thị cả đề đã đảo";
+      document.getElementById("de-meta").textContent = `${data.lop} • ${tong} câu • ${data.thoi_gian_phut} phút • ${modeText}`;
+    }
+
+    function batDau() {
+      const hoTen = document.getElementById("ho-ten").value.trim();
+      if (!hoTen) { alert("Vui lòng nhập họ và tên!"); return; }
+      const lopHoc = document.getElementById("lop-hoc").value.trim();
+      document.getElementById("start-box").classList.add("hidden");
+      document.getElementById("quiz-box").classList.remove("hidden");
+      document.getElementById("hs-info").textContent = `${hoTen}${lopHoc ? " • " + lopHoc : ""}`;
+
+      const sh = sheet.shuffle || {};
+      const gen = sinhMaDeDuyNhat(sh);
+      orderMcq = gen.oMcq;
+      orderTf = gen.oTf;
+      orderShort = gen.oShort;
+      mcqOptOrder = gen.mOpts;
+      tfOptOrder = gen.tOpts;
+      maDe = gen.code;
+      document.getElementById("ma-de-badge").textContent = `Mã đề ${maDe}`;
+
+      hsMcq = new Array(sheet.mcq.length).fill("");
+      hsTf = sheet.tf.map(() => [null, null, null, null]);
+
+      isCardsMode = sheet.display_mode === "cards";
+      const layout = document.getElementById("layout-root");
+      const paperPanel = document.getElementById("paper-panel");
+
+      if (isCardsMode) {
+        layout.className = "cards-wrap";
+        paperPanel.classList.add("hidden");
+      } else {
+        layout.className = "split";
+        paperPanel.classList.remove("hidden");
+        veDeDaDao();
+      }
+      vePhieu();
+
+      let giay = de.thoi_gian_phut * 60;
+      const dh = document.getElementById("dong-ho");
+      const tick = () => {
+        dh.textContent = `${String(Math.floor(giay / 60)).padStart(2, "0")}:${String(giay % 60).padStart(2, "0")}`;
+        if (giay <= 0) { clearInterval(timerId); nopBai(); }
+        giay--;
+      };
+      tick(); timerId = setInterval(tick, 1000);
+    }
+
+    /* Chế độ 1: Render TOÀN BỘ ĐỀ ĐÃ ĐẢO (không hiển thị đề gốc) */
+    function veDeDaDao() {
+      const box = document.getElementById("paper-panel");
+      if (!coDuLieuCauHoi()) {
+        box.innerHTML = `<div class="warn-box"><strong>Chưa tách được nội dung câu hỏi để đảo.</strong><br>Để hiển thị đề đã đảo (không hiện đề gốc), giáo viên vui lòng tải lại đề dạng <strong>Word (.docx)</strong> theo mẫu <code>&lt;g&gt;</code> trong trang Tạo đề.</div>`;
+        return;
+      }
+
+      let html = `<div class="paper-head"><h3>${esc(de.tieu_de)}</h3><p>${esc(de.lop)} • Thời gian: ${de.thoi_gian_phut} phút • <strong>Mã đề: ${maDe}</strong></p></div>`;
+
+      if (sheet.mcq.length) {
+        html += `<div class="part-title">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (${sheet.mcq.length} câu • ${sheet.mcq_pts ?? 0.25}đ/câu)</div>`;
+        html += orderMcq.map((origIdx, dispIdx) => {
+          const q = sheet.mcq_q?.[origIdx] || { stem: "", opts: ["", "", "", ""] };
+          const optsOrig = Array.isArray(q.opts) ? q.opts : ["", "", "", ""];
+          const perm = mcqOptOrder[origIdx];
+          return `<div class="paper-q">
+            <div class="stem"><strong>Câu ${dispIdx + 1}.</strong> ${renderNoiDung(q.stem)}</div>
+            <div class="paper-opts">
+              ${perm.map((oPos, dPos) => `<div><strong>${ABCD[dPos]}.</strong> ${renderNoiDung(optsOrig[oPos] || "")}</div>`).join("")}
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      if (sheet.tf.length) {
+        const tfScale = Array.isArray(sheet.tf_scale) ? sheet.tf_scale : [0, 0.1, 0.25, 0.5, sheet.tf_pts ?? 1.0];
+        html += `<div class="part-title">PHẦN II. Câu trắc nghiệm đúng sai (${sheet.tf.length} câu • tối đa ${tfScale[4]}đ/câu)</div>`;
+        html += orderTf.map((origIdx, dispIdx) => {
+          const q = sheet.tf_q?.[origIdx] || { stem: "", opts: ["", "", "", ""] };
+          const optsOrig = Array.isArray(q.opts) ? q.opts : ["", "", "", ""];
+          const perm = tfOptOrder[origIdx];
+          return `<div class="paper-q">
+            <div class="stem"><strong>Câu ${dispIdx + 1}.</strong> ${renderNoiDung(q.stem)}</div>
+            <div class="paper-tf-list">
+              ${perm.map((oPos, dPos) => `<div><strong>${CH2[dPos]})</strong> ${renderNoiDung(optsOrig[oPos] || "")}</div>`).join("")}
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      if (sheet.short.length) {
+        html += `<div class="part-title">PHẦN III. Câu trắc nghiệm trả lời ngắn (${sheet.short.length} câu • ${sheet.short_pts ?? 0.5}đ/câu)</div>`;
+        html += orderShort.map((origIdx, dispIdx) => {
+          const q = sheet.short_q?.[origIdx] || { stem: "" };
+          return `<div class="paper-q"><div class="stem"><strong>Câu ${dispIdx + 1}.</strong> ${renderNoiDung(q.stem)}</div></div>`;
+        }).join("");
+      }
+
+      if (sheet.essay > 0) {
+        const ePts = Array.isArray(sheet.essay_pts_list) && sheet.essay_pts_list.length
+          ? ` • ${sheet.essay_pts_list.reduce((a,b)=>a+b,0)}đ` : "";
+        html += `<div class="part-title">PHẦN IV. Tự luận (${sheet.essay} câu cố định${ePts})</div>`;
+        if (Array.isArray(sheet.essay_q) && sheet.essay_q.length) {
+          html += sheet.essay_q.map((q, idx) => `<div class="paper-q"><div class="stem"><strong>Câu ${idx + 1}.</strong> ${renderNoiDung(q?.stem || "")}</div></div>`).join("");
+        }
+      }
+
+      box.innerHTML = html;
+      veCongThuc(box);
+    }
+
+    function chonMcq(dispIdx, val) {
+      if (daNop) return;
+      hsMcq[dispIdx] = val;
+      document.getElementById(`mcq-wrap-${dispIdx}`).querySelectorAll("[data-opt]").forEach(b => b.classList.toggle("active", b.dataset.opt === val));
+    }
+
+    function chonFileTuLuan() {
+      essayFiles = [...document.getElementById("essay-files").files];
+      document.getElementById("essay-file-list").innerHTML = essayFiles.map(f => `<div>✓ ${esc(f.name)}</div>`).join("");
+    }
+
+    /* Render phiếu trả lời theo ĐÚNG THỨ TỰ CÂU ĐÃ ĐẢO (Câu 1, Câu 2, ...) */
+    function vePhieu() {
+      let html = "";
+
+      if (sheet.mcq.length) {
+        html += `<div class="part-title">PHẦN I. Trắc nghiệm (${sheet.mcq.length} câu • ${sheet.mcq_pts ?? 0.25}đ/câu)</div>`;
+        if (isCardsMode) {
+          html += orderMcq.map((origIdx, dispIdx) => {
+            const q = sheet.mcq_q?.[origIdx] || { stem: "", opts: ["", "", "", ""] };
+            const optsOrig = Array.isArray(q.opts) ? q.opts : ["", "", "", ""];
+            const perm = mcqOptOrder[origIdx];
+            return `<div class="q-card" id="mcq-wrap-${dispIdx}">
+              <div class="q-stem"><span class="q-num">Câu ${dispIdx + 1}.</span> ${renderNoiDung(q.stem)}</div>
+              <div class="opt-grid">
+                ${perm.map((oPos, dPos) => {
+                  const label = ABCD[dPos];
+                  return `<button type="button" class="opt-btn" data-opt="${label}" onclick="chonMcq(${dispIdx},'${label}')">
+                    <span class="opt-letter">${label}</span><span>${renderNoiDung(optsOrig[oPos] || "")}</span>
+                  </button>`;
+                }).join("")}
+              </div>
+              <div id="mcq-kq-${dispIdx}" style="font-size:13.5px;font-weight:700;margin-top:8px;"></div>
+              <div id="mcq-exp-${dispIdx}" class="exp hidden"></div>
+            </div>`;
+          }).join("");
+        } else {
+          html += orderMcq.map((_, dispIdx) => `<div class="mcq-wrap" id="mcq-wrap-${dispIdx}">
+            <div class="mcq-row"><strong>Câu ${dispIdx + 1}</strong>
+            <div class="mcq-opts">${ABCD.map(c => `<button type="button" class="bubble" data-opt="${c}" onclick="chonMcq(${dispIdx},'${c}')">${c}</button>`).join("")}</div>
+            <span id="mcq-kq-${dispIdx}" style="font-size:12px;font-weight:700;"></span></div>
+            <div id="mcq-exp-${dispIdx}" class="exp hidden"></div></div>`).join("");
+        }
+      }
+
+      if (sheet.tf.length) {
+        const tfScale = Array.isArray(sheet.tf_scale) ? sheet.tf_scale : [0, 0.1, 0.25, 0.5, sheet.tf_pts ?? 1.0];
+        html += `<div class="part-title">PHẦN II. Đúng / Sai (${sheet.tf.length} câu • tối đa ${tfScale[4]}đ/câu)</div>`;
+        if (isCardsMode) {
+          html += orderTf.map((origIdx, dispIdx) => {
+            const q = sheet.tf_q?.[origIdx] || { stem: "", opts: ["", "", "", ""] };
+            const optsOrig = Array.isArray(q.opts) ? q.opts : ["", "", "", ""];
+            const perm = tfOptOrder[origIdx];
+            return `<div class="tf-card-big">
+              <div class="q-stem"><span class="q-num">Câu ${dispIdx + 1}.</span> ${renderNoiDung(q.stem)}</div>
+              ${perm.map((oPos, dPos) => `<div class="tf-item-big" id="tf-${dispIdx}-${dPos}">
+                <span style="flex:1;min-width:200px;"><strong>${CH2[dPos]})</strong> ${renderNoiDung(optsOrig[oPos] || "")}</span>
+                <div class="tf-choices">
+                  <label><input type="radio" name="tf${dispIdx}_${dPos}" value="true" onchange="hsTf[${dispIdx}][${dPos}]=true"> Đúng</label>
+                  <label><input type="radio" name="tf${dispIdx}_${dPos}" value="false" onchange="hsTf[${dispIdx}][${dPos}]=false"> Sai</label>
+                </div>
+              </div>`).join("")}
+              <div id="tf-kq-${dispIdx}" style="font-size:13.5px;color:#334155;margin-top:8px;font-weight:600;"></div>
+              <div id="tf-exp-${dispIdx}" class="exp hidden"></div>
+            </div>`;
+          }).join("");
+        } else {
+          html += orderTf.map((_, dispIdx) => `<div class="tf-card"><strong>Câu ${dispIdx + 1}</strong>
+            ${CH2.map((ch, dPos) => `<div class="tf-item" id="tf-${dispIdx}-${dPos}"><span>Ý ${ch})</span><div style="display:flex;gap:10px;">
+              <label><input type="radio" name="tf${dispIdx}_${dPos}" value="true" onchange="hsTf[${dispIdx}][${dPos}]=true"> Đúng</label>
+              <label><input type="radio" name="tf${dispIdx}_${dPos}" value="false" onchange="hsTf[${dispIdx}][${dPos}]=false"> Sai</label></div></div>`).join("")}
+            <div id="tf-kq-${dispIdx}" style="font-size:12px;color:#334155;margin-top:4px;"></div>
+            <div id="tf-exp-${dispIdx}" class="exp hidden"></div></div>`).join("");
+        }
+      }
+
+      if (sheet.short.length) {
+        html += `<div class="part-title">PHẦN III. Trả lời ngắn (${sheet.short.length} câu • ${sheet.short_pts ?? 0.5}đ/câu)</div>`;
+        if (isCardsMode) {
+          html += orderShort.map((origIdx, dispIdx) => {
+            const q = sheet.short_q?.[origIdx] || { stem: "" };
+            return `<div class="q-card">
+              <div class="q-stem"><span class="q-num">Câu ${dispIdx + 1}.</span> ${renderNoiDung(q.stem)}</div>
+              <input type="text" id="short-${dispIdx}" placeholder="Nhập kết quả ngắn (ví dụ: 2,1 hoặc -3)...">
+              <div id="short-kq-${dispIdx}" style="font-size:13.5px;font-weight:700;"></div>
+              <div id="short-exp-${dispIdx}" class="exp hidden"></div>
+            </div>`;
+          }).join("");
+        } else {
+          html += orderShort.map((_, dispIdx) => `<div style="margin-bottom:8px;"><label><strong>Câu ${dispIdx + 1}</strong></label>
+            <input type="text" id="short-${dispIdx}" placeholder="Nhập kết quả ngắn...">
+            <div id="short-kq-${dispIdx}" style="font-size:12px;font-weight:700;"></div>
+            <div id="short-exp-${dispIdx}" class="exp hidden"></div></div>`).join("");
+        }
+      }
+
+      if (sheet.essay > 0) {
+        const ePts = Array.isArray(sheet.essay_pts_list) && sheet.essay_pts_list.length
+          ? ` • ${sheet.essay_pts_list.reduce((a,b)=>a+b,0)}đ (${sheet.essay_pts_list.join(" + ")})` : "";
+        html += `<div class="part-title">PHẦN IV. Tự luận (${sheet.essay} câu cố định${ePts})</div>`;
+        if (isCardsMode && Array.isArray(sheet.essay_q) && sheet.essay_q.some(q => q && q.stem)) {
+          html += sheet.essay_q.map((q, idx) => `<div class="q-card">
+            <div class="q-stem"><span class="q-num">Câu ${idx + 1}.</span> ${renderNoiDung(q.stem)}</div>
+          </div>`).join("");
+        }
+        html += `<div class="essay-upload"><p style="margin:0 0 8px;">Gửi <strong>file Word (.docx/.doc)</strong> hoặc <strong>chụp ảnh bài làm</strong> (chọn được nhiều ảnh).</p>
+          <input type="file" id="essay-files" accept="image/*,.doc,.docx,.pdf" capture="environment" multiple class="hidden" onchange="chonFileTuLuan()">
+          <button type="button" class="btn-sub" onclick="document.getElementById('essay-files').click()">Chọn file Word / Chụp ảnh bài làm</button>
+          <div id="essay-file-list" style="margin-top:8px;font-size:12.5px;color:#5b21b6;font-weight:600;text-align:left;"></div></div>
+          <div id="hdc-view" class="hidden" style="margin-top:10px;padding:10px;background:#f5f3ff;border-radius:8px;font-size:13.5px;"></div>`;
+      }
+
+      const phieuEl = document.getElementById("phieu-hs");
+      phieuEl.innerHTML = html;
+      veCongThuc(phieuEl);
+    }
+
+    async function nopBai() {
+      if (daNop) return;
+      daNop = true; clearInterval(timerId);
+      const btnNop = document.getElementById("btn-nop");
+      btnNop.disabled = true; btnNop.textContent = "Đang nộp bài...";
+
+      const showAns = sheet.show_answers !== false;
+      const pMcq = Number(sheet.mcq_pts ?? 0.25);
+      const tfScale = Array.isArray(sheet.tf_scale) ? sheet.tf_scale : [0, 0.1, 0.25, 0.5, Number(sheet.tf_pts ?? 1.0)];
+      const pShort = Number(sheet.short_pts ?? 0.5);
+      let diem = 0, maxTN = 0, soDung = 0;
+      const tongTN = sheet.mcq.length + sheet.tf.length + sheet.short.length;
+
+      const uploadedFiles = [];
+      for (const f of essayFiles) {
+        const path = `bai-lam-tu-luan/${Date.now()}-${Math.floor(Math.random()*9999)}-${lamSachTen(f.name)}`;
+        const { error: upErr } = await sb.storage.from("tai-lieu").upload(path, f);
+        if (!upErr) uploadedFiles.push({ name: f.name, url: sb.storage.from("tai-lieu").getPublicUrl(path).data.publicUrl });
+      }
+
+      // Chấm Phần I theo đúng thứ tự câu & phương án đã đảo
+      orderMcq.forEach((origIdx, dispIdx) => {
+        maxTN += pMcq;
+        const origAnsIdx = ABCD.indexOf(sheet.mcq[origIdx]);
+        const newAnsIdx = mcqOptOrder[origIdx].indexOf(origAnsIdx);
+        const dapAnMoi = ABCD[newAnsIdx] || sheet.mcq[origIdx];
+
+        const wrap = document.getElementById(`mcq-wrap-${dispIdx}`);
+        const kq = document.getElementById(`mcq-kq-${dispIdx}`);
+        wrap.querySelectorAll("button").forEach(b => b.disabled = true);
+        if (hsMcq[dispIdx] === dapAnMoi) { diem += pMcq; soDung++; if (showAns) { wrap.classList.add("dung"); kq.textContent = "✓ Chính xác"; } }
+        else if (showAns) { wrap.classList.add("sai"); kq.textContent = "Đáp án đúng: " + dapAnMoi; }
+        if (showAns && sheet.mcq_exp?.[origIdx]) { const ex = document.getElementById(`mcq-exp-${dispIdx}`); ex.innerHTML = `<strong>Lời giải:</strong> ${renderNoiDung(sheet.mcq_exp[origIdx])}`; ex.classList.remove("hidden"); }
+      });
+
+      // Chấm Phần II theo đúng thứ tự câu & ý a/b/c/d đã đảo
+      orderTf.forEach((origIdx, dispIdx) => {
+        maxTN += Number(tfScale[4] || 0);
+        const arrOrig = sheet.tf[origIdx];
+        const perm = tfOptOrder[origIdx];
+        let yDung = 0;
+        const dapAnMoiList = [];
+        perm.forEach((oPos, dPos) => {
+          const b = arrOrig[oPos];
+          dapAnMoiList.push(`${CH2[dPos]}-${b ? "Đ" : "S"}`);
+          document.querySelectorAll(`input[name="tf${dispIdx}_${dPos}"]`).forEach(el => el.disabled = true);
+          const item = document.getElementById(`tf-${dispIdx}-${dPos}`);
+          if (hsTf[dispIdx][dPos] === b) { yDung++; if (showAns) item.classList.add("dung"); }
+          else if (showAns) item.classList.add("sai");
+        });
+        const got = Number(tfScale[yDung] || 0);
+        diem += got;
+        if (yDung === 4) soDung++;
+        if (showAns) {
+          document.getElementById(`tf-kq-${dispIdx}`).textContent = `Đúng ${yDung}/4 ý (+${Math.round(got * 100) / 100}đ) • ĐA: ${dapAnMoiList.join(", ")}`;
+          if (sheet.tf_exp?.[origIdx]) { const ex = document.getElementById(`tf-exp-${dispIdx}`); ex.innerHTML = `<strong>Lời giải:</strong> ${renderNoiDung(sheet.tf_exp[origIdx])}`; ex.classList.remove("hidden"); }
+        }
+      });
+
+      // Chấm Phần III theo đúng thứ tự câu đã đảo
+      orderShort.forEach((origIdx, dispIdx) => {
+        maxTN += pShort;
+        const dapAn = sheet.short[origIdx];
+        const inp = document.getElementById(`short-${dispIdx}`);
+        inp.disabled = true;
+        const ok = chuanHoa(inp.value) !== "" && chuanHoa(inp.value) === chuanHoa(dapAn);
+        const kq = document.getElementById(`short-kq-${dispIdx}`);
+        if (ok) { diem += pShort; soDung++; if (showAns) { inp.style.background = "#dcfce7"; kq.textContent = "✓ Chính xác"; } }
+        else if (showAns) { inp.style.background = "#fee2e2"; kq.textContent = "Đáp án đúng: " + dapAn; }
+        if (showAns && sheet.short_exp?.[origIdx]) { const ex = document.getElementById(`short-exp-${dispIdx}`); ex.innerHTML = `<strong>Lời giải:</strong> ${renderNoiDung(sheet.short_exp[origIdx])}`; ex.classList.remove("hidden"); }
+      });
+
+      if (sheet.essay > 0 && showAns) {
+        const hv = document.getElementById("hdc-view");
+        let h = "";
+        if (sheet.hdc_url) h += `<div><strong>Hướng dẫn chấm Tự luận:</strong> <a href="${esc(sheet.hdc_url)}" target="_blank" style="color:#5b21b6;font-weight:700;">Xem file ${esc(sheet.hdc_name || "HDC")}</a></div>`;
+        if (Array.isArray(sheet.essay_exp) && sheet.essay_exp.some(Boolean)) {
+          h += sheet.essay_exp.map((e, i) => e ? `<div style="margin-top:4px;"><strong>Lời giải Câu ${i+1}:</strong> ${renderNoiDung(e)}</div>` : "").join("");
+        }
+        if (h) { hv.innerHTML = h; hv.classList.remove("hidden"); }
+      }
+
+      const ei = document.getElementById("essay-files"); if (ei) ei.disabled = true;
+      diem = Math.round(diem * 100) / 100; maxTN = Math.round(maxTN * 100) / 100;
+      const kqBox = document.getElementById("ket-qua");
+      kqBox.innerHTML = `<h2 style="margin:0 0 4px;color:#1d4ed8;">Đã nộp bài (Mã đề ${maDe})! Điểm trắc nghiệm: ${diem} / ${maxTN}</h2>
+        <p style="margin:0;font-size:13.5px;">${showAns ? `Đạt trọn câu: ${soDung}/${tongTN}` : "Giáo viên đang ẩn đáp án chi tiết."}${uploadedFiles.length ? ` • Đã gửi ${uploadedFiles.length} file tự luận.` : ""}</p>`;
+      kqBox.classList.remove("hidden"); btnNop.classList.add("hidden");
+      veCongThuc(document.getElementById("phieu-hs"));
+
+      const lopGhi = document.getElementById("lop-hoc").value.trim();
+      await sb.from("bai_lam").insert({
+        de_thi_id: de.id,
+        ho_ten: document.getElementById("ho-ten").value.trim(),
+        lop_hoc: lopGhi ? `${lopGhi} (Mã ${maDe})` : `Mã ${maDe}`,
+        so_dung: soDung, tong_cau: tongTN, diem, file_tu_luan: uploadedFiles
+      });
+    }
+
+    taiDe();
+  </script>
+</body>
+</html>

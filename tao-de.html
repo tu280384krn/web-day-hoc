@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Be Vietnam Pro", Arial, sans-serif;
+      background: #f4f7fb;
+      margin: 0;
+      padding: 18px;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+    .box {
+      max-width: 1180px; margin: 0 auto; background: #fff; padding: 24px;
+      border-radius: 16px; box-shadow: 0 6px 24px rgba(15,23,42,0.06); border: 1px solid #e2e8f0;
+    }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    h2 { margin: 0; font-size: 20.5px; }
+    h3 { margin: 20px 0 10px; font-size: 16.5px; }
+    label { display: block; font-weight: 600; font-size: 12.5px; margin: 8px 0 3px; color: #334155; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select {
+      width: 100%; padding: 8px 10px; border: 1.5px solid #cbd5e1; border-radius: 8px;
+      font-size: 13.5px; font-family: inherit; background: #fff;
+    }
+    input:focus, select:focus { outline: none; border-color: #2563eb; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; }
+    .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 780px) { .row-2, .row-3, .row-4 { grid-template-columns: 1fr; } }
+    button, .btn-link {
+      padding: 9px 14px; border: none; border-radius: 9px; font-weight: 600; cursor: pointer;
+      font-size: 13px; font-family: inherit; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-blue:hover { background: #1d4ed8; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-green:hover { background: #15803d; }
+    .btn-purple { background: #7c3aed; color: #fff; }
+    .btn-gray { background: #e2e8f0; color: #1e293b; }
+    .btn-red { background: #ef4444; color: #fff; padding: 7px 11px; font-size: 12.5px; }
+    .upload-zone {
+      border: 2px dashed #60a5fa; background: #eff6ff; border-radius: 14px;
+      padding: 15px; text-align: center; margin: 8px 0 10px;
+    }
+    .upload-zone.sub { border-color: #a78bfa; background: #f5f3ff; }
+    .upload-zone p { margin: 4px 0 10px; color: #1e40af; font-size: 12.5px; }
+    .upload-zone.sub p { color: #5b21b6; }
+    .settings-card {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 13px 15px; margin: 12px 0;
+    }
+    .total-bar {
+      margin-top: 10px; padding: 9px 13px; border-radius: 9px;
+      font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .total-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .total-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .check-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+    .check-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; font-size: 13px; margin: 0; cursor: pointer; }
+    .check-label input { width: auto; accent-color: #2563eb; }
+    .import-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+      padding: 10px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px;
+    }
+    .split { display: grid; grid-template-columns: 1.08fr 1fr; gap: 16px; margin-top: 12px; }
+    @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+    .panel { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; background: #f8fafc; }
+    .preview-frame { width: 100%; height: 540px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; }
+    .part-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .part-title { font-weight: 700; font-size: 13.5px; color: #1e3a8a; margin-bottom: 7px; }
+    .ans-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; margin-top: 7px; }
+    .ans-cell {
+      display: flex; align-items: center; gap: 5px; background: #f8fafc;
+      border: 1px solid #e2e8f0; padding: 4px 7px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+    }
+    .ans-cell select { padding: 3px 4px; font-size: 12.5px; border-radius: 6px; }
+    .tf-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 8px; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+    .tf-pill {
+      padding: 3px 8px; border-radius: 6px; border: 1px solid #cbd5e1;
+      background: #fff; cursor: pointer; font-weight: 700; font-size: 12px;
+    }
+    .tf-pill.d { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    .tf-pill.s { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    .hint { font-size: 12px; color: #64748b; margin-top: 4px; }
+    .msg { padding: 9px 12px; border-radius: 9px; margin-top: 10px; display: none; font-size: 13px; }
+    .ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .de-item {
+      border: 1px solid #e2e8f0; border-radius: 11px; padding: 13px; margin: 9px 0;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-right: 4px; background: #e2e8f0; color: #334155; }
+    .badge.hide { background: #fef3c7; color: #92400e; }
+    .badge.show { background: #dcfce7; color: #166534; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; }
+    .hidden { display: none; }
+    .link-nav { color: #2563eb; text-decoration: none; font-weight: 600; font-size: 13.5px; }
+      .lvl-sel { width: auto !important; padding: 3px 4px !important; font-size: 11px !important; font-weight: 700 !important; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; }
+    .lvl-1 { background: #dcfce7 !important; color: #166534 !important; border-color: #86efac !important; }
+    .lvl-2 { background: #dbeafe !important; color: #1e40af !important; border-color: #93c5fd !important; }
+    .lvl-3 { background: #fef3c7 !important; color: #92400e !important; border-color: #fcd34d !important; }
+    .lvl-4 { background: #fee2e2 !important; color: #991b1b !important; border-color: #fca5a5 !important; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div id="login-box" style="max-width:440px;margin:20px auto;">
+      <h2>Đăng nhập Giáo viên</h2>
+      <p style="color:#64748b;font-size:13.5px;">Dùng chung tài khoản với trang <strong>admin.html</strong>.</p>
+      <label>Email</label><input type="email" id="email">
+      <label>Mật khẩu</label><input type="password" id="password">
+      <button class="btn-blue" style="margin-top:14px;width:100%;" onclick="dangNhap()">Đăng nhập</button>
+      <div id="msg-login" class="msg"></div>
+    </div>
+
+    <div id="app-box" class="hidden">
+      <div class="top">
+        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10)</h2>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <a class="link-nav" href="index.html">← Trang chủ</a>
+          <a class="link-nav" href="admin.html">Đăng tài liệu</a>
+          <button class="btn-gray" onclick="dangXuat()">Đăng xuất</button>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="upload-zone">
+          <strong>1. File đề thi (.docx / .pdf / .doc)</strong>
+          <p>Hỗ trợ mẫu đầu file <code>&lt;g&gt;</code>, mỗi phần ngăn cách bởi <code>&lt;g&gt;</code>, gạch chân đáp án P1/P2, P3 dòng <code>A. 2,1</code> &amp; dòng <code>Lời giải:</code></p>
+          <input type="file" id="file-de" accept=".pdf,.doc,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" class="hidden" onchange="chonFileDe()">
+          <button class="btn-blue" onclick="document.getElementById('file-de').click()">Chọn file đề (.docx / .pdf)</button>
+          <div id="file-name-label" class="hint" style="font-weight:600;color:#1e3a8a;"></div>
+        </div>
+
+        <div class="upload-zone sub">
+          <strong>2. Hướng dẫn chấm Tự luận (không bắt buộc)</strong>
+          <p>Nhận file Word (.docx / .doc) hoặc PDF theo mẫu thông dụng.</p>
+          <input type="file" id="file-hdc" accept=".pdf,.doc,.docx" class="hidden" onchange="chonFileHdc()">
+          <button class="btn-gray" onclick="document.getElementById('file-hdc').click()">Chọn file Hướng dẫn chấm</button>
+          <div id="hdc-name-label" class="hint" style="font-weight:600;color:#5b21b6;"></div>
+        </div>
+      </div>
+
+      <div id="msg-auto" class="msg"></div>
+
+      <div class="row-3">
+        <div><label>Tên đề thi</label><input type="text" id="tieu-de" placeholder="Ví dụ: Đề kiểm tra HK1 Toán 11 - Đề 01"></div>
+        <div><label>Khối lớp</label><select id="lop"><option>Toán 6</option><option>Toán 7</option><option>Toán 8</option><option>Toán 9</option><option>Toán 10</option><option selected>Toán 11</option></select></div>
+        <div><label>Thời gian (phút)</label><input type="number" id="thoi-gian" value="45" min="1" max="180"></div>
+      </div>
+
+      <div class="row-4">
+        <div><label>Số câu Phần I (A/B/C/D)</label><input type="number" id="n-mcq" value="12" min="0" max="60" oninput="vePhieuDapAn()"></div>
+        <div><label>Số câu Phần II (Đúng/Sai)</label><input type="number" id="n-tf" value="4" min="0" max="20" oninput="vePhieuDapAn()"></div>
+        <div><label>Số câu Phần III (TL ngắn)</label><input type="number" id="n-short" value="6" min="0" max="20" oninput="vePhieuDapAn()"></div>
+        <div><label>Số câu Phần IV (Tự luận)</label><input type="number" id="n-essay" value="0" min="0" max="10" oninput="tinhTongDiem()"></div>
+      </div>
+
+      <!-- CẤU HÌNH THANG ĐIỂM LINH HOẠT = 10 -->
+      <div class="settings-card">
+        <strong style="font-size:13.5px;color:#1e3a8a;">Cấu hình điểm từng phần (tùy chỉnh để tổng điểm bài = 10)</strong>
+        <div class="row-4" style="margin-top:6px;">
+          <div>
+            <label>P1: Điểm / 1 câu</label>
+            <input type="number" step="0.05" id="pts-mcq" value="0.25" min="0" oninput="tinhTongDiem()">
+          </div>
+          <div>
+            <label>P3: Điểm TB / 1 câu</label>
+            <input type="number" step="0.05" id="pts-short" value="0.5" min="0" oninput="tinhTongDiem()">
+          </div>
+          <div style="grid-column: span 2;">
+            <label>P4: Điểm theo từng ý (ngăn cách dấu <code>;</code> — vd: <code>1; 0.5; 1.5</code>)</label>
+            <input type="text" id="pts-essay-list" placeholder="Ví dụ: 1; 1; 1 (để trống nếu không có tự luận)" oninput="tinhTongDiem()">
+          </div>
+        </div>
+        <div class="row-4" style="margin-top:4px;">
+          <div><label>P2: Đúng 1 ý</label><input type="number" step="0.05" id="tf-p1" value="0.1" min="0" oninput="tinhTongDiem()"></div>
+          <div><label>P2: Đúng 2 ý</label><input type="number" step="0.05" id="tf-p2" value="0.25" min="0" oninput="tinhTongDiem()"></div>
+          <div><label>P2: Đúng 3 ý</label><input type="number" step="0.05" id="tf-p3" value="0.5" min="0" oninput="tinhTongDiem()"></div>
+          <div><label>P2: Đúng 4 ý (max/câu)</label><input type="number" step="0.05" id="tf-p4" value="1.0" min="0" oninput="tinhTongDiem()"></div>
+        </div>
+        <div id="total-bar" class="total-bar total-ok"></div>
+      </div>
+
+      <div class="settings-card">
+        <div class="row-2">
+          <div>
+            <strong style="font-size:13px;">Hiển thị đáp án &amp; lời giải sau khi nộp bài</strong>
+            <div class="check-row">
+              <label class="check-label"><input type="radio" name="show-ans" value="true" checked> Cho xem đáp án &amp; lời giải</label>
+              <label class="check-label"><input type="radio" name="show-ans" value="false"> Không cho xem đáp án</label>
+            </div>
+          </div>
+          <div>
+            <strong style="font-size:13px;">Đảo đề từng phần (Phần IV luôn cố định)</strong>
+            <div class="check-row">
+              <label class="check-label"><input type="checkbox" id="shuf-i"> Đảo Phần I</label>
+              <label class="check-label"><input type="checkbox" id="shuf-ii"> Đảo Phần II</label>
+              <label class="check-label"><input type="checkbox" id="shuf-iii"> Đảo Phần III</label>
+            </div>
+            <div class="check-row" style="margin-top:6px;">
+              <label class="check-label" style="color:#1e3a8a;font-weight:600;"><input type="checkbox" id="shuf-by-level" checked> Đảo theo mức độ (Dễ → Khó: NB → TH → VD → VDC)</label>
+              <label class="check-label"><input type="checkbox" id="hide-level-tag" checked> Ẩn nhãn [Nhận biết/Thông hiểu...] với học sinh</label>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;">
+          <strong style="font-size:13px;">Chế độ hiển thị khi học sinh làm bài</strong>
+          <div class="check-row">
+            <label class="check-label"><input type="radio" name="display-mode" value="full" checked> 1. Hiển thị cả đề (đã xóa gạch chân &amp; lời giải)</label>
+            <label class="check-label"><input type="radio" name="display-mode" value="cards"> 2. Cắt từng câu cỡ chữ lớn + đáp án bên dưới (đảo câu trực tiếp)</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="panel">
+          <div class="part-title">Xem trước đề gốc</div>
+          <div id="preview-placeholder" style="height:540px;display:grid;place-items:center;color:#64748b;text-align:center;padding:20px;border:1px dashed #cbd5e1;border-radius:10px;background:#fff;">
+            Chọn file PDF hoặc Word ở trên để xem đề hoặc tự tách đáp án &amp; lời giải.
+          </div>
+          <iframe id="preview-frame" class="preview-frame hidden"></iframe>
+        </div>
+
+        <div class="panel" style="max-height:610px;overflow-y:auto;">
+          <div class="part-title">Phiếu đáp án (tự đọc từ Word / Excel / hoặc nhập tay)</div>
+          <div class="import-bar">
+            <input type="file" id="file-ans-table" accept=".xlsx,.xls,.csv,.docx" class="hidden" onchange="nhapDapAnTuBang()">
+            <button type="button" class="btn-purple" onclick="document.getElementById('file-ans-table').click()">Nhập đáp án từ Excel / Bảng Word</button>
+            <button type="button" class="btn-gray" onclick="taiMauExcelDapAn()">Tải mẫu Excel đáp án</button>
+          </div>
+          <div id="phieu-dap-an"></div>
+          <button class="btn-green" id="btn-luu" style="width:100%;margin-top:8px;" onclick="luuDe()">Tải đề lên &amp; Phát cho học sinh</button>
+          <div id="msg-save" class="msg"></div>
+        </div>
+      </div>
+
+      <h3>Danh sách đề đã phát</h3>
+      <div id="ds-de">Đang tải...</div>
+
+      <div id="khu-diem" class="hidden" style="margin-top:22px;">
+        <h3 id="diem-title">Bảng điểm &amp; Bài nộp tự luận</h3>
+        <div id="bang-diem"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let fileDe = null, fileHdc = null, blobUrl = null;
+    let mcqAns = [], tfAns = [], shortAns = [];
+    let mcqExp = [], tfExp = [], shortExp = [], essayExp = [];
+    let mcqQ = [], tfQ = [], shortQ = [], essayQ = [];
+    let mcqLvl = [], tfLvl = [], shortLvl = [];
+    let docxMediaMap = {}, lastOmathCount = 0, lastWmfCount = 0, lastImgCount = 0;
+
+    function tb(id, text, loi = false) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "msg " + (loi ? "err" : "ok");
+    }
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function lamSachTenFile(ten) {
+      return ten.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^a-zA-Z0-9.\-_]/g, "_");
+    }
+
+    function layDanhSachDiemTuLuan() {
+      const raw = document.getElementById("pts-essay-list").value.trim();
+      if (!raw) return [];
+      return raw.split(/[;,]+/).map(s => Number(s.trim().replace(",", "."))).filter(n => !isNaN(n) && n >= 0);
+    }
+
+    function tinhTongDiem() {
+      const nMcq = Math.max(0, Number(document.getElementById("n-mcq").value) || 0);
+      const nTf = Math.max(0, Number(document.getElementById("n-tf").value) || 0);
+      const nShort = Math.max(0, Number(document.getElementById("n-short").value) || 0);
+      const pMcq = Number(document.getElementById("pts-mcq").value) || 0;
+      const pTfMax = Number(document.getElementById("tf-p4").value) || 0;
+      const pShort = Number(document.getElementById("pts-short").value) || 0;
+      const eArr = layDanhSachDiemTuLuan();
+
+      const t1 = Math.round(nMcq * pMcq * 1000) / 1000;
+      const t2 = Math.round(nTf * pTfMax * 1000) / 1000;
+      const t3 = Math.round(nShort * pShort * 1000) / 1000;
+      const t4 = Math.round(eArr.reduce((a, b) => a + b, 0) * 1000) / 1000;
+      const tong = Math.round((t1 + t2 + t3 + t4) * 100) / 100;
+
+      const bar = document.getElementById("total-bar");
+      const la10 = Math.abs(tong - 10) < 0.001;
+      bar.className = "total-bar " + (la10 ? "total-ok" : "total-warn");
+      bar.innerHTML = `<span>Chi tiết: P1 (${t1}đ) + P2 (${t2}đ) + P3 (${t3}đ) + P4 (${t4}đ)</span><span>Tổng: ${tong} / 10 điểm ${la10 ? "✓" : "(nên chỉnh về đúng 10)"}</span>`;
+    }
+
+    async function kiemTra() {
+      const { data: { session } } = await sb.auth.getSession();
+      document.getElementById("login-box").classList.toggle("hidden", !!session);
+      document.getElementById("app-box").classList.toggle("hidden", !session);
+      if (session) { vePhieuDapAn(); tinhTongDiem(); taiDsDe(); }
+    }
+    async function dangNhap() {
+      const { error } = await sb.auth.signInWithPassword({
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+      });
+      if (error) return tb("msg-login", "Sai email hoặc mật khẩu!", true);
+      kiemTra();
+    }
+    async function dangXuat() { await sb.auth.signOut(); kiemTra(); }
+
+    /* Chuyển ký hiệu toán Unicode sang LaTeX để KaTeX hiển thị đẹp */
+    function unicodeToLatex(str) {
+      const map = {
+        "→": "\\to ", "⇒": "\\Rightarrow ", "⇔": "\\Leftrightarrow ", "↔": "\\leftrightarrow ",
+        "∞": "\\infty ", "≤": "\\le ", "≥": "\\ge ", "≠": "\\ne ", "≈": "\\approx ",
+        "±": "\\pm ", "∓": "\\mp ", "×": "\\times ", "·": "\\cdot ", "⋅": "\\cdot ", "÷": "\\div ",
+        "∈": "\\in ", "∉": "\\notin ", "⊂": "\\subset ", "⊃": "\\supset ", "⊆": "\\subseteq ", "⊇": "\\supseteq ",
+        "∪": "\\cup ", "∩": "\\cap ", "∅": "\\emptyset ", "∀": "\\forall ", "∃": "\\exists ",
+        "ℝ": "\\mathbb{R}", "ℕ": "\\mathbb{N}", "ℤ": "\\mathbb{Z}", "ℚ": "\\mathbb{Q}", "ℂ": "\\mathbb{C}",
+        "π": "\\pi ", "α": "\\alpha ", "β": "\\beta ", "γ": "\\gamma ", "δ": "\\delta ",
+        "Δ": "\\Delta ", "θ": "\\theta ", "λ": "\\lambda ", "μ": "\\mu ", "φ": "\\varphi ",
+        "ω": "\\omega ", "Ω": "\\Omega ", "∑": "\\sum ", "∏": "\\prod ", "∫": "\\int ", "∂": "\\partial ",
+        "′": "'", "″": "''", "−": "-", "–": "-", " ": " ", "∘": "\\circ ", "⊥": "\\perp ", "∥": "\\parallel ", "∠": "\\angle "
+      };
+      return String(str || "").replace(/[^\x00-\x7F]/g, ch => map[ch] !== undefined ? map[ch] : ch);
+    }
+
+    /* Chuyển Word Equation (OMML <m:oMath>) sang chuỗi LaTeX */
+    function ommlToLatex(node) {
+      if (!node) return "";
+      if (node.nodeType === 3) return unicodeToLatex(node.nodeValue || "");
+      const local = node.localName || (node.nodeName || "").split(":").pop();
+      const kids = () => [...node.childNodes].filter(n => n.nodeType === 1);
+      const findChild = name => kids().find(k => (k.localName || (k.nodeName || "").split(":").pop()) === name);
+      const childrenLatex = n => n ? [...n.childNodes].map(ommlToLatex).join("") : "";
+
+      if (local === "oMathPara" || local === "oMath" || local === "e" || local === "num" || local === "den" || local === "sub" || local === "sup" || local === "deg" || local === "lim") {
+        return [...node.childNodes].map(ommlToLatex).join("");
+      }
+      if (local === "r") {
+        const t = findChild("t");
+        return t ? unicodeToLatex(t.textContent || "") : [...node.childNodes].map(ommlToLatex).join("");
+      }
+      if (local === "t") return unicodeToLatex(node.textContent || "");
+      if (local === "rPr" || local === "fPr" || local === "radPr" || local === "dPr" || local === "naryPr" || local === "limLowPr" || local === "limUppPr" || local === "sSupPr" || local === "sSubPr" || local === "sSubSupPr" || local === "eqArrPr" || local === "mPr" || local === "barPr" || local === "accPr" || local === "ctrlPr") {
+        return "";
+      }
+      if (local === "f") {
+        const num = childrenLatex(findChild("num"));
+        const den = childrenLatex(findChild("den"));
+        return `\\frac{${num}}{${den}}`;
+      }
+      if (local === "sSup") {
+        const e = childrenLatex(findChild("e"));
+        const sup = childrenLatex(findChild("sup"));
+        return `{${e}}^{${sup}}`;
+      }
+      if (local === "sSub") {
+        const e = childrenLatex(findChild("e"));
+        const sub = childrenLatex(findChild("sub"));
+        return `{${e}}_{${sub}}`;
+      }
+      if (local === "sSubSup") {
+        const e = childrenLatex(findChild("e"));
+        const sub = childrenLatex(findChild("sub"));
+        const sup = childrenLatex(findChild("sup"));
+        return `{${e}}_{${sub}}^{${sup}}`;
+      }
+      if (local === "rad") {
+        const deg = childrenLatex(findChild("deg")).trim();
+        const e = childrenLatex(findChild("e"));
+        return deg ? `\\sqrt[${deg}]{${e}}` : `\\sqrt{${e}}`;
+      }
+      if (local === "d") {
+        const dPr = findChild("dPr");
+        let beg = "(", end = ")";
+        if (dPr) {
+          const bEl = [...dPr.childNodes].find(k => (k.localName || "") === "begChr");
+          const eEl = [...dPr.childNodes].find(k => (k.localName || "") === "endChr");
+          if (bEl) beg = bEl.getAttribute("m:val") ?? bEl.getAttribute("val") ?? "(";
+          if (eEl) end = eEl.getAttribute("m:val") ?? eEl.getAttribute("val") ?? ")";
+        }
+        const escDelim = d => {
+          if (d === "{") return "\\{";
+          if (d === "}") return "\\}";
+          if (d === "") return ".";
+          return d;
+        };
+        const es = kids().filter(k => (k.localName || "") === "e").map(childrenLatex);
+        return `\\left${escDelim(beg)}${es.join(", ")}\\right${escDelim(end)}`;
+      }
+      if (local === "limLow") {
+        const e = childrenLatex(findChild("e")).trim();
+        const lim = childrenLatex(findChild("lim")).trim();
+        if (/^lim$/i.test(e)) return `\\lim\\limits_{${lim}} `;
+        return `${e}_{${lim}} `;
+      }
+      if (local === "limUpp") {
+        const e = childrenLatex(findChild("e")).trim();
+        const lim = childrenLatex(findChild("lim")).trim();
+        return `${e}^{${lim}} `;
+      }
+      if (local === "nary") {
+        const pr = findChild("naryPr");
+        let chr = "∫";
+        if (pr) {
+          const cEl = [...pr.childNodes].find(k => (k.localName || "") === "chr");
+          if (cEl) chr = cEl.getAttribute("m:val") || cEl.getAttribute("val") || "∫";
+        }
+        const op = unicodeToLatex(chr).trim() || "\\int";
+        const sub = childrenLatex(findChild("sub")).trim();
+        const sup = childrenLatex(findChild("sup")).trim();
+        const e = childrenLatex(findChild("e"));
+        return `${op}${sub ? `_{${sub}}` : ""}${sup ? `^{${sup}}` : ""} ${e}`;
+      }
+      if (local === "eqArr") {
+        const rows = kids().filter(k => (k.localName || "") === "e").map(childrenLatex);
+        return `\\begin{cases}${rows.join(" \\\\ ")}\\end{cases}`;
+      }
+      if (local === "m") {
+        const mrs = kids().filter(k => (k.localName || "") === "mr").map(mr =>
+          [...mr.childNodes].filter(k => k.nodeType === 1 && (k.localName || "") === "e").map(childrenLatex).join(" & ")
+        );
+        return `\\begin{pmatrix}${mrs.join(" \\\\ ")}\\end{pmatrix}`;
+      }
+      if (local === "bar") return `\\overline{${childrenLatex(findChild("e"))}}`;
+      if (local === "acc") return `\\vec{${childrenLatex(findChild("e"))}}`;
+      if (local === "func") {
+        const fn = childrenLatex(findChild("fName")).trim();
+        const e = childrenLatex(findChild("e"));
+        if (/^\\/.test(fn) || /[\\_^\{\}]/.test(fn)) {
+          return `${fn} ${e}`;
+        }
+        const stdFns = ["sin","cos","tan","cot","sec","csc","arcsin","arccos","arctan","log","ln","exp","lim","max","min","det","gcd","deg"];
+        if (stdFns.includes(fn.toLowerCase())) {
+          return `\\${fn.toLowerCase()} ${e}`;
+        }
+        return `\\operatorname{${fn}} ${e}`;
+      }
+      return [...node.childNodes].map(ommlToLatex).join("");
+    }
+
+    async function docParagraphsTuDocx(file) {
+      const zip = await JSZip.loadAsync(await file.arrayBuffer());
+      const xmlFile = zip.file("word/document.xml");
+      if (!xmlFile) throw new Error("Không tìm thấy word/document.xml");
+
+      // Đọc bản đồ ảnh/công thức trong word/_rels/document.xml.rels
+      docxMediaMap = {};
+      lastOmathCount = 0;
+      lastWmfCount = 0;
+      lastImgCount = 0;
+      const relMap = {};
+      const relsFile = zip.file("word/_rels/document.xml.rels");
+      if (relsFile) {
+        const relDoc = new DOMParser().parseFromString(await relsFile.async("string"), "application/xml");
+        for (const rel of [...relDoc.getElementsByTagName("Relationship")]) {
+          const id = rel.getAttribute("Id");
+          const target = rel.getAttribute("Target") || "";
+          if (id && target) {
+            const fullPath = target.startsWith("/") ? target.slice(1) : (target.startsWith("word/") ? target : "word/" + target.replace(/^\.\//, ""));
+            relMap[id] = fullPath;
+          }
+        }
+      }
+
+      const layPlaceholderAnh = async (rId) => {
+        const target = relMap[rId];
+        if (!target) return "";
+        const ext = (target.split(".").pop() || "").toLowerCase();
+        if (ext === "wmf" || ext === "emf") {
+          lastWmfCount++;
+          return ""; // trình duyệt không hiển thị trực tiếp WMF/EMF
+        }
+        if (!["png", "jpg", "jpeg", "gif", "svg", "webp"].includes(ext)) return "";
+        if (!docxMediaMap[rId]) {
+          const fObj = zip.file(target);
+          if (!fObj) return "";
+          const blob = await fObj.async("blob");
+          const mime = ext === "jpg" ? "image/jpeg" : (ext === "svg" ? "image/svg+xml" : `image/${ext}`);
+          docxMediaMap[rId] = new File([blob], target.split("/").pop(), { type: mime });
+          lastImgCount++;
+        }
+        return ` [[IMG:${rId}]] `;
+      };
+
+      const doc = new DOMParser().parseFromString(await xmlFile.async("string"), "application/xml");
+      const out = [];
+
+      for (const p of [...doc.getElementsByTagName("w:p")]) {
+        const segs = [];
+        let fullText = "";
+
+        const addSeg = (txt, isU) => {
+          if (!txt) return;
+          segs.push({ text: txt, u: !!isU, start: fullText.length, end: fullText.length + txt.length });
+          fullText += txt;
+        };
+
+        const walkNode = async (node) => {
+          if (!node || node.nodeType !== 1) return;
+          const local = node.localName || (node.nodeName || "").split(":").pop();
+
+          if (local === "oMathPara") {
+            for (const om of [...node.getElementsByTagName("m:oMath")]) {
+              const ltx = ommlToLatex(om).trim();
+              if (ltx) { lastOmathCount++; addSeg(` $${ltx}$ `, false); }
+            }
+            return;
+          }
+          if (local === "oMath") {
+            const ltx = ommlToLatex(node).trim();
+            if (ltx) { lastOmathCount++; addSeg(` $${ltx}$ `, false); }
+            return;
+          }
+          if (local === "r") {
+            const rPr = [...node.childNodes].find(k => k.nodeType === 1 && (k.localName || "") === "rPr");
+            const uEl = rPr ? [...rPr.childNodes].find(k => k.nodeType === 1 && (k.localName || "") === "u") : null;
+            const isU = !!uEl && (uEl.getAttribute("w:val") || uEl.getAttribute("val") || "single") !== "none";
+            for (const ch of [...node.childNodes]) {
+              if (ch.nodeType !== 1) continue;
+              const cn = ch.localName || (ch.nodeName || "").split(":").pop();
+              if (cn === "t") addSeg(ch.textContent || "", isU);
+              else if (cn === "tab" || cn === "br" || cn === "cr") addSeg(" ", isU);
+              else if (cn === "drawing" || cn === "pict" || cn === "object") {
+                const blips = [...ch.getElementsByTagName("a:blip")];
+                for (const b of blips) {
+                  const rId = b.getAttribute("r:embed") || b.getAttribute("r:link");
+                  if (rId) addSeg(await layPlaceholderAnh(rId), false);
+                }
+                const imgs = [...ch.getElementsByTagName("v:imagedata")];
+                for (const im of imgs) {
+                  const rId = im.getAttribute("r:id");
+                  if (rId) addSeg(await layPlaceholderAnh(rId), false);
+                }
+              }
+            }
+            return;
+          }
+          // Các thẻ bọc khác như hyperlink, smartTag, sdt...
+          if (local !== "pPr") {
+            for (const ch of [...node.childNodes]) await walkNode(ch);
+          }
+        };
+
+        for (const ch of [...p.childNodes]) await walkNode(ch);
+        if (fullText.trim().length > 0) {
+          out.push({ text: fullText.trim(), raw: fullText, segs });
+        }
+      }
+      return out;
+    }
+
+    function coGachChanTai(p, charIdx) {
+      return p.segs.some(s => charIdx >= s.start && charIdx < s.end && s.u);
+    }
+
+    /* Tách nội dung câu hỏi & phương án để hiển thị chế độ 2 (cắt từng câu cỡ chữ lớn) */
+    function tachCauHoiTrongPhan(paras, loai) {
+      const ds = [];
+      let cur = null;
+      let inExp = false;
+
+      const dayCau = () => {
+        if (!cur) return;
+        cur.stem = cur.stem.trim();
+        if (cur.opts) cur.opts = cur.opts.map(x => x.trim());
+        ds.push(cur);
+      };
+
+      for (const p of paras) {
+        const t = p.text;
+        const mCau = t.match(/^Câu\s+\d+[\.\:\)]\s*(.*)$/i);
+        if (mCau) {
+          dayCau();
+          cur = {
+            stem: mCau[1] || "",
+            opts: loai === "mcq" ? ["", "", "", ""] : (loai === "tf" ? ["", "", "", ""] : null)
+          };
+          inExp = false;
+          continue;
+        }
+        if (/^(?:Lời giải|Loi giai)\s*:/i.test(t)) {
+          inExp = true;
+          continue;
+        }
+        if (inExp) continue;
+        if (!cur) continue;
+
+        if (loai === "mcq") {
+          const matches = [...t.matchAll(/(?:^|\s)([ABCD])\.\s*/g)];
+          if (matches.length) {
+            const firstIdx = matches[0].index;
+            if (firstIdx > 0) {
+              const before = t.slice(0, firstIdx).trim();
+              if (before) cur.stem += (cur.stem ? "\n" : "") + before;
+            }
+            for (let k = 0; k < matches.length; k++) {
+              const letter = matches[k][1].toUpperCase();
+              const start = matches[k].index + matches[k][0].length;
+              const end = (k + 1 < matches.length) ? matches[k + 1].index : t.length;
+              const val = t.slice(start, end).trim();
+              const oi = "ABCD".indexOf(letter);
+              if (oi >= 0) cur.opts[oi] = val;
+            }
+          } else {
+            cur.stem += (cur.stem ? "\n" : "") + t;
+          }
+        } else if (loai === "tf") {
+          const matches = [...t.matchAll(/(?:^|\s)([abcd])[\.\)]\s*/g)];
+          if (matches.length) {
+            const firstIdx = matches[0].index;
+            if (firstIdx > 0) {
+              const before = t.slice(0, firstIdx).trim();
+              if (before) cur.stem += (cur.stem ? "\n" : "") + before;
+            }
+            for (let k = 0; k < matches.length; k++) {
+              const letter = matches[k][1].toLowerCase();
+              const start = matches[k].index + matches[k][0].length;
+              const end = (k + 1 < matches.length) ? matches[k + 1].index : t.length;
+              const val = t.slice(start, end).trim();
+              const oi = "abcd".indexOf(letter);
+              if (oi >= 0) cur.opts[oi] = val;
+            }
+          } else {
+            cur.stem += (cur.stem ? "\n" : "") + t;
+          }
+        } else if (loai === "short") {
+          if (/^A\.\s*/i.test(t) || /^(?:Đáp án|Dap an)\s*:/i.test(t)) continue;
+          cur.stem += (cur.stem ? "\n" : "") + t;
+        } else {
+          cur.stem += (cur.stem ? "\n" : "") + t;
+        }
+      }
+      dayCau();
+      return ds;
+    }
+
+    /* Tạo bản file Word sạch cho học sinh: XÓA gạch chân đáp án, XÓA <g>, XÓA Lời giải:, XÓA dòng đáp án P3 */
+    async function taoFileWordHocSinh(file) {
+      const zip = await JSZip.loadAsync(await file.arrayBuffer());
+      const xmlFile = zip.file("word/document.xml");
+      if (!xmlFile) return file;
+
+      const xmlStr = await xmlFile.async("string");
+      const doc = new DOMParser().parseFromString(xmlStr, "application/xml");
+      const body = doc.getElementsByTagName("w:body")[0];
+      if (!body) return file;
+
+      const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+      const allParas = [...doc.getElementsByTagName("w:p")];
+      const getText = p => [...p.getElementsByTagName("w:t")].map(n => n.textContent || "").join("");
+
+      const hasG = allParas.some(p => /<g>/i.test(getText(p)));
+      let secIdx = hasG ? -1 : 0;
+      let inExp = false;
+      const toRemove = [];
+
+      for (const p of allParas) {
+        const raw = getText(p);
+        const t = raw.trim();
+
+        // Cập nhật phần theo <g> hoặc PHẦN I/II/III/IV
+        if (hasG && /<g>/i.test(raw)) {
+          const gCount = (raw.match(/<g>/gi) || []).length;
+          secIdx += gCount;
+          inExp = false;
+          // Xóa chữ <g> khỏi đoạn văn
+          for (const tNode of [...p.getElementsByTagName("w:t")]) {
+            if (/<g>/i.test(tNode.textContent || "")) {
+              tNode.textContent = (tNode.textContent || "").replace(/<g>/gi, "");
+            }
+          }
+          if (!getText(p).trim() && p.parentNode === body) {
+            toRemove.push(p);
+            continue;
+          }
+        } else if (!hasG) {
+          if (/^PH[ẦA]N\s+(IV|4)\b/i.test(t)) { secIdx = 3; inExp = false; }
+          else if (/^PH[ẦA]N\s+(III|3)\b/i.test(t)) { secIdx = 2; inExp = false; }
+          else if (/^PH[ẦA]N\s+(II|2)\b/i.test(t)) { secIdx = 1; inExp = false; }
+          else if (/^PH[ẦA]N\s+(I|1)\b/i.test(t)) { secIdx = 0; inExp = false; }
+        }
+
+        // Gặp câu mới thì thoát khỏi Lời giải
+        if (/^Câu\s+\d+[\.\:\)]/i.test(t)) inExp = false;
+
+        // Xóa Lời giải: ...
+        if (/^(?:Lời giải|Loi giai)\s*:/i.test(t)) {
+          inExp = true;
+          if (p.parentNode === body) toRemove.push(p);
+          else { for (const tNode of [...p.getElementsByTagName("w:t")]) tNode.textContent = ""; }
+          continue;
+        }
+        if (inExp) {
+          if (p.parentNode === body) toRemove.push(p);
+          else { for (const tNode of [...p.getElementsByTagName("w:t")]) tNode.textContent = ""; }
+          continue;
+        }
+
+        // Ở Phần III (Trả lời ngắn): xóa dòng đáp án "A. 2,1" hoặc "Đáp án: ..."
+        if (secIdx === 2 && (/^A\.\s*.+$/i.test(t) || /^(?:Đáp án|Dap an)\s*:/i.test(t))) {
+          if (p.parentNode === body) toRemove.push(p);
+          else { for (const tNode of [...p.getElementsByTagName("w:t")]) tNode.textContent = ""; }
+          continue;
+        }
+
+        // XÓA TOÀN BỘ GẠCH CHÂN (<w:u>) trong Phần I & II (và cả đoạn chứa phương án A./B./C./D. hoặc a)/b)/c)/d))
+        if (secIdx === 0 || secIdx === 1 || /(?:^|\s)([ABCD]\.|[abcd][\.\)])/.test(raw)) {
+          for (const uEl of [...p.getElementsByTagName("w:u")]) {
+            if (uEl.parentNode) uEl.parentNode.removeChild(uEl);
+          }
+          // Ép w:u val="none" không cần thiết vì đã xóa w:u, nhưng nếu style kế thừa thì bỏ qua
+        }
+      }
+
+      for (const p of toRemove) {
+        if (p.parentNode) p.parentNode.removeChild(p);
+      }
+
+      // Đảm bảo w:u còn sót do run-level không hiện trong phần đề học sinh
+      const newXml = new XMLSerializer().serializeToString(doc);
+      zip.file("word/document.xml", newXml);
+      const blob = await zip.generateAsync({
+        type: "blob",
+        mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      });
+      return new File([blob], "HS_" + file.name, { type: blob.type });
+    }
+
+    /* Đọc mẫu file Word dùng kí hiệu <g> ngăn cách các phần (kèm hỗ trợ Lời giải:) */
+    async function tuDongDocDapAnWord(file) {
+      const paras = await docParagraphsTuDocx(file);
+      const gRegex = /<g>/i;
+      const coKyHieuG = paras.some(p => gRegex.test(p.text));
+
+      const sections = [[], [], [], []];
+      let soDauG = 0;
+      if (coKyHieuG) {
+        // Cắt theo <g> hoặc <G> (không phân biệt hoa/thường, chấp nhận có khoảng trắng xung quanh)
+        let idx = -1;
+        for (const p of paras) {
+          if (gRegex.test(p.text)) {
+            const parts = p.raw.split(/<g>/i);
+            for (let pi = 0; pi < parts.length; pi++) {
+              if (pi > 0) { idx++; soDauG++; }
+              const partTxt = parts[pi].trim();
+              if (partTxt && idx >= 0 && idx < 4) {
+                const offset = p.raw.indexOf(parts[pi]);
+                const shiftedSegs = p.segs
+                  .map(s => ({ text: s.text, u: s.u, start: s.start - offset, end: s.end - offset }))
+                  .filter(s => s.end > 0 && s.start < parts[pi].length);
+                sections[idx].push({ text: partTxt, raw: parts[pi], segs: shiftedSegs });
+              }
+            }
+            continue;
+          }
+          if (idx >= 0 && idx < 4) sections[idx].push(p);
+        }
+      } else {
+        // Tương thích ngược: cắt theo PHẦN I / II / III / IV
+        let idx = 0;
+        for (const p of paras) {
+          const t = p.text;
+          if (/^PH[ẦA]N\s+(IV|4)\b/i.test(t)) { idx = 3; continue; }
+          if (/^PH[ẦA]N\s+(III|3)\b/i.test(t)) { idx = 2; continue; }
+          if (/^PH[ẦA]N\s+(II|2)\b/i.test(t)) { idx = 1; continue; }
+          if (/^PH[ẦA]N\s+(I|1)\b/i.test(t)) { idx = 0; continue; }
+          sections[idx].push(p);
+        }
+      }
+
+      // Parse PHẦN I: gạch chân A./B./C./D. + Lời giải:
+      const fMcq = [], fMcqExp = [];
+      let curExp = null, inExp = false;
+      for (const p of sections[0]) {
+        const t = p.text;
+        if (/^Câu\s+\d+[\.\:\)]/i.test(t)) {
+          if (curExp !== null) fMcqExp.push(curExp.trim());
+          curExp = ""; inExp = false;
+        }
+        const mLg = t.match(/^(?:Lời giải|Loi giai)\s*:\s*(.*)$/i);
+        if (mLg) { inExp = true; curExp = mLg[1]; continue; }
+        if (inExp) { curExp = (curExp ? curExp + " " : "") + t; continue; }
+        const re = /(?:^|\s)([ABCD])\./g;
+        let m;
+        while ((m = re.exec(p.raw)) !== null) {
+          if (coGachChanTai(p, m.index + m[0].indexOf(m[1]))) fMcq.push(m[1].toUpperCase());
+        }
+      }
+      if (curExp !== null) fMcqExp.push(curExp.trim());
+
+      // Parse PHẦN II: gạch chân a)/b)/c)/d) + Lời giải:
+      const fTf = [], fTfExp = [];
+      let curTf = null; curExp = null; inExp = false;
+      for (const p of sections[1]) {
+        const t = p.text;
+        if (/^Câu\s+\d+[\.\:\)]/i.test(t)) {
+          if (curTf) { fTf.push(curTf); fTfExp.push((curExp || "").trim()); }
+          curTf = [false, false, false, false]; curExp = ""; inExp = false;
+        }
+        const mLg = t.match(/^(?:Lời giải|Loi giai)\s*:\s*(.*)$/i);
+        if (mLg) { inExp = true; curExp = mLg[1]; continue; }
+        if (inExp) { curExp = (curExp ? curExp + " " : "") + t; continue; }
+        const re = /(?:^|\s)([abcd])[\.\)]/g;
+        let m;
+        while ((m = re.exec(p.raw)) !== null) {
+          if (!curTf) curTf = [false, false, false, false];
+          if (coGachChanTai(p, m.index + m[0].indexOf(m[1]))) {
+            curTf["abcd".indexOf(m[1].toLowerCase())] = true;
+          }
+        }
+      }
+      if (curTf) { fTf.push(curTf); fTfExp.push((curExp || "").trim()); }
+
+      // Parse PHẦN III: A. 2,1 + Lời giải:
+      const fShort = [], fShortExp = [];
+      curExp = null; inExp = false;
+      for (const p of sections[2]) {
+        const t = p.text;
+        if (/^Câu\s+\d+[\.\:\)]/i.test(t)) {
+          if (curExp !== null) fShortExp.push(curExp.trim());
+          curExp = ""; inExp = false; continue;
+        }
+        const mLg = t.match(/^(?:Lời giải|Loi giai)\s*:\s*(.*)$/i);
+        if (mLg) { inExp = true; curExp = mLg[1]; continue; }
+        if (inExp) { curExp = (curExp ? curExp + " " : "") + t; continue; }
+        const m = t.match(/^A\.\s*(.+)$/i) || t.match(/^(?:Đáp án|Dap an)\s*:\s*(.+)$/i);
+        if (m) fShort.push(m[1].trim());
+      }
+      if (curExp !== null) fShortExp.push(curExp.trim());
+
+      // Parse PHẦN IV: đếm số câu + Lời giải:
+      let fEssayCount = 0; const fEssayExp = [];
+      curExp = null; inExp = false;
+      for (const p of sections[3]) {
+        const t = p.text;
+        if (/^Câu\s+\d+[\.\:\)]/i.test(t)) {
+          if (curExp !== null) fEssayExp.push(curExp.trim());
+          fEssayCount++; curExp = ""; inExp = false; continue;
+        }
+        const mLg = t.match(/^(?:Lời giải|Loi giai)\s*:\s*(.*)$/i);
+        if (mLg) { inExp = true; curExp = mLg[1]; continue; }
+        if (inExp) { curExp = (curExp ? curExp + " " : "") + t; }
+      }
+      if (curExp !== null) fEssayExp.push(curExp.trim());
+
+      mcqQ = tachCauHoiTrongPhan(sections[0], "mcq");
+      tfQ = tachCauHoiTrongPhan(sections[1], "tf");
+      shortQ = tachCauHoiTrongPhan(sections[2], "short");
+      essayQ = tachCauHoiTrongPhan(sections[3], "essay");
+      mcqLvl = mcqQ.map(q => nhanDienMucDo(q.stem));
+      tfLvl = tfQ.map(q => nhanDienMucDo(q.stem));
+      shortLvl = shortQ.map(q => nhanDienMucDo(q.stem));
+
+      const notes = [];
+      if (fMcq.length) { mcqAns = fMcq; mcqExp = fMcqExp; document.getElementById("n-mcq").value = fMcq.length; notes.push(`P1: ${fMcq.length} câu`); }
+      if (fTf.length) { tfAns = fTf; tfExp = fTfExp; document.getElementById("n-tf").value = fTf.length; notes.push(`P2: ${fTf.length} câu`); }
+      if (fShort.length) { shortAns = fShort; shortExp = fShortExp; document.getElementById("n-short").value = fShort.length; notes.push(`P3: ${fShort.length} câu`); }
+      if (fEssayCount) { essayExp = fEssayExp; document.getElementById("n-essay").value = fEssayCount; notes.push(`P4: ${fEssayCount} câu`); }
+      vePhieuDapAn();
+      tinhTongDiem();
+
+      if (notes.length) {
+        let mathNote = "";
+        if (lastOmathCount > 0) mathNote += ` • Đã chuyển ${lastOmathCount} công thức Word Equation sang LaTeX`;
+        if (lastImgCount > 0) mathNote += ` • Đã tách ${lastImgCount} ảnh/hình`;
+        const allLv = [...mcqLvl, ...tfLvl, ...shortLvl];
+        const cNB = allLv.filter(x=>x===1).length, cTH = allLv.filter(x=>x===2).length, cVD = allLv.filter(x=>x===3).length, cVDC = allLv.filter(x=>x===4).length;
+        if (cNB + cTH + cVD + cVDC > 0) mathNote += ` • Mức độ: NB(${cNB}), TH(${cTH}), VD(${cVD}), VDC(${cVDC})`;
+        if (lastWmfCount > 0) {
+          tb("msg-auto", `Đã tách: ${notes.join(" • ")}${mathNote}. CẢNH BÁO: File có ${lastWmfCount} công thức MathType cũ (.wmf/.emf) — trình duyệt không hiển thị trực tiếp loại ảnh này! Để hiện đủ 100% công thức, bạn mở Word → thẻ MathType → Convert Equations → chọn "Word 2007 and later (OMML)" (mất 3 giây) rồi tải lại file nhé.`, true);
+        } else {
+          tb("msg-auto", `Đã tự tách theo ${coKyHieuG ? "kí hiệu <g>" : "tiêu đề PHẦN"}: ${notes.join(" • ")}${mathNote}. Đã lưu kèm phần Lời giải nếu có.`);
+        }
+      } else {
+        tb("msg-auto", `Đã mở file Word (${paras.length} dòng${coKyHieuG ? `, thấy ${soDauG} dấu <g>` : ", chưa thấy dấu <g>"}) nhưng chưa nhận diện được đáp án gạch chân (lưu ý: cần gạch chân chữ cái A./B./C./D. hoặc a)/b)/c)/d), file phải là .docx). Bạn vẫn có thể tải đề lên và nhập đáp án từ Excel/gõ tay bên phải.`, true);
+      }
+    }
+
+    async function chonFileDe() {
+      const f = document.getElementById("file-de").files[0];
+      if (!f) return;
+      fileDe = f;
+      document.getElementById("file-name-label").textContent = "Đã chọn: " + f.name;
+      if (!document.getElementById("tieu-de").value.trim()) {
+        document.getElementById("tieu-de").value = f.name.replace(/\.[^.]+$/, "");
+      }
+      const ext = (f.name.split(".").pop() || "").toLowerCase();
+      const frame = document.getElementById("preview-frame");
+      const ph = document.getElementById("preview-placeholder");
+      if (ext === "pdf") {
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+        blobUrl = URL.createObjectURL(f);
+        frame.src = blobUrl;
+        frame.classList.remove("hidden");
+        ph.classList.add("hidden");
+        tb("msg-auto", "Đã tải file PDF! Nhập đáp án từ Excel/bảng Word hoặc gõ nhanh bên phải.");
+      } else {
+        frame.classList.add("hidden");
+        ph.classList.remove("hidden");
+        ph.innerHTML = `Đã chọn file Word: <strong>${esc(f.name)}</strong><br><small>Đang tự động quét kí hiệu &lt;g&gt;, đáp án gạch chân &amp; Lời giải...</small>`;
+        if (ext === "docx") {
+          try { await tuDongDocDapAnWord(f); }
+          catch (e) { tb("msg-auto", "Lỗi đọc file .docx: " + e.message, true); }
+        } else if (ext === "doc") {
+          tb("msg-auto", "File đang là định dạng cũ (.doc). Để tự tách đáp án gạch chân & <g>, bạn mở bằng Word rồi Save As thành .docx nhé (còn không vẫn có thể tải lên & nhập đáp án tay).", true);
+        }
+      }
+    }
+
+    function chonFileHdc() {
+      const f = document.getElementById("file-hdc").files[0];
+      if (!f) return;
+      fileHdc = f;
+      document.getElementById("hdc-name-label").textContent = "HDC: " + f.name;
+    }
+
+    function taiMauExcelDapAn() {
+      const ws = XLSX.utils.aoa_to_sheet([
+        ["Phần", "Câu", "Đáp án"],
+        ["I", 1, "B"], ["I", 2, "D"],
+        ["II", 1, "ĐSĐS"],
+        ["III", 1, "2,1"], ["III", 2, "5"]
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "DapAn");
+      XLSX.writeFile(wb, "mau_dap_an_CV7991.xlsx");
+    }
+
+    async function nhapDapAnTuBang() {
+      const f = document.getElementById("file-ans-table").files[0];
+      if (!f) return;
+      try {
+        const ext = (f.name.split(".").pop() || "").toLowerCase();
+        let rows = [];
+        if (ext === "docx") {
+          const zip = await JSZip.loadAsync(await f.arrayBuffer());
+          const doc = new DOMParser().parseFromString(await zip.file("word/document.xml").async("string"), "application/xml");
+          for (const tr of [...doc.getElementsByTagName("w:tr")]) {
+            const cells = [...tr.getElementsByTagName("w:tc")].map(tc =>
+              [...tc.getElementsByTagName("w:t")].map(t => t.textContent || "").join("").trim()
+            );
+            if (cells.length >= 2) rows.push(cells);
+          }
+        } else {
+          const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
+          rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
+        }
+        const nM = [], nT = [], nS = [];
+        for (const r of rows) {
+          const c0 = String(r[0] || "").trim().toUpperCase();
+          const c1 = String(r[1] || "").trim();
+          const c2 = String(r[2] || "").trim();
+          if (/PH[ẦA]N/.test(c0) || /C[ÂA]U/.test(c0)) continue;
+          if (["I", "1", "PHẦN I", "PHAN I"].includes(c0) && c2) {
+            const ch = c2.toUpperCase().match(/[ABCD]/);
+            if (ch) nM[Math.max(0, (parseInt(c1) || nM.length + 1) - 1)] = ch[0];
+          } else if (["II", "2", "PHẦN II", "PHAN II"].includes(c0) && c2) {
+            const clean = c2.toUpperCase().replace(/Đ/g, "D").replace(/[^DS]/g, "");
+            if (clean.length >= 4) nT[Math.max(0, (parseInt(c1) || nT.length + 1) - 1)] = [0,1,2,3].map(k => clean[k] === "D");
+          } else if (["III", "3", "PHẦN III", "PHAN III"].includes(c0) && c2) {
+            nS[Math.max(0, (parseInt(c1) || nS.length + 1) - 1)] = c2;
+          } else if (/^\d+$/.test(c0) && c1 && !c2) {
+            const ch = c1.toUpperCase().match(/^[ABCD]$/);
+            if (ch) nM[Math.max(0, parseInt(c0) - 1)] = ch[0];
+          }
+        }
+        if (nM.length) { mcqAns = nM.map(v => v || "A"); document.getElementById("n-mcq").value = mcqAns.length; }
+        if (nT.length) { tfAns = nT.map(v => v || [true,true,true,true]); document.getElementById("n-tf").value = tfAns.length; }
+        if (nS.length) { shortAns = nS.map(v => v || ""); document.getElementById("n-short").value = shortAns.length; }
+        vePhieuDapAn(); tinhTongDiem();
+        tb("msg-auto", `Đã nhập đáp án từ bảng: P1 (${nM.filter(Boolean).length}), P2 (${nT.filter(Boolean).length}), P3 (${nS.filter(Boolean).length}).`);
+      } catch (e) { tb("msg-auto", "Lỗi đọc file bảng đáp án: " + e.message, true); }
+      finally { document.getElementById("file-ans-table").value = ""; }
+    }
+
+    /* Nhận diện mức độ câu hỏi từ nhãn trong đề Word (NB=1, TH=2, VD/VDT=3, VDC=4, Chưa rõ=0) */
+    function nhanDienMucDo(text) {
+      const t = String(text || "");
+      if (/[\[\(]\s*(vận\s*dụng\s*cao|van\s*dung\s*cao|vdc|mức\s*4|muc\s*4)\s*[\]\)]/i.test(t)) return 4;
+      if (/[\[\(]\s*(vận\s*dụng\s*thấp|van\s*dung\s*thap|vdt|vận\s*dụng|van\s*dung|vd|mức\s*3|muc\s*3)\s*[\]\)]/i.test(t)) return 3;
+      if (/[\[\(]\s*(thông\s*hiểu|thong\s*hieu|th|hiểu|hieu|mức\s*2|muc\s*2)\s*[\]\)]/i.test(t)) return 2;
+      if (/[\[\(]\s*(nhận\s*biết|nhan\s*biet|nb|biết|biet|mức\s*1|muc\s*1)\s*[\]\)]/i.test(t)) return 1;
+      return 0;
+    }
+
+    function taoSelectMucDo(arrName, idx, val) {
+      const opts = [[0,"--"],[1,"NB"],[2,"TH"],[3,"VD"],[4,"VDC"]];
+      return `<select class="lvl-sel lvl-${val||0}" title="Mức độ câu hỏi (dùng khi đảo Dễ → Khó)" onchange="${arrName}[${idx}]=Number(this.value);this.className='lvl-sel lvl-'+this.value">${opts.map(([v,lb]) => `<option value="${v}" ${(val||0)===v?"selected":""}>${lb}</option>`).join("")}</select>`;
+    }
+
+    function dongBoMang() {
+      const nMcq = Math.max(0, Number(document.getElementById("n-mcq").value) || 0);
+      const nTf = Math.max(0, Number(document.getElementById("n-tf").value) || 0);
+      const nShort = Math.max(0, Number(document.getElementById("n-short").value) || 0);
+      while (mcqAns.length < nMcq) mcqAns.push("A"); mcqAns.length = nMcq;
+      while (tfAns.length < nTf) tfAns.push([true, true, true, true]); tfAns.length = nTf;
+      while (shortAns.length < nShort) shortAns.push(""); shortAns.length = nShort;
+      while (mcqLvl.length < nMcq) mcqLvl.push(0); mcqLvl.length = nMcq;
+      while (tfLvl.length < nTf) tfLvl.push(0); tfLvl.length = nTf;
+      while (shortLvl.length < nShort) shortLvl.push(0); shortLvl.length = nShort;
+    }
+
+    function vePhieuDapAn() {
+      dongBoMang(); tinhTongDiem();
+      const CH = ["a", "b", "c", "d"];
+      let html = "";
+      if (mcqAns.length) {
+        html += `<div class="part-box"><div class="part-title">Phần I — ${mcqAns.length} câu</div>
+          <input type="text" placeholder="Dán nhanh: ABCDABCD..." oninput="nhapNhanhMcq(this.value)">
+          <div class="ans-grid" style="grid-template-columns:repeat(auto-fill, minmax(128px, 1fr));">${mcqAns.map((v, i) => `<div class="ans-cell"><span>${i + 1}.</span><select class="ans-sel" onchange="mcqAns[${i}]=this.value">${["A","B","C","D"].map(c => `<option value="${c}" ${v===c?"selected":""}>${c}</option>`).join("")}</select>${taoSelectMucDo("mcqLvl", i, mcqLvl[i])}</div>`).join("")}</div></div>`;
+      }
+      if (tfAns.length) {
+        html += `<div class="part-box"><div class="part-title">Phần II — ${tfAns.length} câu Đúng/Sai</div>
+          <input type="text" placeholder="Dán nhanh: DSDS DSSS ..." oninput="nhapNhanhTf(this.value)">
+          ${tfAns.map((arr, i) => `<div class="tf-row"><strong style="min-width:46px;">Câu ${i + 1}:</strong>${arr.map((b, j) => `<button type="button" class="tf-pill ${b ? "d" : "s"}" onclick="doiTf(${i},${j})">${CH[j]}: ${b ? "Đ" : "S"}</button>`).join("")}${taoSelectMucDo("tfLvl", i, tfLvl[i])}</div>`).join("")}</div>`;
+      }
+      if (shortAns.length) {
+        html += `<div class="part-box"><div class="part-title">Phần III — ${shortAns.length} câu Trả lời ngắn</div>
+          <input type="text" placeholder="Dán nhanh: 2,1; 5; -3" oninput="nhapNhanhShort(this.value)">
+          <div class="ans-grid" style="grid-template-columns:repeat(auto-fill, minmax(175px, 1fr));">${shortAns.map((v, i) => `<div class="ans-cell"><span>${i + 1}.</span><input type="text" value="${esc(v)}" placeholder="Đáp số" oninput="shortAns[${i}]=this.value" style="padding:4px 6px;font-size:12.5px;">${taoSelectMucDo("shortLvl", i, shortLvl[i])}</div>`).join("")}</div></div>`;
+      }
+      document.getElementById("phieu-dap-an").innerHTML = html || "<p class='hint'>Nhập số câu ở trên để hiện phiếu đáp án.</p>";
+    }
+
+    function nhapNhanhMcq(val) {
+      val.toUpperCase().replace(/[^ABCD]/g, "").split("").forEach((c, i) => { if (i < mcqAns.length) mcqAns[i] = c; });
+      document.querySelectorAll(".part-box select.ans-sel").forEach((sel, i) => { if (mcqAns[i]) sel.value = mcqAns[i]; });
+    }
+    function nhapNhanhTf(val) {
+      const clean = val.toUpperCase().replace(/Đ/g, "D").replace(/[^DS]/g, "");
+      for (let i = 0; i < tfAns.length; i++) for (let j = 0; j < 4; j++) if (clean[i * 4 + j]) tfAns[i][j] = (clean[i * 4 + j] === "D");
+      const CH = ["a", "b", "c", "d"];
+      document.querySelectorAll(".tf-row").forEach((r, i) => r.querySelectorAll(".tf-pill").forEach((btn, j) => {
+        const b = tfAns[i][j]; btn.className = "tf-pill " + (b ? "d" : "s"); btn.textContent = `${CH[j]}: ${b ? "Đ" : "S"}`;
+      }));
+    }
+    function doiTf(i, j) { tfAns[i][j] = !tfAns[i][j]; vePhieuDapAn(); }
+    function nhapNhanhShort(val) {
+      val.split(";").forEach((p, i) => { if (i < shortAns.length) shortAns[i] = p.trim(); });
+      document.querySelectorAll(".part-box .ans-cell input[type='text']").forEach((inp, i) => { if (shortAns[i] !== undefined) inp.value = shortAns[i]; });
+    }
+
+    async function luuDe() {
+      const tieu_de = document.getElementById("tieu-de").value.trim();
+      const lop = document.getElementById("lop").value;
+      const thoi_gian_phut = Math.max(1, Number(document.getElementById("thoi-gian").value) || 45);
+      const nEssay = Math.max(0, Number(document.getElementById("n-essay").value) || 0);
+      const showAnswers = document.querySelector('input[name="show-ans"]:checked').value === "true";
+      const displayMode = document.querySelector('input[name="display-mode"]:checked').value;
+      const shuffle = { mcq: document.getElementById("shuf-i").checked, tf: document.getElementById("shuf-ii").checked, short: document.getElementById("shuf-iii").checked };
+      const shuffleByLevel = document.getElementById("shuf-by-level").checked;
+      const hideLevelTag = document.getElementById("hide-level-tag").checked;
+      const tfScale = [0,
+        Number(document.getElementById("tf-p1").value) || 0,
+        Number(document.getElementById("tf-p2").value) || 0,
+        Number(document.getElementById("tf-p3").value) || 0,
+        Number(document.getElementById("tf-p4").value) || 0
+      ];
+      const essayPointsList = layDanhSachDiemTuLuan();
+
+      if (!fileDe) return tb("msg-save", "Bạn chưa chọn file đề (.pdf hoặc .docx)!", true);
+      if (!tieu_de) return tb("msg-save", "Bạn chưa nhập tên đề thi!", true);
+
+      const btn = document.getElementById("btn-luu");
+      btn.disabled = true; btn.textContent = "Đang tải file lên...";
+      try {
+        const extDe = (fileDe.name.split(".").pop() || "").toLowerCase();
+        let fileDeUpload = fileDe;
+        if (extDe === "docx") {
+          btn.textContent = "Đang xóa gạch chân & lời giải cho học sinh...";
+          try { fileDeUpload = await taoFileWordHocSinh(fileDe); }
+          catch (cleanErr) { console.warn("Không tạo được bản sạch:", cleanErr); }
+          btn.textContent = "Đang tải file lên...";
+        }
+        const dePath = `de-thi/${Date.now()}-${lamSachTenFile(fileDe.name)}`;
+        const { error: upErr } = await sb.storage.from("tai-lieu").upload(dePath, fileDeUpload);
+        if (upErr) throw upErr;
+        const deUrl = sb.storage.from("tai-lieu").getPublicUrl(dePath).data.publicUrl;
+
+        // Tải ảnh/hình nhúng (PNG/JPG/GIF/SVG) trong đề Word lên kho để hiện trong đề đảo
+        const rIdToUrl = {};
+        const mediaEntries = Object.entries(docxMediaMap || {});
+        if (mediaEntries.length) {
+          btn.textContent = `Đang tải ${mediaEntries.length} ảnh/hình trong đề...`;
+          for (const [rId, mFile] of mediaEntries) {
+            const mPath = `de-thi-media/${Date.now()}-${Math.floor(Math.random()*9999)}-${lamSachTenFile(mFile.name)}`;
+            const { error: mErr } = await sb.storage.from("tai-lieu").upload(mPath, mFile);
+            if (!mErr) rIdToUrl[rId] = sb.storage.from("tai-lieu").getPublicUrl(mPath).data.publicUrl;
+          }
+          btn.textContent = "Đang lưu đề thi...";
+        }
+        const thayUrlAnh = (str) => String(str || "").replace(/\[\[IMG:([^\]]+)\]\]/g, (_, id) => rIdToUrl[id] ? `[[IMGURL:${rIdToUrl[id]}]]` : "");
+        const ganAnhCau = (arr) => (arr || []).map(q => ({
+          stem: thayUrlAnh(q.stem),
+          ...(Array.isArray(q.opts) ? { opts: q.opts.map(thayUrlAnh) } : {})
+        }));
+
+        let hdcUrl = "", hdcName = "", hdcPath = "";
+        if (fileHdc) {
+          hdcPath = `huong-dan-cham/${Date.now()}-${lamSachTenFile(fileHdc.name)}`;
+          const { error: hdcErr } = await sb.storage.from("tai-lieu").upload(hdcPath, fileHdc);
+          if (hdcErr) throw hdcErr;
+          hdcUrl = sb.storage.from("tai-lieu").getPublicUrl(hdcPath).data.publicUrl;
+          hdcName = fileHdc.name;
+        }
+
+        const payload = [{
+          type: "sheet", file_url: deUrl, file_path: dePath, ten_file: fileDe.name,
+          hdc_url: hdcUrl, hdc_path: hdcPath, hdc_name: hdcName,
+          show_answers: showAnswers, shuffle, shuffle_by_level: shuffleByLevel, hide_level_tag: hideLevelTag, display_mode: displayMode,
+          mcq_lvl: mcqLvl, tf_lvl: tfLvl, short_lvl: shortLvl,
+          mcq: mcqAns, tf: tfAns, short: shortAns, essay: nEssay,
+          mcq_q: ganAnhCau(mcqQ), tf_q: ganAnhCau(tfQ), short_q: ganAnhCau(shortQ), essay_q: ganAnhCau(essayQ),
+          mcq_exp: mcqExp, tf_exp: tfExp, short_exp: shortExp, essay_exp: essayExp,
+          mcq_pts: Number(document.getElementById("pts-mcq").value) || 0,
+          tf_scale: tfScale,
+          short_pts: Number(document.getElementById("pts-short").value) || 0,
+          essay_pts_list: essayPointsList
+        }];
+
+        const { error: dbErr } = await sb.from("de_thi").insert({ tieu_de, lop, thoi_gian_phut, cau_hoi: payload });
+        if (dbErr) throw dbErr;
+
+        tb("msg-save", "Phát đề thành công! Bấm Copy link bên dưới để gửi học sinh.");
+        fileDe = null; fileHdc = null;
+        document.getElementById("file-de").value = ""; document.getElementById("file-hdc").value = "";
+        document.getElementById("file-name-label").textContent = ""; document.getElementById("hdc-name-label").textContent = "";
+        taiDsDe();
+      } catch (err) { tb("msg-save", "Lỗi: " + err.message, true); }
+      finally { btn.disabled = false; btn.textContent = "Tải đề lên & Phát cho học sinh"; }
+    }
+
+    async function copyLink(deId) {
+      const url = new URL("lam-bai.html?id=" + deId, window.location.href).href;
+      try { await navigator.clipboard.writeText(url); tb("msg-save", "Đã copy link: " + url); }
+      catch { prompt("Bạn copy đường dẫn này gửi cho học sinh:", url); }
+    }
+
+    async function taiDsDe() {
+      const { data, error } = await sb.from("de_thi").select("*").order("created_at", { ascending: false });
+      const el = document.getElementById("ds-de");
+      if (error || !data?.length) { el.innerHTML = "<p>Chưa có đề trực tuyến nào.</p>"; return; }
+      el.innerHTML = data.map(d => {
+        const s = d.cau_hoi?.[0] || {};
+        const showAns = s.show_answers !== false;
+        const sh = s.shuffle || {};
+        const daoText = [sh.mcq && "I", sh.tf && "II", sh.short && "III"].filter(Boolean).join(",");
+        return `<div class="de-item"><div><strong>${esc(d.tieu_de)}</strong>
+          <div style="margin-top:4px;"><span class="badge ${showAns ? "show" : "hide"}">${showAns ? "Hiện đáp án & lời giải" : "Ẩn đáp án"}</span>
+          ${daoText ? `<span class="badge">Đảo phần: ${daoText}</span>` : `<span class="badge">Không đảo</span>`}
+          ${s.hdc_url ? `<a class="badge" style="text-decoration:none;background:#ede9fe;color:#5b21b6;" href="${esc(s.hdc_url)}" target="_blank">HDC Tự luận</a>` : ""}</div>
+          <div style="font-size:12.5px;color:#475569;margin-top:4px;">${esc(d.lop)} • ${d.thoi_gian_phut} phút${s.ten_file ? " • " + esc(s.ten_file) : ""}</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn-link btn-blue" style="padding:7px 12px;font-size:13px;" href="lam-bai.html?id=${d.id}" target="_blank">Mở làm bài</a>
+            <button class="btn-gray" style="padding:7px 12px;font-size:13px;" onclick="copyLink(${d.id})">Copy link</button>
+            <button class="btn-gray" style="padding:7px 12px;font-size:13px;" onclick="xemDiem(${d.id}, '${esc(d.tieu_de).replace(/'/g, "\\'")}')">Xem điểm &amp; bài nộp</button>
+            <button class="btn-red" onclick="xoaDe(${d.id})">Xóa</button>
+          </div></div>`;
+      }).join("");
+    }
+
+    async function xemDiem(deId, tenDe) {
+      const { data } = await sb.from("bai_lam").select("*").eq("de_thi_id", deId).order("created_at", { ascending: false });
+      document.getElementById("khu-diem").classList.remove("hidden");
+      document.getElementById("diem-title").textContent = "Bảng điểm & Bài tự luận: " + tenDe;
+      const box = document.getElementById("bang-diem");
+      if (!data?.length) { box.innerHTML = "<p>Chưa có học sinh nào nộp bài.</p>"; return; }
+      box.innerHTML = `<table><thead><tr><th>Họ tên</th><th>Lớp</th><th>Đúng (TN)</th><th>Điểm TN</th><th>Bài Tự luận</th><th>Giờ nộp</th></tr></thead><tbody>
+        ${data.map(r => {
+          const files = Array.isArray(r.file_tu_luan) ? r.file_tu_luan : [];
+          const fileHtml = files.length ? files.map((f, idx) => `<div><a href="${esc(f.url)}" target="_blank" style="color:#2563eb;font-weight:600;text-decoration:none;">📎 ${esc(f.name || ("File " + (idx + 1)))}</a></div>`).join("") : `<span style="color:#94a3b8;">Không gửi file</span>`;
+          return `<tr><td>${esc(r.ho_ten)}</td><td>${esc(r.lop_hoc)}</td><td>${r.so_dung}/${r.tong_cau}</td><td><strong>${r.diem}</strong></td><td>${fileHtml}</td><td>${new Date(r.created_at).toLocaleString("vi-VN")}</td></tr>`;
+        }).join("")}</tbody></table>`;
+    }
+
+    async function xoaDe(id) {
+      if (!confirm("Xóa đề này sẽ xóa luôn bảng điểm đi kèm. Bạn chắc chắn chứ?")) return;
+      await sb.from("de_thi").delete().eq("id", id);
+      taiDsDe();
+      document.getElementById("khu-diem").classList.add("hidden");
+    }
+
+    kiemTra();
+  </script>
+</body>
+</html>

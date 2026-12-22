@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản trị Tài liệu Toán</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f5f8;
+      margin: 0;
+      padding: 20px;
+      color: #222;
+    }
+    .box {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    h2 { margin-top: 0; }
+    label { display: block; font-weight: bold; margin: 12px 0 4px; }
+    input, select, button {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+    button {
+      margin-top: 14px;
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #1557b0; }
+    button.phu { background: #64748b; width: auto; padding: 8px 14px; margin: 0; }
+    button.xoa { background: #dc2626; width: auto; padding: 6px 12px; margin: 0; font-size: 13px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .msg { margin-top: 12px; padding: 10px; border-radius: 8px; display: none; }
+    .ok { background: #e6f4ea; color: #137333; display: block; }
+    .err { background: #fce8e6; color: #c5221f; display: block; }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .meta { font-size: 13px; color: #475569; }
+    a { color: #1a73e8; text-decoration: none; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <!-- Khu vực đăng nhập -->
+    <div id="khu-dang-nhap">
+      <h2>Đăng nhập Giáo viên</h2>
+      <label>Email</label>
+      <input type="email" id="email" placeholder="gv@example.com">
+      <label>Mật khẩu</label>
+      <input type="password" id="password" placeholder="Nhập mật khẩu">
+      <button onclick="dangNhap()">Đăng nhập</button>
+      <div id="msg-login" class="msg"></div>
+    </div>
+
+    <!-- Khu vực đăng tài liệu -->
+    <div id="khu-quan-tri" class="hidden">
+      <div class="top">
+        <h2>Đăng tài liệu từ máy lên web</h2>
+        <button class="phu" onclick="dangXuat()">Đăng xuất</button>
+      </div>
+      <p><a href="index.html">← Xem trang học sinh</a></p>
+
+      <label>Tiêu đề tài liệu</label>
+      <input type="text" id="tieu-de" placeholder="Ví dụ: Đề ôn HK1 Toán 11 - Đề 01">
+
+      <label>Lớp</label>
+      <select id="lop">
+        <option value="Toán 6">Toán 6</option>
+        <option value="Toán 7">Toán 7</option>
+        <option value="Toán 8">Toán 8</option>
+        <option value="Toán 9">Toán 9</option>
+        <option value="Toán 10">Toán 10</option>
+        <option value="Toán 11" selected>Toán 11</option>
+      </select>
+
+      <label>Chương / Chủ đề (không bắt buộc)</label>
+      <input type="text" id="chuong" placeholder="Ví dụ: Quan hệ song song">
+
+      <label>Chọn file từ máy (PDF, Word, ảnh...)</label>
+      <input type="file" id="chon-file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xlsx,.png,.jpg,.jpeg">
+
+      <button id="btn-dang" onclick="dangTaiLieu()">Đăng lên web</button>
+      <div id="msg-upload" class="msg"></div>
+
+      <h3 style="margin-top:26px;">Tài liệu đã đăng</h3>
+      <div id="danh-sach">Đang tải...</div>
+    </div>
+  </div>
+
+  <script>
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    function hienThongBao(id, text, laLoi = false) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "msg " + (laLoi ? "err" : "ok");
+    }
+
+    function lamSachTenFile(ten) {
+      return ten
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d").replace(/Đ/g, "D")
+        .replace(/[^a-zA-Z0-9.\-_]/g, "_");
+    }
+
+    async function kiemTraPhien() {
+      const { data: { session } } = await sb.auth.getSession();
+      document.getElementById("khu-dang-nhap").classList.toggle("hidden", !!session);
+      document.getElementById("khu-quan-tri").classList.toggle("hidden", !session);
+      if (session) taiDanhSach();
+    }
+
+    async function dangNhap() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return hienThongBao("msg-login", "Sai email hoặc mật khẩu!", true);
+      kiemTraPhien();
+    }
+
+    async function dangXuat() {
+      await sb.auth.signOut();
+      kiemTraPhien();
+    }
+
+    async function dangTaiLieu() {
+      const tieuDe = document.getElementById("tieu-de").value.trim();
+      const lop = document.getElementById("lop").value;
+      const chuong = document.getElementById("chuong").value.trim();
+      const fileInput = document.getElementById("chon-file");
+      const file = fileInput.files[0];
+
+      if (!tieuDe) return hienThongBao("msg-upload", "Bạn chưa nhập tiêu đề!", true);
+      if (!file) return hienThongBao("msg-upload", "Bạn chưa chọn file từ máy!", true);
+
+      const btn = document.getElementById("btn-dang");
+      btn.disabled = true;
+      btn.textContent = "Đang tải lên...";
+
+      try {
+        const filePath = `${Date.now()}-${lamSachTenFile(file.name)}`;
+
+        const { error: uploadError } = await sb.storage
+          .from("tai-lieu")
+          .upload(filePath, file);
+        if (uploadError) throw uploadError;
+
+        const { data: urlData } = sb.storage.from("tai-lieu").getPublicUrl(filePath);
+
+        const { error: dbError } = await sb.from("tai_lieu").insert({
+          tieu_de: tieuDe,
+          lop: lop,
+          chuong: chuong,
+          ten_file: file.name,
+          file_url: urlData.publicUrl,
+          file_path: filePath
+        });
+        if (dbError) throw dbError;
+
+        hienThongBao("msg-upload", "Đăng tài liệu thành công!");
+        document.getElementById("tieu-de").value = "";
+        document.getElementById("chuong").value = "";
+        fileInput.value = "";
+        taiDanhSach();
+      } catch (err) {
+        hienThongBao("msg-upload", "Lỗi: " + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Đăng lên web";
+      }
+    }
+
+    async function taiDanhSach() {
+      const { data, error } = await sb
+        .from("tai_lieu")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      const container = document.getElementById("danh-sach");
+      if (error) {
+        container.innerHTML = "<p>Không tải được danh sách.</p>";
+        return;
+      }
+      if (!data.length) {
+        container.innerHTML = "<p>Chưa có tài liệu nào.</p>";
+        return;
+      }
+
+      container.innerHTML = data.map(item => `
+        <div class="item">
+          <div>
+            <strong>${item.tieu_de}</strong>
+            <div class="meta">${item.lop}${item.chuong ? " • " + item.chuong : ""} • ${item.ten_file}</div>
+            <a href="${item.file_url}" target="_blank">Mở xem file</a>
+          </div>
+          <button class="xoa" onclick="xoaTaiLieu(${item.id}, '${item.file_path}')">Xóa</button>
+        </div>
+      `).join("");
+    }
+
+    async function xoaTaiLieu(id, filePath) {
+      if (!confirm("Bạn có chắc muốn xóa tài liệu này?")) return;
+      await sb.storage.from("tai-lieu").remove([filePath]);
+      await sb.from("tai_lieu").delete().eq("id", id);
+      taiDanhSach();
+    }
+
+    kiemTraPhien();
+  </script>
+</body>
+</html>
