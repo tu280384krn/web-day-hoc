@@ -251,9 +251,44 @@
       <h3>Danh sách đề đã phát</h3>
       <div id="ds-de">Đang tải...</div>
 
-      <div id="khu-diem" class="hidden" style="margin-top:22px;">
-        <h3 id="diem-title">Bảng điểm &amp; Bài nộp tự luận</h3>
-        <div id="bang-diem"></div>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="btn-outline" onclick="moSoDiemTongHop()" style="padding:8px 14px;font-size:14px;">Sổ điểm tổng hợp nhiều đề (theo lớp)</button>
+      </div>
+
+      <div id="khu-diem" class="hidden" style="margin-top:22px;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <h3 id="diem-title" style="margin:0;">Bảng điểm &amp; Bài nộp tự luận</h3>
+          <button type="button" onclick="xuatExcelBangDiem()" style="background:#16a34a;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;">Xuất Excel (.xlsx)</button>
+        </div>
+        <div id="diem-toolbar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <select id="loc-lop" onchange="renderBangDiem()" style="padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
+            <option value="">Tất cả lớp</option>
+          </select>
+          <input id="tim-hs" type="text" placeholder="Tìm họ tên học sinh..." oninput="renderBangDiem()" style="padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;min-width:190px;">
+          <select id="sap-xep-diem" onchange="renderBangDiem()" style="padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
+            <option value="time">Mới nộp nhất</option>
+            <option value="name">Tên A → Z</option>
+            <option value="score_desc">Tổng điểm cao → thấp</option>
+            <option value="score_asc">Tổng điểm thấp → cao</option>
+          </select>
+        </div>
+        <div id="diem-stats" style="font-size:13.5px;color:#334155;margin-bottom:10px;background:#fff;padding:8px 12px;border-radius:8px;border:1px solid #e2e8f0;"></div>
+        <div id="bang-diem" style="overflow-x:auto;"></div>
+        <p style="font-size:12px;color:#64748b;margin:8px 0 0;">* Điểm Tự luận (cột <b>Điểm TL</b>) tự lưu trên trình duyệt của máy bạn và tự cộng vào <b>Tổng điểm</b> khi xuất Excel.</p>
+      </div>
+
+      <div id="khu-so-tong-hop" class="hidden" style="margin-top:22px;padding:16px;border:1px solid #93c5fd;border-radius:12px;background:#eff6ff;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <h3 style="margin:0;color:#1e3a8a;">Sổ điểm tổng hợp nhiều đề</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="tong-hop-lop" onchange="renderSoDiemTongHop()" style="padding:6px 10px;border:1px solid #93c5fd;border-radius:8px;font-size:14px;">
+              <option value="">Tất cả lớp</option>
+            </select>
+            <button type="button" onclick="xuatExcelSoDiemTongHop()" style="background:#16a34a;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;">Xuất Sổ điểm Excel</button>
+            <button type="button" onclick="document.getElementById('khu-so-tong-hop').classList.add('hidden')" class="btn-outline" style="padding:6px 12px;">Đóng</button>
+          </div>
+        </div>
+        <div id="bang-so-tong-hop" style="overflow-x:auto;"></div>
       </div>
     </div>
   </div>
@@ -1176,18 +1211,242 @@
       }).join("");
     }
 
+    let curDiemRows = [], curDeId = null, curTenDe = "";
+    let allDeCache = [], allBaiLamCache = [];
+    const ESSAY_KEY = "diem_tu_luan_v1";
+
+    function docDiemTLMap() {
+      try { return JSON.parse(localStorage.getItem(ESSAY_KEY) || "{}"); } catch { return {}; }
+    }
+    function luuDiemTL(baiLamId, val) {
+      const m = docDiemTLMap();
+      const s = String(val ?? "").trim().replace(",", ".");
+      if (s === "") delete m[baiLamId];
+      else {
+        const n = Number(s);
+        if (!Number.isNaN(n) && n >= 0) m[baiLamId] = Math.round(n * 100) / 100;
+      }
+      localStorage.setItem(ESSAY_KEY, JSON.stringify(m));
+      renderBangDiem(false);
+    }
+    function layDiemTong(r, mapTL) {
+      const tn = Number(r.diem) || 0;
+      const tl = mapTL[r.id] !== undefined ? Number(mapTL[r.id]) : 0;
+      return Math.round((tn + tl) * 100) / 100;
+    }
+
     async function xemDiem(deId, tenDe) {
-      const { data } = await sb.from("bai_lam").select("*").eq("de_thi_id", deId).order("created_at", { ascending: false });
+      const { data, error } = await sb.from("bai_lam").select("*").eq("de_thi_id", deId).order("created_at", { ascending: false });
       document.getElementById("khu-diem").classList.remove("hidden");
-      document.getElementById("diem-title").textContent = "Bảng điểm & Bài tự luận: " + tenDe;
+      document.getElementById("diem-title").textContent = "Bảng điểm & Bài nộp: " + tenDe;
+      curDeId = deId;
+      curTenDe = tenDe;
+      if (error) {
+        document.getElementById("bang-diem").innerHTML = `<p style="color:#dc2626;">Không tải được bài nộp: ${esc(error.message)}</p>`;
+        return;
+      }
+      curDiemRows = data || [];
+      const lopSel = document.getElementById("loc-lop");
+      const lops = [...new Set(curDiemRows.map(r => (r.lop_hoc || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
+      lopSel.innerHTML = `<option value="">Tất cả lớp (${curDiemRows.length})</option>` + lops.map(l => {
+        const cnt = curDiemRows.filter(r => (r.lop_hoc || "").trim() === l).length;
+        return `<option value="${esc(l)}">${esc(l)} (${cnt})</option>`;
+      }).join("");
+      document.getElementById("tim-hs").value = "";
+      renderBangDiem();
+      document.getElementById("khu-diem").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function getFilteredDiemRows() {
+      const lop = document.getElementById("loc-lop").value;
+      const kw = document.getElementById("tim-hs").value.trim().toLowerCase();
+      const sortBy = document.getElementById("sap-xep-diem").value;
+      const mapTL = docDiemTLMap();
+      let rows = curDiemRows.filter(r => {
+        if (lop && (r.lop_hoc || "").trim() !== lop) return false;
+        if (kw && !String(r.ho_ten || "").toLowerCase().includes(kw)) return false;
+        return true;
+      });
+      if (sortBy === "name") {
+        rows.sort((a, b) => String(a.ho_ten || "").localeCompare(String(b.ho_ten || ""), "vi"));
+      } else if (sortBy === "score_desc") {
+        rows.sort((a, b) => layDiemTong(b, mapTL) - layDiemTong(a, mapTL));
+      } else if (sortBy === "score_asc") {
+        rows.sort((a, b) => layDiemTong(a, mapTL) - layDiemTong(b, mapTL));
+      } else {
+        rows.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      }
+      return { rows, mapTL };
+    }
+
+    function renderBangDiem(rebuildTable = true) {
       const box = document.getElementById("bang-diem");
-      if (!data?.length) { box.innerHTML = "<p>Chưa có học sinh nào nộp bài.</p>"; return; }
-      box.innerHTML = `<table><thead><tr><th>Họ tên</th><th>Lớp</th><th>Đúng (TN)</th><th>Điểm TN</th><th>Bài Tự luận</th><th>Giờ nộp</th></tr></thead><tbody>
-        ${data.map(r => {
+      const statsEl = document.getElementById("diem-stats");
+      const { rows, mapTL } = getFilteredDiemRows();
+
+      if (!rows.length) {
+        statsEl.innerHTML = "Chưa có bài nộp phù hợp bộ lọc.";
+        if (rebuildTable) box.innerHTML = "<p>Chưa có học sinh nào nộp bài.</p>";
+        return;
+      }
+
+      const totals = rows.map(r => layDiemTong(r, mapTL));
+      const avg = (totals.reduce((s, v) => s + v, 0) / totals.length).toFixed(2);
+      const max = Math.max(...totals).toFixed(2);
+      const min = Math.min(...totals).toFixed(2);
+      const pass = totals.filter(v => v >= 5).length;
+      statsEl.innerHTML = `Số bài: <b>${rows.length}</b> &nbsp;|&nbsp; Điểm TB: <b>${avg}</b> &nbsp;|&nbsp; Cao nhất: <b>${max}</b> &nbsp;|&nbsp; Thấp nhất: <b>${min}</b> &nbsp;|&nbsp; Đạt (≥5): <b>${pass}/${rows.length}</b>`;
+
+      if (!rebuildTable) {
+        rows.forEach(r => {
+          const el = document.getElementById("tong-" + r.id);
+          if (el) el.textContent = layDiemTong(r, mapTL);
+        });
+        return;
+      }
+
+      box.innerHTML = `<table><thead><tr>
+        <th>STT</th><th>Họ tên</th><th>Lớp</th><th>Mã đề</th><th>Đúng TN</th><th>Điểm TN</th><th>Điểm TL</th><th>Tổng điểm</th><th>Bài Tự luận</th><th>Giờ nộp</th><th></th>
+      </tr></thead><tbody>
+        ${rows.map((r, i) => {
           const files = Array.isArray(r.file_tu_luan) ? r.file_tu_luan : [];
-          const fileHtml = files.length ? files.map((f, idx) => `<div><a href="${esc(f.url)}" target="_blank" style="color:#2563eb;font-weight:600;text-decoration:none;">📎 ${esc(f.name || ("File " + (idx + 1)))}</a></div>`).join("") : `<span style="color:#94a3b8;">Không gửi file</span>`;
-          return `<tr><td>${esc(r.ho_ten)}</td><td>${esc(r.lop_hoc)}</td><td>${r.so_dung}/${r.tong_cau}</td><td><strong>${r.diem}</strong></td><td>${fileHtml}</td><td>${new Date(r.created_at).toLocaleString("vi-VN")}</td></tr>`;
+          const fileHtml = files.length ? files.map((f, idx) => `<div><a href="${esc(f.url)}" target="_blank" style="color:#2563eb;font-weight:600;text-decoration:none;">📎 ${esc(f.name || ("File " + (idx + 1)))}</a></div>`).join("") : `<span style="color:#94a3b8;">-</span>`;
+          const tlVal = mapTL[r.id] !== undefined ? mapTL[r.id] : "";
+          const tong = layDiemTong(r, mapTL);
+          return `<tr>
+            <td>${i + 1}</td>
+            <td><strong>${esc(r.ho_ten)}</strong></td>
+            <td>${esc(r.lop_hoc)}</td>
+            <td>${esc(r.ma_de || "-")}</td>
+            <td>${r.so_dung}/${r.tong_cau}</td>
+            <td>${r.diem}</td>
+            <td><input type="text" inputmode="decimal" value="${tlVal}" placeholder="0" onchange="luuDiemTL(${r.id}, this.value)" style="width:54px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px;text-align:center;"></td>
+            <td><strong id="tong-${r.id}" style="color:#1d4ed8;">${tong}</strong></td>
+            <td>${fileHtml}</td>
+            <td style="font-size:12px;white-space:nowrap;">${new Date(r.created_at).toLocaleString("vi-VN")}</td>
+            <td><button type="button" onclick="xoaBaiLam(${r.id})" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px;">Xóa</button></td>
+          </tr>`;
         }).join("")}</tbody></table>`;
+    }
+
+    async function xoaBaiLam(id) {
+      if (!confirm("Xóa bài nộp này của học sinh?")) return;
+      const { error } = await sb.from("bai_lam").delete().eq("id", id);
+      if (error) { alert("Không xóa được: " + error.message); return; }
+      curDiemRows = curDiemRows.filter(r => r.id !== id);
+      renderBangDiem();
+    }
+
+    function xuatExcelBangDiem() {
+      const { rows, mapTL } = getFilteredDiemRows();
+      if (!rows.length) { alert("Không có dữ liệu để xuất Excel."); return; }
+      const lop = document.getElementById("loc-lop").value || "TatCaLop";
+      const aoa = [
+        ["BẢNG ĐIỂM: " + curTenDe + " — Lớp: " + lop],
+        ["STT", "Họ tên", "Lớp", "Mã đề", "Đúng TN", "Điểm TN", "Điểm TL", "Tổng điểm", "Link bài tự luận", "Giờ nộp"]
+      ];
+      rows.forEach((r, i) => {
+        const files = Array.isArray(r.file_tu_luan) ? r.file_tu_luan : [];
+        const links = files.map(f => f.url || "").filter(Boolean).join(" | ");
+        aoa.push([
+          i + 1,
+          r.ho_ten || "",
+          r.lop_hoc || "",
+          r.ma_de || "",
+          `${r.so_dung}/${r.tong_cau}`,
+          Number(r.diem) || 0,
+          mapTL[r.id] !== undefined ? Number(mapTL[r.id]) : "",
+          layDiemTong(r, mapTL),
+          links,
+          new Date(r.created_at).toLocaleString("vi-VN")
+        ]);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws["!cols"] = [{ wch: 5 }, { wch: 24 }, { wch: 10 }, { wch: 9 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 11 }, { wch: 30 }, { wch: 19 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "BangDiem");
+      const safeName = lamSachTenFile(curTenDe || "bang_diem").slice(0, 40);
+      XLSX.writeFile(wb, `BangDiem_${safeName}_${lamSachTenFile(lop)}.xlsx`);
+    }
+
+    async function moSoDiemTongHop() {
+      const box = document.getElementById("khu-so-tong-hop");
+      box.classList.remove("hidden");
+      document.getElementById("bang-so-tong-hop").innerHTML = "<p>Đang tổng hợp dữ liệu từ tất cả đề...</p>";
+      const [{ data: dsDe }, { data: dsBai }] = await Promise.all([
+        sb.from("de_thi").select("id, tieu_de, created_at").order("created_at", { ascending: true }),
+        sb.from("bai_lam").select("*").order("created_at", { ascending: true })
+      ]);
+      allDeCache = dsDe || [];
+      allBaiLamCache = dsBai || [];
+      const lopSel = document.getElementById("tong-hop-lop");
+      const lops = [...new Set(allBaiLamCache.map(r => (r.lop_hoc || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
+      lopSel.innerHTML = `<option value="">Tất cả lớp</option>` + lops.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
+      renderSoDiemTongHop();
+      box.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function buildSoDiemMatrix() {
+      const lop = document.getElementById("tong-hop-lop").value;
+      const mapTL = docDiemTLMap();
+      const filtered = allBaiLamCache.filter(r => !lop || (r.lop_hoc || "").trim() === lop);
+      const stuMap = new Map();
+      filtered.forEach(r => {
+        const key = `${String(r.lop_hoc || "").trim().toUpperCase()}__${String(r.ho_ten || "").trim().toLowerCase()}`;
+        if (!stuMap.has(key)) stuMap.set(key, { ho_ten: r.ho_ten || "", lop_hoc: r.lop_hoc || "", scores: {} });
+        const tong = layDiemTong(r, mapTL);
+        const cur = stuMap.get(key).scores[r.de_thi_id];
+        // Nếu học sinh nộp nhiều lần cùng đề, giữ điểm cao nhất
+        if (cur === undefined || tong > cur) stuMap.get(key).scores[r.de_thi_id] = tong;
+      });
+      const students = [...stuMap.values()].sort((a, b) =>
+        String(a.lop_hoc).localeCompare(String(b.lop_hoc), "vi") || String(a.ho_ten).localeCompare(String(b.ho_ten), "vi")
+      );
+      const activeDes = allDeCache.filter(d => filtered.some(r => r.de_thi_id === d.id));
+      return { students, activeDes };
+    }
+
+    function renderSoDiemTongHop() {
+      const { students, activeDes } = buildSoDiemMatrix();
+      const el = document.getElementById("bang-so-tong-hop");
+      if (!students.length) { el.innerHTML = "<p>Chưa có bài làm nào.</p>"; return; }
+      el.innerHTML = `<table><thead><tr>
+        <th>STT</th><th>Họ tên</th><th>Lớp</th>
+        ${activeDes.map(d => `<th style="max-width:140px;font-size:12px;">${esc(d.tieu_de)}</th>`).join("")}
+        <th>TB</th>
+      </tr></thead><tbody>
+        ${students.map((st, idx) => {
+          const vals = activeDes.map(d => st.scores[d.id]).filter(v => v !== undefined);
+          const tb = vals.length ? (vals.reduce((s, v) => s + v, 0) / vals.length).toFixed(2) : "";
+          return `<tr>
+            <td>${idx + 1}</td>
+            <td><strong>${esc(st.ho_ten)}</strong></td>
+            <td>${esc(st.lop_hoc)}</td>
+            ${activeDes.map(d => `<td style="text-align:center;">${st.scores[d.id] !== undefined ? st.scores[d.id] : "-"}</td>`).join("")}
+            <td style="text-align:center;"><strong style="color:#1d4ed8;">${tb}</strong></td>
+          </tr>`;
+        }).join("")}
+      </tbody></table>`;
+    }
+
+    function xuatExcelSoDiemTongHop() {
+      const { students, activeDes } = buildSoDiemMatrix();
+      if (!students.length) { alert("Không có dữ liệu để xuất."); return; }
+      const lop = document.getElementById("tong-hop-lop").value || "TatCaLop";
+      const aoa = [
+        ["SỔ ĐIỂM TỔNG HỢP — Lớp: " + lop],
+        ["STT", "Họ tên", "Lớp", ...activeDes.map(d => d.tieu_de), "Điểm TB"]
+      ];
+      students.forEach((st, idx) => {
+        const vals = activeDes.map(d => st.scores[d.id]).filter(v => v !== undefined);
+        const tb = vals.length ? Number((vals.reduce((s, v) => s + v, 0) / vals.length).toFixed(2)) : "";
+        aoa.push([idx + 1, st.ho_ten, st.lop_hoc, ...activeDes.map(d => st.scores[d.id] !== undefined ? st.scores[d.id] : ""), tb]);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws["!cols"] = [{ wch: 5 }, { wch: 24 }, { wch: 10 }, ...activeDes.map(() => ({ wch: 14 })), { wch: 10 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "SoDiemTongHop");
+      XLSX.writeFile(wb, `SoDiemTongHop_${lamSachTenFile(lop)}.xlsx`);
     }
 
     async function xoaDe(id) {
