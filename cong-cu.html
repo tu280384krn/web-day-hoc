@@ -472,11 +472,15 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
             <input type="file" id="ocr-file" accept=".pdf,image/*" class="hidden" onchange="moFileOcr()">
             <button type="button" class="btn btn-blue" onclick="document.getElementById('ocr-file').click()">Chọn PDF / Ảnh / Scan</button>
+            <button type="button" class="btn" style="background:#0f766e;color:#fff;" onclick="danAnhTuClipboard()">Dán ảnh (Ctrl+V)</button>
             <button type="button" id="btn-prev-pg" class="btn btn-gray hidden" onclick="doiTrangPdf(-1)">◀ Trang trước</button>
             <span id="pdf-pg-info" style="align-self:center;font-size:13px;font-weight:700;"></span>
             <button type="button" id="btn-next-pg" class="btn btn-gray hidden" onclick="doiTrangPdf(1)">Trang sau ▶</button>
           </div>
-          <p style="font-size:12.5px;color:#475569;margin:0 0 8px;">Kéo chuột chọn vùng có hình vẽ → thả chuột sẽ tự cắt nét và đánh dấu <code>[[HINH:1]]</code>, <code>[[HINH:2]]</code>...</p>
+          <div id="ocr-dropzone" tabindex="0" style="border:2px dashed #93c5fd;background:#eff6ff;color:#1e40af;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:12.5px;cursor:pointer;text-align:center;" onclick="this.focus()">
+            Chụp màn hình (<code>Win + Shift + S</code>) rồi nhấn <strong><code>Ctrl + V</code></strong> vào đây — hoặc kéo thả ảnh / PDF trực tiếp vào khung này.
+          </div>
+          <p style="font-size:12.5px;color:#475569;margin:0 0 8px;">Sau khi hiện ảnh: bấm nút <strong>Tự động đọc PDF/Ảnh</strong> ở trên, hoặc kéo chuột chọn vùng có hình vẽ → thả chuột sẽ tự cắt nét và đánh dấu <code>[[HINH:1]]</code>, <code>[[HINH:2]]</code>...</p>
           <div id="crop-wrap" class="crop-wrap hidden">
             <canvas id="ocr-canvas"></canvas>
             <div id="crop-rect" class="crop-rect"></div>
@@ -1391,6 +1395,106 @@
       el.className = "msg " + (err ? "err" : "ok");
     }
 
+    function napAnhTuBlob(blob, label = "Ảnh đã dán") {
+      if (!blob) return;
+      pdfDocOcr = null;
+      pdfTotalPages = 1;
+      pdfCurPage = 1;
+      document.getElementById("btn-prev-pg").classList.add("hidden");
+      document.getElementById("btn-next-pg").classList.add("hidden");
+      document.getElementById("ocr-from-pg").value = 1;
+      document.getElementById("ocr-to-pg").value = 1;
+      const wrap = document.getElementById("crop-wrap");
+      wrap.classList.remove("hidden");
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.getElementById("ocr-canvas");
+        cv.width = img.naturalWidth;
+        cv.height = img.naturalHeight;
+        cv.getContext("2d").drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+        document.getElementById("pdf-pg-info").textContent = `${label} (${img.naturalWidth}×${img.naturalHeight}px)`;
+        ocrMsg(`Đã dán ảnh trực tiếp (${img.naturalWidth}×${img.naturalHeight}px)! Bấm "Tự động đọc PDF/Ảnh & Cắt hình vẽ" hoặc kéo chuột để cắt hình.`, false);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        ocrMsg("Không đọc được ảnh đã dán. Bạn thử chụp lại bằng Win + Shift + S rồi Ctrl + V nhé.", true);
+      };
+      img.src = url;
+    }
+
+    async function danAnhTuClipboard() {
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.read) {
+          ocrMsg("Trình duyệt chưa hỗ trợ nút dán tự động. Bạn nhấn trực tiếp tổ hợp phím Ctrl + V trên trang nhé!", true);
+          return;
+        }
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          const imgType = item.types.find(t => t.startsWith("image/"));
+          if (imgType) {
+            const blob = await item.getType(imgType);
+            napAnhTuBlob(blob, "Ảnh từ clipboard");
+            return;
+          }
+        }
+        ocrMsg("Không tìm thấy hình ảnh trong bộ nhớ tạm (clipboard). Hãy copy ảnh hoặc bấm Win + Shift + S trước rồi dán!", true);
+      } catch (e) {
+        ocrMsg("Trình duyệt chặn quyền đọc nút dán — bạn chỉ cần bấm Ctrl + V thẳng trên trang là dán được ngay!", true);
+      }
+    }
+
+    // Lắng nghe Ctrl+V toàn trang khi đang ở Tab 5 (Chuyển PDF / Ảnh → Word)
+    document.addEventListener("paste", (ev) => {
+      const tabOcr = document.getElementById("tab-ocr");
+      if (!tabOcr || tabOcr.classList.contains("hidden")) return;
+      const items = ev.clipboardData?.items || [];
+      for (const it of items) {
+        if (it.type && it.type.startsWith("image/")) {
+          const blob = it.getAsFile();
+          if (blob) {
+            ev.preventDefault();
+            napAnhTuBlob(blob, "Ảnh dán Ctrl+V");
+            return;
+          }
+        }
+      }
+    });
+
+    // Kéo thả ảnh hoặc PDF trực tiếp vào khung #ocr-dropzone
+    (function ganKeoThaOcr() {
+      const dz = document.getElementById("ocr-dropzone");
+      if (!dz) return;
+      ["dragenter", "dragover"].forEach(evName => {
+        dz.addEventListener(evName, (e) => {
+          e.preventDefault();
+          dz.style.background = "#dbeafe";
+          dz.style.borderColor = "#2563eb";
+        });
+      });
+      ["dragleave", "drop"].forEach(evName => {
+        dz.addEventListener(evName, (e) => {
+          e.preventDefault();
+          dz.style.background = "#eff6ff";
+          dz.style.borderColor = "#93c5fd";
+        });
+      });
+      dz.addEventListener("drop", (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        if (!file) return;
+        const inp = document.getElementById("ocr-file");
+        try {
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          inp.files = dt.files;
+          moFileOcr();
+        } catch {
+          if (file.type && file.type.startsWith("image/")) napAnhTuBlob(file, file.name);
+        }
+      });
+    })();
+
     async function moFileOcr() {
       const f = document.getElementById("ocr-file").files[0];
       if (!f) return;
@@ -1413,15 +1517,7 @@
         pdfDocOcr = null;
         document.getElementById("btn-prev-pg").classList.add("hidden");
         document.getElementById("btn-next-pg").classList.add("hidden");
-        document.getElementById("pdf-pg-info").textContent = f.name;
-        const img = new Image();
-        img.onload = () => {
-          const cv = document.getElementById("ocr-canvas");
-          cv.width = img.naturalWidth;
-          cv.height = img.naturalHeight;
-          cv.getContext("2d").drawImage(img, 0, 0);
-        };
-        img.src = URL.createObjectURL(f);
+        napAnhTuBlob(f, f.name);
       }
     }
 
