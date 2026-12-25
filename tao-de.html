@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v10.8)</title>
+  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v10.9)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -145,7 +145,7 @@
 
     <div id="app-box" class="hidden">
       <div class="top">
-        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v10.8</span></h2>
+        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v10.9</span></h2>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
           <a class="link-nav" href="index.html">← Trang chủ</a>
           <a class="link-nav" href="admin.html">Đăng tài liệu</a>
@@ -1630,12 +1630,12 @@
       return [parts, d.note || ""].filter(Boolean).join(" | ");
     }
     function getGeminiKeyCham() {
-      return (localStorage.getItem("gemini_api_key_ocr") || localStorage.getItem("gemini_api_key") || "").trim();
+      return (localStorage.getItem("gemini_api_key_ocr") || localStorage.getItem("gv_gemini_api_key") || localStorage.getItem("gemini_api_key") || "").trim();
     }
     function luuChamAiKey() {
       const k = document.getElementById("cham-ai-key").value.trim();
       if (!k) { alert("Bạn chưa dán API Key."); return; }
-      localStorage.setItem("gemini_api_key_ocr", k);
+      localStorage.setItem("gemini_api_key_ocr", k); localStorage.setItem("gv_gemini_api_key", k);
       document.getElementById("cham-ai-status").textContent = "✓ Đã lưu Gemini API Key cục bộ trên trình duyệt máy bạn.";
     }
 

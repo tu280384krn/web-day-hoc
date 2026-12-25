@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Làm Bài Trực Tuyến</title>
+  <title>Làm Bài Trực Tuyến (v10.9)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -71,7 +71,20 @@
     .tf-item { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px; border-radius: 6px; }
     .tf-item.dung { background: #dcfce7; }
     .tf-item.sai { background: #fee2e2; }
-    .essay-upload { border: 1.5px dashed #a78bfa; background: #f5f3ff; border-radius: 10px; padding: 14px; text-align: center; font-size: 13.5px; }
+    .essay-upload { border: 1.5px dashed #a78bfa; background: #f5f3ff; border-radius: 10px; padding: 14px; text-align: center; font-size: 13.5px; transition: border-color .15s, background .15s; }
+    .essay-upload.dragover { border-color: #6d28d9; background: #ede9fe; }
+    .essay-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+    .essay-actions .btn-sub { margin: 0; font-size: 13px; padding: 8px 12px; display: inline-flex; align-items: center; gap: 5px; }
+    .essay-paste-box { margin-top: 10px; padding: 9px 12px; border: 1.5px dashed #7c3aed; border-radius: 8px; background: #fff; color: #5b21b6; font-size: 12.5px; cursor: pointer; outline: none; }
+    .essay-paste-box:focus { box-shadow: 0 0 0 3px rgba(124,58,237,.2); border-style: solid; }
+    .essay-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-top: 10px; text-align: left; }
+    .essay-item { position: relative; background: #fff; border: 1px solid #ddd6fe; border-radius: 8px; padding: 5px; font-size: 11.5px; color: #3b0764; overflow: hidden; }
+    .essay-item img { width: 100%; height: 86px; object-fit: cover; border-radius: 5px; display: block; background: #f3f4f6; }
+    .essay-item .essay-doc { width: 100%; height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #eef2ff; border-radius: 5px; font-weight: 700; color: #3730a3; font-size: 12px; text-align: center; padding: 4px; word-break: break-word; }
+    .essay-item .essay-name { margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+    .essay-del { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%; border: none; background: rgba(185,28,28,.9); color: #fff; font-weight: 700; font-size: 13px; line-height: 22px; padding: 0; cursor: pointer; }
+    .essay-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12.5px; color: #5b21b6; font-weight: 700; }
+    .essay-clear { background: none; border: none; color: #b91c1c; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0; }
     input[type="text"] { width: 100%; padding: 11px 13px; border: 1.5px solid #cbd5e1; border-radius: 9px; margin: 5px 0 8px; font-size: 15.5px; font-family: inherit; }
     .btn-main { background: #2563eb; color: #fff; border: none; padding: 13px 18px; border-radius: 10px; font-size: 15.5px; font-weight: 700; cursor: pointer; width: 100%; font-family: inherit; margin-top: 10px; }
     .btn-sub { background: #7c3aed; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
@@ -373,10 +386,146 @@
       document.getElementById(`mcq-wrap-${dispIdx}`).querySelectorAll("[data-opt]").forEach(b => b.classList.toggle("active", b.dataset.opt === val));
     }
 
-    function chonFileTuLuan() {
-      essayFiles = [...document.getElementById("essay-files").files];
-      document.getElementById("essay-file-list").innerHTML = essayFiles.map(f => `<div>✓ ${esc(f.name)}</div>`).join("");
+    let essayPreviewUrls = [];
+    let essayPasteCount = 0;
+
+    function themFileTuLuan(filesList) {
+      if (daNop || !filesList || !filesList.length) return;
+      for (const f of [...filesList]) {
+        if (!f) continue;
+        // Chống chọn trùng đúng 1 file giống hệt (tên + dung lượng + thời điểm sửa)
+        const dup = f.lastModified && essayFiles.some(x => x.name === f.name && x.size === f.size && x.lastModified === f.lastModified);
+        if (!dup) essayFiles.push(f);
+      }
+      veDanhSachFileTuLuan();
     }
+
+    function chonFileTuLuan(inputId) {
+      const inp = document.getElementById(inputId || "essay-files");
+      if (!inp || !inp.files) return;
+      themFileTuLuan(inp.files);
+      inp.value = ""; // Xóa để lần sau chụp/chọn tiếp luôn kích hoạt onchange
+    }
+
+    function xoaFileTuLuan(idx) {
+      if (daNop) return;
+      essayFiles.splice(idx, 1);
+      veDanhSachFileTuLuan();
+    }
+
+    function xoaTatCaFileTuLuan() {
+      if (daNop) return;
+      essayFiles = [];
+      veDanhSachFileTuLuan();
+    }
+
+    function veDanhSachFileTuLuan() {
+      const wrap = document.getElementById("essay-file-list");
+      if (!wrap) return;
+      for (const u of essayPreviewUrls) { try { URL.revokeObjectURL(u); } catch {} }
+      essayPreviewUrls = [];
+      if (!essayFiles.length) {
+        wrap.innerHTML = `<div style="text-align:center;color:#6b7280;font-weight:500;font-size:12px;">Chưa có file/ảnh nào. Bạn có thể gửi 1 hoặc nhiều ảnh/file ghép lại.</div>`;
+        return;
+      }
+      const imgCount = essayFiles.filter(f => /^image\//i.test(f.type || "") || /\.(png|jpe?g|webp|gif|bmp|heic)$/i.test(f.name || "")).length;
+      const docCount = essayFiles.length - imgCount;
+      const sumParts = [];
+      if (imgCount) sumParts.push(`${imgCount} ảnh`);
+      if (docCount) sumParts.push(`${docCount} file`);
+      let h = `<div class="essay-meta"><span>✓ Đã thêm ${essayFiles.length} mục (${sumParts.join(" + ")}) — gửi đủ các câu trước khi nộp</span>`;
+      if (!daNop) h += `<button type="button" class="essay-clear" onclick="xoaTatCaFileTuLuan()">Xóa tất cả</button>`;
+      h += `</div><div class="essay-grid">`;
+      essayFiles.forEach((f, i) => {
+        const isImg = /^image\//i.test(f.type || "") || /\.(png|jpe?g|webp|gif|bmp|heic)$/i.test(f.name || "");
+        let thumb = "";
+        if (isImg) {
+          const url = URL.createObjectURL(f);
+          essayPreviewUrls.push(url);
+          thumb = `<img src="${url}" alt="Ảnh ${i + 1}">`;
+        } else {
+          const ext = ((f.name || "").split(".").pop() || "FILE").toUpperCase();
+          thumb = `<div class="essay-doc"><div>📄</div><div>.${esc(ext)}</div></div>`;
+        }
+        h += `<div class="essay-item">${!daNop ? `<button type="button" class="essay-del" title="Xóa mục này" onclick="xoaFileTuLuan(${i})">×</button>` : ""}${thumb}<div class="essay-name" title="${esc(f.name)}">${i + 1}. ${esc(f.name)}</div></div>`;
+      });
+      h += `</div>`;
+      wrap.innerHTML = h;
+    }
+
+    function xuLyDanAnhTuLuan(clipboardData) {
+      if (daNop || !clipboardData) return false;
+      const added = [];
+      if (clipboardData.items) {
+        for (const it of [...clipboardData.items]) {
+          if (it.kind === "file" && /^image\//i.test(it.type || "")) {
+            const blob = it.getAsFile();
+            if (blob) {
+              essayPasteCount++;
+              const ext = (blob.type.split("/")[1] || "png").replace("jpeg", "jpg");
+              added.push(new File([blob], `anh_dan_${essayPasteCount}.${ext}`, { type: blob.type || "image/png" }));
+            }
+          }
+        }
+      }
+      if (!added.length && clipboardData.files && clipboardData.files.length) {
+        for (const f of [...clipboardData.files]) {
+          if (/^image\//i.test(f.type || "")) added.push(f);
+        }
+      }
+      if (added.length) {
+        themFileTuLuan(added);
+        const st = document.getElementById("essay-paste-status");
+        if (st) { st.textContent = `✓ Đã dán thêm ${added.length} ảnh màn hình! Có thể dán tiếp ảnh khác.`; setTimeout(() => { if (st) st.textContent = ""; }, 2800); }
+        return true;
+      }
+      return false;
+    }
+
+    async function bamNutDanAnhTuLuan() {
+      if (daNop) return;
+      const st = document.getElementById("essay-paste-status");
+      if (navigator.clipboard && navigator.clipboard.read) {
+        try {
+          const items = await navigator.clipboard.read();
+          const added = [];
+          for (const item of items) {
+            const imgType = item.types.find(t => /^image\//i.test(t));
+            if (imgType) {
+              const blob = await item.getType(imgType);
+              essayPasteCount++;
+              const ext = (imgType.split("/")[1] || "png").replace("jpeg", "jpg");
+              added.push(new File([blob], `anh_dan_${essayPasteCount}.${ext}`, { type: imgType }));
+            }
+          }
+          if (added.length) {
+            themFileTuLuan(added);
+            if (st) { st.textContent = `✓ Đã dán thêm ${added.length} ảnh! Có thể dán tiếp ảnh khác.`; setTimeout(() => { if (st) st.textContent = ""; }, 2800); }
+            return;
+          }
+          if (st) st.textContent = "Chưa có ảnh trong bộ nhớ tạm. Hãy chụp cắt màn hình (Win+Shift+S) rồi bấm lại hoặc nhấn Ctrl+V.";
+          return;
+        } catch {}
+      }
+      const box = document.getElementById("essay-paste-box");
+      if (box) box.focus();
+      if (st) st.textContent = "Hãy nhấn Ctrl + V để dán ảnh màn hình vừa cắt (dán được nhiều ảnh liên tiếp).";
+    }
+
+    function onDropTuLuan(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove("dragover");
+      if (daNop || !e.dataTransfer || !e.dataTransfer.files) return;
+      themFileTuLuan(e.dataTransfer.files);
+    }
+
+    // Hỗ trợ nhấn Ctrl+V bất cứ đâu trên trang khi đang làm bài có Tự luận
+    document.addEventListener("paste", (e) => {
+      if (daNop || !document.getElementById("essay-file-list")) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (xuLyDanAnhTuLuan(e.clipboardData)) e.preventDefault();
+    });
 
     /* Render phiếu trả lời theo ĐÚNG THỨ TỰ CÂU ĐÃ ĐẢO (Câu 1, Câu 2, ...) */
     function vePhieu() {
@@ -475,15 +624,27 @@
           const dlLink = sheet.file_url ? ` <a href="${esc(sheet.file_url)}" target="_blank" style="color:#1d4ed8;font-weight:700;">Tải file đề gốc ↗</a>` : "";
           html += `<div style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:13px;">Đề này chưa tách được nội dung chữ của phần Tự luận — học sinh xem đề ở phía trên${dlLink} rồi chụp ảnh / nộp file bên dưới.</div>`;
         }
-        html += `<div class="essay-upload"><p style="margin:0 0 8px;">Gửi <strong>file Word (.docx/.doc)</strong> hoặc <strong>chụp ảnh bài làm</strong> (chọn được nhiều ảnh).</p>
-          <input type="file" id="essay-files" accept="image/*,.doc,.docx,.pdf" multiple class="hidden" onchange="chonFileTuLuan()">
-          <button type="button" class="btn-sub" onclick="document.getElementById('essay-files').click()">Chọn file Word / Chụp ảnh bài làm</button>
-          <div id="essay-file-list" style="margin-top:8px;font-size:12.5px;color:#5b21b6;font-weight:600;text-align:left;"></div></div>
+        html += `<div class="essay-upload" id="essay-dropzone" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="onDropTuLuan(event)">
+          <p style="margin:0 0 4px;"><strong>Nộp bài Tự luận (gửi được nhiều ảnh / nhiều file ghép lại)</strong></p>
+          <p style="margin:0;font-size:12px;color:#6b7280;">Chụp từng câu hoặc tải nhiều ảnh/file — ảnh mới sẽ <strong>tự cộng thêm</strong>, không làm mất ảnh cũ.</p>
+          <input type="file" id="essay-files" accept=".doc,.docx,.pdf,image/*" multiple class="hidden" onchange="chonFileTuLuan('essay-files')">
+          <input type="file" id="essay-camera" accept="image/*" capture="environment" multiple class="hidden" onchange="chonFileTuLuan('essay-camera')">
+          <input type="file" id="essay-gallery" accept="image/*" multiple class="hidden" onchange="chonFileTuLuan('essay-gallery')">
+          <div class="essay-actions">
+            <button type="button" class="btn-sub" id="btn-essay-file" onclick="document.getElementById('essay-files').click()">📁 Chọn file có sẵn (1/nhiều)</button>
+            <button type="button" class="btn-sub" id="btn-essay-cam" onclick="document.getElementById('essay-camera').click()">📷 Chụp ảnh từng câu</button>
+            <button type="button" class="btn-sub" id="btn-essay-gal" onclick="document.getElementById('essay-gallery').click()">🖼️ Chọn nhiều ảnh</button>
+            <button type="button" class="btn-sub" id="btn-essay-paste" onclick="bamNutDanAnhTuLuan()">📋 Dán ảnh cắt (Ctrl+V)</button>
+          </div>
+          <div id="essay-paste-box" class="essay-paste-box" tabindex="0" onclick="this.focus()" onpaste="if(xuLyDanAnhTuLuan(event.clipboardData))event.preventDefault()">Cắt ảnh màn hình (<strong>Win + Shift + S</strong>) rồi bấm vào đây &amp; nhấn <strong>Ctrl + V</strong> (dán nhiều ảnh liên tiếp) hoặc kéo thả file/ảnh vào khung này.</div>
+          <div id="essay-paste-status" style="margin-top:4px;font-size:12px;color:#15803d;font-weight:600;"></div>
+          <div id="essay-file-list"></div></div>
           <div id="hdc-view" class="hidden" style="margin-top:10px;padding:10px;background:#f5f3ff;border-radius:8px;font-size:13.5px;"></div>`;
       }
 
       const phieuEl = document.getElementById("phieu-hs");
       phieuEl.innerHTML = html;
+      veDanhSachFileTuLuan();
       veCongThuc(phieuEl);
     }
 
@@ -582,7 +743,8 @@
         if (h) { hv.innerHTML = h; hv.classList.remove("hidden"); }
       }
 
-      const ei = document.getElementById("essay-files"); if (ei) ei.disabled = true;
+      ["essay-files","essay-camera","essay-gallery","btn-essay-file","btn-essay-cam","btn-essay-gal","btn-essay-paste"].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = true; });
+      veDanhSachFileTuLuan();
       diem = Math.round(diem * 100) / 100; maxTN = Math.round(maxTN * 100) / 100;
       const kqBox = document.getElementById("ket-qua");
       kqBox.innerHTML = `<h2 style="margin:0 0 4px;color:#1d4ed8;">Đã nộp bài (Mã đề ${maDe})! Điểm trắc nghiệm: ${diem} / ${maxTN}</h2>
