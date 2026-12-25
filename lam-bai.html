@@ -498,10 +498,23 @@
       const tongTN = sheet.mcq.length + sheet.tf.length + sheet.short.length;
 
       const uploadedFiles = [];
+      const uploadErrors = [];
       for (const f of essayFiles) {
         const path = `bai-lam-tu-luan/${Date.now()}-${Math.floor(Math.random()*9999)}-${lamSachTen(f.name)}`;
-        const { error: upErr } = await sb.storage.from("tai-lieu").upload(path, f);
-        if (!upErr) uploadedFiles.push({ name: f.name, url: sb.storage.from("tai-lieu").getPublicUrl(path).data.publicUrl });
+        const { error: upErr } = await sb.storage.from("tai-lieu").upload(path, f, {
+          contentType: f.type || undefined,
+          upsert: true
+        });
+        if (upErr) {
+          uploadErrors.push(`${f.name}: ${upErr.message}`);
+        } else {
+          uploadedFiles.push({
+            name: f.name,
+            type: f.type || "",
+            path,
+            url: sb.storage.from("tai-lieu").getPublicUrl(path).data.publicUrl
+          });
+        }
       }
 
       // Chấm Phần I theo đúng thứ tự câu & phương án đã đảo
@@ -587,10 +600,13 @@
         const retry = await sb.from("bai_lam").insert(fallbackRow);
         insErr = retry.error;
       }
+      if (uploadErrors.length) {
+        kqBox.innerHTML += `<p style="margin:6px 0 0;color:#b91c1c;font-weight:700;">⚠️ KHÔNG tải lên được file tự luận (${esc(uploadErrors.join("; "))}). Em hãy chụp ảnh gửi trực tiếp cho thầy/cô hoặc báo thầy/cô bật quyền tải file trên Supabase.</p>`;
+      }
       if (insErr) {
         kqBox.innerHTML += `<p style="margin:6px 0 0;color:#b91c1c;font-weight:700;">⚠️ Chưa lưu được điểm lên máy chủ: ${esc(insErr.message)}</p>`;
       } else {
-        kqBox.innerHTML += `<p style="margin:6px 0 0;color:#15803d;font-weight:600;">✓ Đã lưu bài làm &amp; điểm lên hệ thống giáo viên.</p>`;
+        kqBox.innerHTML += `<p style="margin:6px 0 0;color:#15803d;font-weight:600;">✓ Đã lưu bài làm &amp; điểm lên hệ thống giáo viên${uploadedFiles.length ? ` (kèm ${uploadedFiles.length} file tự luận)` : ""}.</p>`;
       }
     }
 

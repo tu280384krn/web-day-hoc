@@ -113,6 +113,23 @@
     .lvl-2 { background: #dbeafe !important; color: #1e40af !important; border-color: #93c5fd !important; }
     .lvl-3 { background: #fef3c7 !important; color: #92400e !important; border-color: #fcd34d !important; }
     .lvl-4 { background: #fee2e2 !important; color: #991b1b !important; border-color: #fca5a5 !important; }
+  
+    .cham-overlay{position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px;}
+    .cham-overlay.hidden{display:none;}
+    .cham-modal{background:#fff;width:min(1180px,98vw);height:min(92vh,880px);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35);}
+    .cham-head{padding:12px 16px;background:#1e3a8a;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+    .cham-body{flex:1;display:grid;grid-template-columns:1.35fr 1fr;min-height:0;}
+    .cham-left{border-right:1px solid #cbd5e1;display:flex;flex-direction:column;min-height:0;background:#f8fafc;}
+    .cham-right{display:flex;flex-direction:column;min-height:0;padding:14px;overflow-y:auto;}
+    .cham-tabs{display:flex;gap:6px;padding:8px 12px;background:#e2e8f0;border-bottom:1px solid #cbd5e1;flex-wrap:wrap;}
+    .cham-tab{border:none;background:#fff;color:#334155;padding:6px 12px;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px;}
+    .cham-tab.active{background:#2563eb;color:#fff;}
+    .cham-viewer{flex:1;overflow:auto;padding:12px;text-align:center;}
+    .cham-mode-box{display:flex;gap:8px;margin-bottom:12px;}
+    .cham-mode-btn{flex:1;border:2px solid #cbd5e1;background:#fff;border-radius:10px;padding:8px;cursor:pointer;font-weight:700;font-size:13px;color:#334155;}
+    .cham-mode-btn.active{border-color:#2563eb;background:#eff6ff;color:#1d4ed8;}
+    .cham-q-row{display:grid;grid-template-columns:1fr 78px 64px;gap:6px;align-items:center;margin-bottom:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;}
+    @media(max-width:860px){.cham-body{grid-template-columns:1fr;overflow-y:auto;}.cham-left{min-height:320px;border-right:none;border-bottom:1px solid #cbd5e1;}}
   </style>
 </head>
 <body>
@@ -289,6 +306,89 @@
           </div>
         </div>
         <div id="bang-so-tong-hop" style="overflow-x:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL CHẤM BÀI TỰ LUẬN (2 CHẾ ĐỘ: CHẤM TAY TỪNG CÂU & AI CHẤM THEO HDC) -->
+  <div id="cham-overlay" class="cham-overlay hidden">
+    <div class="cham-modal">
+      <div class="cham-head">
+        <div>
+          <strong id="cham-hs-title" style="font-size:16px;">Chấm bài tự luận</strong>
+          <div id="cham-hs-sub" style="font-size:12.5px;opacity:.9;"></div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <button type="button" onclick="chuyenBaiCham(-1)" style="background:rgba(255,255,255,.18);color:#fff;border:none;border-radius:7px;padding:6px 10px;cursor:pointer;font-weight:600;">◀ Bài trước</button>
+          <button type="button" onclick="chuyenBaiCham(1)" style="background:rgba(255,255,255,.18);color:#fff;border:none;border-radius:7px;padding:6px 10px;cursor:pointer;font-weight:600;">Bài sau ▶</button>
+          <button type="button" onclick="dongModalCham()" style="background:#ef4444;color:#fff;border:none;border-radius:7px;padding:6px 12px;cursor:pointer;font-weight:700;">Đóng ✕</button>
+        </div>
+      </div>
+      <div class="cham-body">
+        <!-- CỘT TRÁI: BÀI LÀM HS & HƯỚNG DẪN CHẤM -->
+        <div class="cham-left">
+          <div class="cham-tabs">
+            <button type="button" id="ctab-bai" class="cham-tab active" onclick="doiTabTraiCham('bai')">Bài làm học sinh</button>
+            <button type="button" id="ctab-hdc" class="cham-tab" onclick="doiTabTraiCham('hdc')">Hướng dẫn chấm / Đáp án</button>
+            <span style="flex:1;"></span>
+            <button type="button" onclick="xoayAnhCham()" class="cham-tab" title="Xoay ảnh 90°">↻ Xoay</button>
+            <button type="button" onclick="zoomAnhCham(-0.2)" class="cham-tab">−</button>
+            <button type="button" onclick="zoomAnhCham(0.2)" class="cham-tab">+</button>
+          </div>
+          <div id="cham-viewer" class="cham-viewer"></div>
+        </div>
+
+        <!-- CỘT PHẢI: CHỌN CHẾ ĐỘ CHẤM -->
+        <div class="cham-right">
+          <div class="cham-mode-box">
+            <button type="button" id="cmode-manual" class="cham-mode-btn active" onclick="doiCheDoCham('manual')">Chấm tay từng câu / phần</button>
+            <button type="button" id="cmode-ai" class="cham-mode-btn" onclick="doiCheDoCham('ai')">Máy chấm theo HDC (AI)</button>
+          </div>
+
+          <!-- KHỐI AI (chỉ hiện khi chọn Máy chấm theo HDC) -->
+          <div id="cham-ai-panel" class="hidden" style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:10px;margin-bottom:12px;">
+            <div style="font-size:12.5px;color:#166534;margin-bottom:6px;">
+              <strong>AI chấm gợi ý đối chiếu Hướng dẫn chấm</strong> — dùng Gemini API Key lưu trên trình duyệt máy bạn (không gửi lên GitHub). Sau khi AI đề xuất, bạn vẫn kiểm tra &amp; sửa điểm tùy ý trước khi lưu.
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+              <input id="cham-ai-key" type="password" placeholder="Dán Gemini API Key (tự nhớ trên máy này)" style="flex:1;min-width:180px;padding:6px 8px;border:1px solid #86efac;border-radius:7px;font-size:12.5px;">
+              <button type="button" onclick="luuChamAiKey()" style="background:#0f766e;color:#fff;border:none;border-radius:7px;padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer;">Lưu key</button>
+            </div>
+            <label style="font-size:12px;font-weight:700;color:#14532d;display:block;margin-bottom:4px;">Nội dung Hướng dẫn chấm / Thang điểm (tự lấy từ đề hoặc tải/dán vào):</label>
+            <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap;">
+              <input type="file" id="cham-hdc-local" accept=".docx,.txt,.md" onchange="napFileHdcCham()" style="font-size:12px;">
+            </div>
+            <textarea id="cham-hdc-text" rows="4" placeholder="Dán hướng dẫn chấm / biểu điểm từng câu (vd: Câu 1 (1,0 điểm): ...). Nếu đề đã có file HDC Word thì máy tự đọc." style="width:100%;padding:6px 8px;border:1px solid #bbf7d0;border-radius:7px;font-size:12.5px;box-sizing:border-box;margin-bottom:6px;"></textarea>
+            <button type="button" id="btn-cham-ai-run" onclick="chayAiChamTuLuan()" style="width:100%;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:9px;font-weight:700;cursor:pointer;font-size:13.5px;">Chấm gợi ý tự động theo Hướng dẫn chấm</button>
+            <div id="cham-ai-status" style="font-size:12.5px;margin-top:6px;color:#166534;"></div>
+          </div>
+
+          <!-- BẢNG NHẬP ĐIỂM TỪNG CÂU / TỪNG PHẦN -->
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:13.5px;color:#1e293b;">Điểm từng câu / từng phần</strong>
+            <button type="button" onclick="themDongCauCham()" style="background:#e2e8f0;color:#1e293b;border:none;border-radius:6px;padding:4px 8px;font-size:12px;font-weight:700;cursor:pointer;">+ Thêm phần / ý</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 78px 64px;gap:6px;font-size:11.5px;color:#64748b;padding:0 8px 4px;font-weight:700;">
+            <span>Câu / Phần</span><span style="text-align:center;">Điểm</span><span style="text-align:center;">Tối đa</span>
+          </div>
+          <div id="cham-q-list"></div>
+
+          <label style="font-size:12.5px;font-weight:700;color:#334155;margin:10px 0 4px;display:block;">Nhận xét cho học sinh (tùy chọn)</label>
+          <textarea id="cham-note" rows="3" placeholder="Ví dụ: Làm đúng ý a, ý b thiếu bước kết luận..." style="width:100%;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;box-sizing:border-box;"></textarea>
+
+          <div style="margin-top:12px;padding:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div style="font-size:13.5px;">
+              TN: <strong id="cham-tn-val">0</strong> &nbsp;|&nbsp;
+              TL: <strong id="cham-tl-val" style="color:#0f766e;">0</strong> &nbsp;|&nbsp;
+              Tổng: <strong id="cham-tong-val" style="color:#1d4ed8;font-size:16px;">0</strong>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" onclick="luuChamChiTiet(false)" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer;">Lưu điểm</button>
+              <button type="button" onclick="luuChamChiTiet(true)" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer;">Lưu &amp; Bài sau ▶</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1243,8 +1343,14 @@
       return Math.round((tn + tl) * 100) / 100;
     }
 
+    let curDeSheet = null;
     async function xemDiem(deId, tenDe) {
-      const { data, error } = await sb.from("bai_lam").select("*").eq("de_thi_id", deId).order("created_at", { ascending: false });
+      const [{ data, error }, { data: deRow }] = await Promise.all([
+        sb.from("bai_lam").select("*").eq("de_thi_id", deId).order("created_at", { ascending: false }),
+        sb.from("de_thi").select("cau_hoi").eq("id", deId).single()
+      ]);
+      const ch = Array.isArray(deRow?.cau_hoi) ? deRow.cau_hoi : [];
+      curDeSheet = ch.find(x => x && x.type === "sheet") || null;
       document.getElementById("khu-diem").classList.remove("hidden");
       document.getElementById("diem-title").textContent = "Bảng điểm & Bài nộp: " + tenDe;
       curDeId = deId;
@@ -1330,7 +1436,7 @@
             <td>${r.diem}</td>
             <td><input type="text" inputmode="decimal" value="${tlVal}" placeholder="0" onchange="luuDiemTL(${r.id}, this.value)" style="width:54px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px;text-align:center;"></td>
             <td><strong id="tong-${r.id}" style="color:#1d4ed8;">${tong}</strong></td>
-            <td>${fileHtml}</td>
+            <td>${fileHtml}<div style="margin-top:4px;"><button type="button" onclick="moModalCham(${r.id})" style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:700;cursor:pointer;">${files.length ? `Chấm (${files.length} file)` : "Chấm chi tiết"}</button></div></td>
             <td style="font-size:12px;white-space:nowrap;">${new Date(r.created_at).toLocaleString("vi-VN")}</td>
             <td><button type="button" onclick="xoaBaiLam(${r.id})" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px;">Xóa</button></td>
           </tr>`;
@@ -1351,7 +1457,7 @@
       const lop = document.getElementById("loc-lop").value || "TatCaLop";
       const aoa = [
         ["BẢNG ĐIỂM: " + curTenDe + " — Lớp: " + lop],
-        ["STT", "Họ tên", "Lớp", "Mã đề", "Đúng TN", "Điểm TN", "Điểm TL", "Tổng điểm", "Link bài tự luận", "Giờ nộp"]
+        ["STT", "Họ tên", "Lớp", "Mã đề", "Đúng TN", "Điểm TN", "Điểm TL", "Tổng điểm", "Chi tiết chấm TL / Nhận xét", "Link bài tự luận", "Giờ nộp"]
       ];
       rows.forEach((r, i) => {
         const files = Array.isArray(r.file_tu_luan) ? r.file_tu_luan : [];
@@ -1365,6 +1471,7 @@
           Number(r.diem) || 0,
           mapTL[r.id] !== undefined ? Number(mapTL[r.id]) : "",
           layDiemTong(r, mapTL),
+          layTomTatCham(r.id),
           links,
           new Date(r.created_at).toLocaleString("vi-VN")
         ]);
@@ -1461,6 +1568,388 @@
       XLSX.utils.book_append_sheet(wb, ws, "SoDiemTongHop");
       XLSX.writeFile(wb, `SoDiemTongHop_${lamSachTenFile(lop)}.xlsx`);
     }
+
+    // ============== CHẤM TỰ LUẬN 2 CHẾ ĐỘ (CHẤM TAY TỪNG CÂU & AI THEO HDC) ==============
+    const ESSAY_DETAIL_KEY = "chi_tiet_cham_tl_v1";
+    let curChamBaiId = null, curChamRows = [], curChamItems = [], curChamTab = "bai", curChamZoom = 1, curChamRot = 0;
+
+    function docChiTietChamMap() {
+      try { return JSON.parse(localStorage.getItem(ESSAY_DETAIL_KEY) || "{}"); } catch { return {}; }
+    }
+    function layTomTatCham(baiLamId) {
+      const d = docChiTietChamMap()[baiLamId];
+      if (!d) return "";
+      const parts = (d.items || []).map(it => `${it.label}: ${it.score}`).join("; ");
+      return [parts, d.note || ""].filter(Boolean).join(" | ");
+    }
+    function getGeminiKeyCham() {
+      return (localStorage.getItem("gemini_api_key_ocr") || localStorage.getItem("gemini_api_key") || "").trim();
+    }
+    function luuChamAiKey() {
+      const k = document.getElementById("cham-ai-key").value.trim();
+      if (!k) { alert("Bạn chưa dán API Key."); return; }
+      localStorage.setItem("gemini_api_key_ocr", k);
+      document.getElementById("cham-ai-status").textContent = "✓ Đã lưu Gemini API Key cục bộ trên trình duyệt máy bạn.";
+    }
+
+    function taoDanhSachCauTuLuanMacDinh() {
+      const s = curDeSheet || {};
+      const ptsArr = Array.isArray(s.essay_pts) ? s.essay_pts : [];
+      const qArr = Array.isArray(s.essay_q) ? s.essay_q : [];
+      const n = Math.max(ptsArr.length, qArr.length, 0);
+      if (n > 0) {
+        return Array.from({ length: n }, (_, i) => ({
+          label: `Câu ${i + 1}`,
+          max: Number(ptsArr[i]) || 1,
+          score: "",
+          reason: ""
+        }));
+      }
+      return [{ label: "Câu 1", max: 1, score: "", reason: "" }];
+    }
+
+    async function moModalCham(baiLamId) {
+      const { rows } = getFilteredDiemRows();
+      curChamRows = rows.length ? rows : curDiemRows;
+      curChamBaiId = baiLamId;
+      curChamTab = "bai";
+      curChamZoom = 1;
+      curChamRot = 0;
+
+      const r = curChamRows.find(x => x.id === baiLamId) || curDiemRows.find(x => x.id === baiLamId);
+      if (!r) return;
+
+      const info = tachLopVaMa(r);
+      document.getElementById("cham-hs-title").textContent = `Chấm tự luận: ${r.ho_ten || ""}`;
+      document.getElementById("cham-hs-sub").textContent = `Lớp: ${info.lop} • Mã đề: ${info.ma} • Điểm TN: ${r.diem} (${r.so_dung}/${r.tong_cau})`;
+      document.getElementById("cham-tn-val").textContent = Number(r.diem) || 0;
+      document.getElementById("cham-ai-key").value = getGeminiKeyCham();
+      document.getElementById("cham-ai-status").textContent = "";
+
+      const savedDetail = docChiTietChamMap()[r.id];
+      const savedTotal = docDiemTLMap()[r.id];
+      if (savedDetail && Array.isArray(savedDetail.items) && savedDetail.items.length) {
+        curChamItems = savedDetail.items.map(it => ({ ...it }));
+        document.getElementById("cham-note").value = savedDetail.note || "";
+      } else {
+        curChamItems = taoDanhSachCauTuLuanMacDinh();
+        if (savedTotal !== undefined && curChamItems.length === 1) curChamItems[0].score = String(savedTotal);
+        document.getElementById("cham-note").value = "";
+      }
+
+      // Gợi ý sẵn nội dung HDC từ đề nếu có
+      const hdcTxtEl = document.getElementById("cham-hdc-text");
+      if (!hdcTxtEl.value.trim() && curDeSheet && Array.isArray(curDeSheet.essay_exp) && curDeSheet.essay_exp.some(Boolean)) {
+        hdcTxtEl.value = curDeSheet.essay_exp.map((t, i) => `Câu ${i + 1}: ${String(t || "").replace(/<[^>]+>/g, " ").trim()}`).join("\n");
+      }
+
+      document.getElementById("cham-overlay").classList.remove("hidden");
+      doiTabTraiCham("bai");
+      renderChamCauList();
+      capNhatTongChamModal();
+    }
+
+    function dongModalCham() {
+      document.getElementById("cham-overlay").classList.add("hidden");
+    }
+
+    function chuyenBaiCham(delta) {
+      const idx = curChamRows.findIndex(x => x.id === curChamBaiId);
+      if (idx === -1) return;
+      const next = curChamRows[idx + delta];
+      if (!next) return;
+      moModalCham(next.id);
+    }
+
+    function doiCheDoCham(mode) {
+      document.getElementById("cmode-manual").classList.toggle("active", mode === "manual");
+      document.getElementById("cmode-ai").classList.toggle("active", mode === "ai");
+      document.getElementById("cham-ai-panel").classList.toggle("hidden", mode !== "ai");
+    }
+
+    function zoomAnhCham(d) {
+      curChamZoom = Math.max(0.4, Math.min(3, +(curChamZoom + d).toFixed(2)));
+      apDungTransformAnh();
+    }
+    function xoayAnhCham() {
+      curChamRot = (curChamRot + 90) % 360;
+      apDungTransformAnh();
+    }
+    function apDungTransformAnh() {
+      document.querySelectorAll("#cham-viewer img.cham-img-zoom").forEach(im => {
+        im.style.transform = `scale(${curChamZoom}) rotate(${curChamRot}deg)`;
+        im.style.transformOrigin = "top center";
+      });
+    }
+
+    async function doiTabTraiCham(tab) {
+      curChamTab = tab;
+      document.getElementById("ctab-bai").classList.toggle("active", tab === "bai");
+      document.getElementById("ctab-hdc").classList.toggle("active", tab === "hdc");
+      const v = document.getElementById("cham-viewer");
+      const r = curDiemRows.find(x => x.id === curChamBaiId);
+      if (!r) return;
+
+      if (tab === "hdc") {
+        let html = "";
+        if (curDeSheet?.hdc_url) {
+          html += `<div style="text-align:left;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:10px;">
+            <strong>File Hướng dẫn chấm của đề:</strong>
+            <a href="${esc(curDeSheet.hdc_url)}" target="_blank" style="color:#2563eb;font-weight:700;margin-left:6px;">Mở / Tải ${esc(curDeSheet.hdc_name || "file HDC")}</a>
+          </div>`;
+          if (/\.pdf(\?|$)/i.test(curDeSheet.hdc_url)) {
+            html += `<iframe src="${esc(curDeSheet.hdc_url)}" style="width:100%;height:560px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;"></iframe>`;
+          }
+        }
+        const exps = Array.isArray(curDeSheet?.essay_exp) ? curDeSheet.essay_exp : [];
+        if (exps.some(Boolean)) {
+          html += `<div style="text-align:left;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px;">
+            <strong style="color:#1e3a8a;">Lời giải / HDC tách từ file đề:</strong>
+            ${exps.map((t, i) => `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #e2e8f0;"><strong>Câu ${i + 1}:</strong> ${t || "-"}</div>`).join("")}
+          </div>`;
+        }
+        if (!html) html = `<p style="color:#64748b;padding:24px;">Đề này chưa đính kèm file Hướng dẫn chấm. Bạn có thể chọn tải file HDC hoặc dán thang điểm ở tab <b>Máy chấm theo HDC (AI)</b> bên phải.</p>`;
+        v.innerHTML = html;
+        return;
+      }
+
+      const files = Array.isArray(r.file_tu_luan) ? r.file_tu_luan : [];
+      if (!files.length) {
+        v.innerHTML = `<div style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:18px;text-align:left;">
+          <strong>Học sinh này chưa có file tự luận đính kèm trên máy chủ.</strong>
+          <ul style="margin:8px 0 0 18px;font-size:13px;">
+            <li>Nếu em có gửi file nhưng báo lỗi: kiểm tra đã bật quyền tải lên cho thư mục <code>bai-lam-tu-luan/</code> trong Supabase Storage (bucket <code>tai-lieu</code>).</li>
+            <li>Nếu chấm bài giấy hoặc bài gửi qua Zalo: bạn vẫn có thể nhập điểm từng câu ngay ở cột bên phải.</li>
+          </ul>
+        </div>`;
+        return;
+      }
+
+      v.innerHTML = files.map((f, idx) => {
+        const url = f.url || "";
+        const name = f.name || ("File " + (idx + 1));
+        const isImg = /\.(png|jpe?g|webp|gif|bmp)(\?|$)/i.test(url) || /\.(png|jpe?g|webp|gif|bmp)$/i.test(name) || /^image\//i.test(f.type || "");
+        const isPdf = /\.pdf(\?|$)/i.test(url) || /\.pdf$/i.test(name) || f.type === "application/pdf";
+        if (isImg) {
+          return `<div style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:8px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12.5px;">
+              <strong>${esc(name)}</strong>
+              <a href="${esc(url)}" target="_blank" style="color:#2563eb;font-weight:600;">Mở ảnh gốc ↗</a>
+            </div>
+            <div style="overflow:auto;"><img class="cham-img-zoom" src="${esc(url)}" alt="${esc(name)}" style="max-width:100%;height:auto;border-radius:6px;transition:transform .15s;"></div>
+          </div>`;
+        }
+        if (isPdf) {
+          return `<div style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:8px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12.5px;">
+              <strong>${esc(name)}</strong>
+              <a href="${esc(url)}" target="_blank" style="color:#2563eb;font-weight:600;">Mở PDF tab mới ↗</a>
+            </div>
+            <iframe src="${esc(url)}" style="width:100%;height:560px;border:none;"></iframe>
+          </div>`;
+        }
+        return `<div style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin-bottom:10px;text-align:left;">
+          <strong>📄 ${esc(name)}</strong>
+          <div style="margin-top:6px;"><a href="${esc(url)}" target="_blank" style="color:#2563eb;font-weight:700;">Tải file về xem / chấm ↗</a></div>
+          <div id="docx-prev-${idx}" style="margin-top:8px;font-size:13px;color:#334155;white-space:pre-wrap;background:#f8fafc;padding:8px;border-radius:6px;max-height:240px;overflow:auto;"></div>
+        </div>`;
+      }).join("");
+      apDungTransformAnh();
+
+      // Xem nhanh chữ trong file .docx nếu có
+      files.forEach(async (f, idx) => {
+        if (!/\.docx$/i.test(f.name || "") && !/\.docx(\?|$)/i.test(f.url || "")) return;
+        const box = document.getElementById("docx-prev-" + idx);
+        if (!box) return;
+        try {
+          const resp = await fetch(f.url);
+          const ab = await resp.arrayBuffer();
+          const zip = await JSZip.loadAsync(ab);
+          const xml = await zip.file("word/document.xml").async("string");
+          const txt = xml.replace(/<\/w:p>/g, "\n").replace(/<[^>]+>/g, "").replace(/\n{3,}/g, "\n\n").trim();
+          box.textContent = txt.slice(0, 4000) || "(File Word không có văn bản thuần — bạn bấm tải file về để xem hình/công thức)";
+        } catch {
+          box.textContent = "(Không xem trước trực tiếp được — bạn bấm link tải file về xem nhé.)";
+        }
+      });
+    }
+
+    function renderChamCauList() {
+      const box = document.getElementById("cham-q-list");
+      box.innerHTML = curChamItems.map((it, idx) => `
+        <div class="cham-q-row">
+          <div>
+            <input type="text" value="${esc(it.label)}" onchange="curChamItems[${idx}].label=this.value" style="width:100%;border:1px solid transparent;background:transparent;font-weight:700;font-size:13px;color:#1e293b;">
+            ${it.reason ? `<div style="font-size:11.5px;color:#166534;margin-top:2px;">${esc(it.reason)}</div>` : ""}
+          </div>
+          <input type="text" inputmode="decimal" value="${esc(it.score)}" placeholder="0" oninput="capNhatDiemDongCham(${idx}, this.value)" style="width:100%;padding:5px 6px;border:1px solid #cbd5e1;border-radius:6px;text-align:center;font-weight:700;color:#1d4ed8;">
+          <input type="text" inputmode="decimal" value="${esc(it.max)}" oninput="curChamItems[${idx}].max=Number(String(this.value).replace(',','.'))||0" style="width:100%;padding:5px 6px;border:1px solid #e2e8f0;border-radius:6px;text-align:center;font-size:12px;color:#64748b;">
+        </div>
+      `).join("");
+    }
+
+    function capNhatDiemDongCham(idx, val) {
+      curChamItems[idx].score = val;
+      capNhatTongChamModal();
+    }
+    function themDongCauCham() {
+      curChamItems.push({ label: `Câu ${curChamItems.length + 1}`, max: 1, score: "", reason: "" });
+      renderChamCauList();
+    }
+    function tinhTongTLModal() {
+      let sum = 0;
+      curChamItems.forEach(it => {
+        const n = Number(String(it.score ?? "").trim().replace(",", "."));
+        if (!Number.isNaN(n) && n > 0) sum += n;
+      });
+      return Math.round(sum * 100) / 100;
+    }
+    function capNhatTongChamModal() {
+      const r = curDiemRows.find(x => x.id === curChamBaiId);
+      const tn = Number(r?.diem) || 0;
+      const tl = tinhTongTLModal();
+      document.getElementById("cham-tl-val").textContent = tl;
+      document.getElementById("cham-tong-val").textContent = Math.round((tn + tl) * 100) / 100;
+    }
+
+    function luuChamChiTiet(goNext) {
+      if (!curChamBaiId) return;
+      const tl = tinhTongTLModal();
+      const mTL = docDiemTLMap();
+      mTL[curChamBaiId] = tl;
+      localStorage.setItem(ESSAY_KEY, JSON.stringify(mTL));
+
+      const mDet = docChiTietChamMap();
+      mDet[curChamBaiId] = {
+        items: curChamItems.map(it => ({ ...it })),
+        note: document.getElementById("cham-note").value.trim(),
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(ESSAY_DETAIL_KEY, JSON.stringify(mDet));
+      renderBangDiem();
+      if (goNext) {
+        const idx = curChamRows.findIndex(x => x.id === curChamBaiId);
+        if (idx >= 0 && idx + 1 < curChamRows.length) moModalCham(curChamRows[idx + 1].id);
+        else dongModalCham();
+      } else {
+        dongModalCham();
+      }
+    }
+
+    async function napFileHdcCham() {
+      const f = document.getElementById("cham-hdc-local").files[0];
+      if (!f) return;
+      const el = document.getElementById("cham-hdc-text");
+      try {
+        if (/\.docx$/i.test(f.name)) {
+          const zip = await JSZip.loadAsync(await f.arrayBuffer());
+          const xml = await zip.file("word/document.xml").async("string");
+          el.value = xml.replace(/<\/w:p>/g, "\n").replace(/<[^>]+>/g, "").replace(/\n{3,}/g, "\n\n").trim();
+        } else {
+          el.value = await f.text();
+        }
+        document.getElementById("cham-ai-status").textContent = `✓ Đã nạp HDC từ file ${f.name}`;
+      } catch (e) {
+        document.getElementById("cham-ai-status").textContent = `Lỗi đọc file HDC: ${e.message}`;
+      }
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((res, rej) => {
+        const fr = new FileReader();
+        fr.onload = () => res(String(fr.result).split(",")[1] || "");
+        fr.onerror = rej;
+        fr.readAsDataURL(blob);
+      });
+    }
+
+    async function chayAiChamTuLuan() {
+      const apiKey = document.getElementById("cham-ai-key").value.trim() || getGeminiKeyCham();
+      const statusEl = document.getElementById("cham-ai-status");
+      if (!apiKey) { statusEl.textContent = "Bạn hãy dán Gemini API Key trước rồi bấm Lưu key."; return; }
+      localStorage.setItem("gemini_api_key_ocr", apiKey);
+
+      const r = curDiemRows.find(x => x.id === curChamBaiId);
+      const files = Array.isArray(r?.file_tu_luan) ? r.file_tu_luan : [];
+      if (!files.length) { statusEl.textContent = "Học sinh này không có file tự luận để AI đọc."; return; }
+
+      const hdcText = document.getElementById("cham-hdc-text").value.trim();
+      if (!hdcText) { statusEl.textContent = "Hãy tải file hoặc dán nội dung Hướng dẫn chấm / biểu điểm trước."; return; }
+
+      const btn = document.getElementById("btn-cham-ai-run");
+      btn.disabled = true;
+      statusEl.textContent = "Đang tải bài làm của học sinh & gửi AI chấm gợi ý...";
+
+      try {
+        const rubricList = curChamItems.map((it, i) => `- ${it.label} (tối đa ${it.max} điểm)`).join("\n");
+        const prompt = `Bạn là giáo viên Toán THPT chấm bài tự luận công tâm, sát biểu điểm.
+Hãy đối chiếu BÀI LÀM CỦA HỌC SINH (ảnh/PDF/văn bản đính kèm) với HƯỚNG DẪN CHẤM sau:
+--- HƯỚNG DẪN CHẤM ---
+${hdcText}
+
+--- DANH SÁCH CÂU CẦN CHẤM ---
+${rubricList}
+
+CHỈ trả về JSON đúng định dạng (không thêm chữ ngoài JSON):
+{"items":[{"label":"Câu 1","score":0.75,"reason":"ngắn gọn 1 câu lý do cộng/trừ điểm"}],"note":"nhận xét tổng quát 1-2 câu"}`;
+
+        const parts = [{ text: prompt }];
+        for (const f of files.slice(0, 4)) {
+          const resp = await fetch(f.url);
+          if (!resp.ok) continue;
+          const blob = await resp.blob();
+          const name = (f.name || "").toLowerCase();
+          if (blob.type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/.test(name)) {
+            parts.push({ inline_data: { mime_type: blob.type || "image/jpeg", data: await blobToBase64(blob) } });
+          } else if (blob.type === "application/pdf" || name.endsWith(".pdf")) {
+            parts.push({ inline_data: { mime_type: "application/pdf", data: await blobToBase64(blob) } });
+          } else if (name.endsWith(".docx")) {
+            const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+            const xml = await zip.file("word/document.xml").async("string");
+            parts.push({ text: `\n--- NỘI DUNG BÀI LÀM (${f.name}) ---\n` + xml.replace(/<\/w:p>/g, "\n").replace(/<[^>]+>/g, "").trim() });
+          }
+        }
+
+        const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"];
+        let data = null, lastErr = "";
+        for (const model of models) {
+          statusEl.textContent = `Đang chấm bằng ${model}...`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+            body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.1, maxOutputTokens: 2048 } })
+          });
+          if (res.ok) { data = await res.json(); break; }
+          lastErr = `(${res.status}) ${await res.text()}`;
+          if (res.status === 503 || res.status === 429) continue;
+          break;
+        }
+        if (!data) throw new Error(lastErr || "AI đang bận, thử lại sau ít phút.");
+        const raw = (data?.candidates?.[0]?.content?.parts || []).filter(p => typeof p.text === "string" && !p.thought).map(p => p.text).join("");
+        const mJson = raw.match(/\{[\s\S]*\}/);
+        if (!mJson) throw new Error("AI trả về sai định dạng JSON. Bạn thử bấm lại hoặc chấm tay.");
+        const parsed = JSON.parse(mJson[0]);
+        if (Array.isArray(parsed.items)) {
+          parsed.items.forEach((aiIt, i) => {
+            if (curChamItems[i]) {
+              curChamItems[i].score = String(aiIt.score ?? "");
+              curChamItems[i].reason = String(aiIt.reason || "");
+            } else {
+              curChamItems.push({ label: aiIt.label || `Câu ${i + 1}`, max: 1, score: String(aiIt.score ?? ""), reason: String(aiIt.reason || "") });
+            }
+          });
+        }
+        if (parsed.note) document.getElementById("cham-note").value = parsed.note;
+        renderChamCauList();
+        capNhatTongChamModal();
+        statusEl.textContent = "✓ AI đã chấm gợi ý xong! Bạn kiểm tra/sửa lại điểm nếu cần rồi bấm Lưu điểm.";
+      } catch (e) {
+        statusEl.textContent = "Lỗi AI chấm: " + (e.message || e);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
 
     async function xoaDe(id) {
       if (!confirm("Xóa đề này sẽ xóa luôn bảng điểm đi kèm. Bạn chắc chắn chứ?")) return;
