@@ -354,11 +354,11 @@
         }).join("");
       }
 
-      if (sheet.essay > 0) {
+      const _essayCount = Math.max(Number(sheet.essay) || 0, Array.isArray(sheet.essay_q) ? sheet.essay_q.length : 0); if (_essayCount > 0) {
         const ePts = Array.isArray(sheet.essay_pts_list) && sheet.essay_pts_list.length
           ? ` • ${sheet.essay_pts_list.reduce((a,b)=>a+b,0)}đ` : "";
-        html += `<div class="part-title">PHẦN IV. Tự luận (${sheet.essay} câu cố định${ePts})</div>`;
-        if (Array.isArray(sheet.essay_q) && sheet.essay_q.length) {
+        html += `<div class="part-title">PHẦN IV. Tự luận (${_essayCount} câu cố định${ePts})</div>`;
+        if (Array.isArray(sheet.essay_q) && sheet.essay_q.some(q => q && q.stem)) {
           html += sheet.essay_q.map((q, idx) => `<div class="paper-q"><div class="stem"><strong>Câu ${idx + 1}.</strong> ${renderNoiDung(q?.stem || "")}</div></div>`).join("");
         }
       }
@@ -463,17 +463,17 @@
         }
       }
 
-      if (sheet.essay > 0) {
+      const _essayCount = Math.max(Number(sheet.essay) || 0, Array.isArray(sheet.essay_q) ? sheet.essay_q.length : 0); if (_essayCount > 0) {
         const ePts = Array.isArray(sheet.essay_pts_list) && sheet.essay_pts_list.length
           ? ` • ${sheet.essay_pts_list.reduce((a,b)=>a+b,0)}đ (${sheet.essay_pts_list.join(" + ")})` : "";
-        html += `<div class="part-title">PHẦN IV. Tự luận (${sheet.essay} câu cố định${ePts})</div>`;
+        html += `<div class="part-title">PHẦN IV. Tự luận (${_essayCount} câu cố định${ePts})</div>`;
         if (isCardsMode && Array.isArray(sheet.essay_q) && sheet.essay_q.some(q => q && q.stem)) {
           html += sheet.essay_q.map((q, idx) => `<div class="q-card">
             <div class="q-stem"><span class="q-num">Câu ${idx + 1}.</span> ${renderNoiDung(q.stem)}</div>
           </div>`).join("");
         }
         html += `<div class="essay-upload"><p style="margin:0 0 8px;">Gửi <strong>file Word (.docx/.doc)</strong> hoặc <strong>chụp ảnh bài làm</strong> (chọn được nhiều ảnh).</p>
-          <input type="file" id="essay-files" accept="image/*,.doc,.docx,.pdf" capture="environment" multiple class="hidden" onchange="chonFileTuLuan()">
+          <input type="file" id="essay-files" accept="image/*,.doc,.docx,.pdf" multiple class="hidden" onchange="chonFileTuLuan()">
           <button type="button" class="btn-sub" onclick="document.getElementById('essay-files').click()">Chọn file Word / Chụp ảnh bài làm</button>
           <div id="essay-file-list" style="margin-top:8px;font-size:12.5px;color:#5b21b6;font-weight:600;text-align:left;"></div></div>
           <div id="hdc-view" class="hidden" style="margin-top:10px;padding:10px;background:#f5f3ff;border-radius:8px;font-size:13.5px;"></div>`;

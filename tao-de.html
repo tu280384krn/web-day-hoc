@@ -720,7 +720,7 @@
 
       for (const p of paras) {
         const t = p.text;
-        const mCau = t.match(/^Câu\s+\d+[\.\:\)]\s*(.*)$/i);
+        const mCau = loai === "essay" ? t.match(/^(?:Câu|Bài)\s+\d+[\.\:\)]\s*(.*)$/i) : t.match(/^Câu\s+\d+[\.\:\)]\s*(.*)$/i);
         if (mCau) {
           dayCau();
           cur = {
@@ -912,10 +912,10 @@
         let idx = 0;
         for (const p of paras) {
           const t = p.text;
-          if (/^PH[ẦA]N\s+(IV|4)\b/i.test(t)) { idx = 3; continue; }
-          if (/^PH[ẦA]N\s+(III|3)\b/i.test(t)) { idx = 2; continue; }
-          if (/^PH[ẦA]N\s+(II|2)\b/i.test(t)) { idx = 1; continue; }
-          if (/^PH[ẦA]N\s+(I|1)\b/i.test(t)) { idx = 0; continue; }
+          if (/^(?:(?:PH[ẦA]N\s+)?(?:IV|4|B)\s*[\.\:\-]\s*|(?:PH[ẦA]N\s+)?)(?:T[ỰU]\s+LU[ẬA]N)\b/i.test(t) || /^PH[ẦA]N\s+(IV|4)\b/i.test(t)) { idx = 3; continue; }
+          if (/^PH[ẦA]N\s+(III|3)\b/i.test(t) || /^(?:III|3)\s*[\.\:\-]\s*(?:TR[ẢA]\s+L[ỜO]I\s+NG[ẮA]N)/i.test(t)) { idx = 2; continue; }
+          if (/^PH[ẦA]N\s+(II|2)\b/i.test(t) || /^(?:II|2)\s*[\.\:\-]\s*(?:Đ[ÚU]NG\s*[-–]?\s*SAI)/i.test(t)) { idx = 1; continue; }
+          if (/^PH[ẦA]N\s+(I|1)\b/i.test(t) || /^(?:I|1|A)\s*[\.\:\-]\s*(?:TR[ẮA]C\s+NGHI[ỆE]M)/i.test(t)) { idx = 0; continue; }
           sections[idx].push(p);
         }
       }
@@ -985,7 +985,7 @@
       curExp = null; inExp = false;
       for (const p of sections[3]) {
         const t = p.text;
-        if (/^Câu\s+\d+[\.\:\)]/i.test(t)) {
+        if (/^(?:Câu|Bài)\s+\d+[\.\:\)]/i.test(t)) {
           if (curExp !== null) fEssayExp.push(curExp.trim());
           fEssayCount++; curExp = ""; inExp = false; continue;
         }
@@ -1007,7 +1007,7 @@
       if (fMcq.length) { mcqAns = fMcq; mcqExp = fMcqExp; document.getElementById("n-mcq").value = fMcq.length; notes.push(`P1: ${fMcq.length} câu`); }
       if (fTf.length) { tfAns = fTf; tfExp = fTfExp; document.getElementById("n-tf").value = fTf.length; notes.push(`P2: ${fTf.length} câu`); }
       if (fShort.length) { shortAns = fShort; shortExp = fShortExp; document.getElementById("n-short").value = fShort.length; notes.push(`P3: ${fShort.length} câu`); }
-      if (fEssayCount) { essayExp = fEssayExp; document.getElementById("n-essay").value = fEssayCount; notes.push(`P4: ${fEssayCount} câu`); }
+      const nE = Math.max(fEssayCount, essayQ.length); if (nE) { essayExp = fEssayExp; document.getElementById("n-essay").value = nE; notes.push(`P4: ${nE} câu`); }
       vePhieuDapAn();
       tinhTongDiem();
 
@@ -1594,7 +1594,7 @@
 
     function taoDanhSachCauTuLuanMacDinh() {
       const s = curDeSheet || {};
-      const ptsArr = Array.isArray(s.essay_pts) ? s.essay_pts : [];
+      const ptsArr = Array.isArray(s.essay_pts_list) ? s.essay_pts_list : (Array.isArray(s.essay_pts) ? s.essay_pts : []);
       const qArr = Array.isArray(s.essay_q) ? s.essay_q : [];
       const n = Math.max(ptsArr.length, qArr.length, 0);
       if (n > 0) {
