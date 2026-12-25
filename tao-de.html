@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v10.7)</title>
+  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v10.8)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -145,7 +145,7 @@
 
     <div id="app-box" class="hidden">
       <div class="top">
-        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v10.7</span></h2>
+        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v10.8</span></h2>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
           <a class="link-nav" href="index.html">← Trang chủ</a>
           <a class="link-nav" href="admin.html">Đăng tài liệu</a>
@@ -1035,7 +1035,26 @@
         notes.push(`P2: ${fTf.length} câu (${_tfSum})`);
       }
       if (fShort.length) { shortAns = fShort; shortExp = fShortExp; document.getElementById("n-short").value = fShort.length; notes.push(`P3: ${fShort.length} câu`); }
-      const nE = Math.max(fEssayCount, essayQ.length); if (nE) { essayExp = fEssayExp; document.getElementById("n-essay").value = nE; notes.push(`P4: ${nE} câu`); }
+      const nE = Math.max(fEssayCount, essayQ.length);
+      if (nE) {
+        essayExp = fEssayExp;
+        document.getElementById("n-essay").value = nE;
+        const _ePts = [];
+        for (const q of essayQ) {
+          const _mPt = String(q.stem || "").match(/[\(\[]\s*(\d+(?:[.,]\d+)?)\s*(?:điểm|diem|đ|pts?)\s*[\)\]]/i);
+          if (_mPt) {
+            const _val = parseFloat(_mPt[1].replace(",", "."));
+            if (!isNaN(_val) && _val > 0) _ePts.push(_val);
+          }
+        }
+        if (_ePts.length) {
+          const _elPts = document.getElementById("pts-essay-list");
+          if (_elPts) _elPts.value = _ePts.join("; ");
+          notes.push(`P4: ${nE} câu (${_ePts.join("; ")} đ)`);
+        } else {
+          notes.push(`P4: ${nE} câu`);
+        }
+      }
       vePhieuDapAn();
       tinhTongDiem();
 
