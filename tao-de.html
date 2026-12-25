@@ -565,7 +565,7 @@
       }
       if (local === "eqArr") {
         const rows = kids().filter(k => (k.localName || "") === "e").map(childrenLatex);
-        return `\\begin{cases}${rows.join(" \\\\ ")}\\end{cases}`;
+        return `\\begin{cases}${rows.map(r => r.replace(/^\s*&\s*/, "")).join(" \\\\ ")}\\end{cases}`;
       }
       if (local === "m") {
         const mrs = kids().filter(k => (k.localName || "") === "mr").map(mr =>
@@ -706,6 +706,24 @@
     }
 
     /* Tách nội dung câu hỏi & phương án để hiển thị chế độ 2 (cắt từng câu cỡ chữ lớn) */
+    const RE_Q_START = /^(?:Câu|Cau|Bài|Bai)\s+\d+(?:\s*[\(\[][^\)\]]{1,40}[\)\]])?\s*(?:[\.\:\)\-–—]|(?=\s|$))\s*(.*)$/i;
+    const RE_Q_TAG_ONLY = /^(?:Câu|Cau|Bài|Bai)\s+\d+(?:\s*[\(\[][^\)\]]{1,40}[\)\]])?\s*(?:[\.\:\)\-–—]|\s|$)/i;
+    const RE_LOI_GIAI = /^(?:Lời\s+giải|Loi\s+giai|Hướng\s+dẫn(?:\s+giải)?|Huong\s+dan(?:\s+giai)?|HD\s*giải|HDG|Đáp\s+án\s+(?:và|&)\s+lời\s+giải)\s*[\:\.\-–]?\s*(.*)$/i;
+    const RE_SHORT_ANS = /^(?:A\s*[\.\:\)\-]|Đáp\s*án|Dap\s*an|Đáp\s*số|Dap\s*so|Đ\/A|KQ|Kết\s*quả)\s*[\:\.]?\s*(.+)$/i;
+
+    function laTieuDePhan(txt) {
+      const t = String(txt || "").trim();
+      if (/^(?:(?:PH[ẦA]N\s+)?(?:IV|4|B)\s*[\.\:\-–]?\s*|(?:PH[ẦA]N\s+)?)(?:T[ỰU]\s+LU[ẬA]N)\b/i.test(t) || /^PH[ẦA]N\s+(IV|4)\b/i.test(t)) return 3;
+      if (/^PH[ẦA]N\s+(III|3)\b/i.test(t) || /^(?:III|3)\s*[\.\:\-–]?\s*(?:TR[ẢA]\s+L[ỜO]I\s+NG[ẮA]N)/i.test(t)) return 2;
+      if (/^PH[ẦA]N\s+(II|2)\b/i.test(t) || /^(?:II|2)\s*[\.\:\-–]?\s*(?:Đ[ÚU]NG\s*[-–]?\s*SAI)/i.test(t)) return 1;
+      if (/^PH[ẦA]N\s+(I|1)\b/i.test(t) || /^(?:I|1|A)\s*[\.\:\-–]?\s*(?:TR[ẮA]C\s+NGHI[ỆE]M)/i.test(t)) return 0;
+      return -1;
+    }
+
+    function laDongHuongDan(txt) {
+      return /(?:Ghi\s+Đúng\s+hoặc\s+Sai|Chọn\s+một\s+đáp\s+án\s+đúng|Ghi\s+kết\s+quả\s+của\s+mỗi\s+câu|a\)\s*,\s*b\)\s*,\s*c\))/i.test(String(txt || ""));
+    }
+
     function tachCauHoiTrongPhan(paras, loai) {
       const ds = [];
       let cur = null;
@@ -720,17 +738,18 @@
 
       for (const p of paras) {
         const t = p.text;
-        const mCau = loai === "essay" ? t.match(/^(?:Câu|Bài)\s+\d+[\.\:\)]\s*(.*)$/i) : t.match(/^Câu\s+\d+[\.\:\)]\s*(.*)$/i);
+        if (laDongHuongDan(t)) continue;
+        const mCau = t.match(/^(?:Câu|Cau|Bài|Bai)\s+\d+(\s*[\(\[][^\)\]]{1,40}[\)\]])?\s*(?:[\.\:\)\-–—]|(?=\s|$))\s*(.*)$/i);
         if (mCau) {
           dayCau();
           cur = {
-            stem: mCau[1] || "",
+            stem: (loai === "essay" && mCau[1] ? mCau[1].trim() + " " : "") + (mCau[2] || "").trim(),
             opts: loai === "mcq" ? ["", "", "", ""] : (loai === "tf" ? ["", "", "", ""] : null)
           };
           inExp = false;
           continue;
         }
-        if (/^(?:Lời giải|Loi giai)\s*:/i.test(t)) {
+        if (RE_LOI_GIAI.test(t)) {
           inExp = true;
           continue;
         }
@@ -738,7 +757,7 @@
         if (!cur) continue;
 
         if (loai === "mcq") {
-          const matches = [...t.matchAll(/(?:^|\s)([ABCD])\.\s*/g)];
+          const matches = [...t.matchAll(/(?:^|\s)([ABCD])[\.\)\:]\s*/g)];
           if (matches.length) {
             const firstIdx = matches[0].index;
             if (firstIdx > 0) {
@@ -757,7 +776,7 @@
             cur.stem += (cur.stem ? "\n" : "") + t;
           }
         } else if (loai === "tf") {
-          const matches = [...t.matchAll(/(?:^|\s)([abcd])[\.\)]\s*/g)];
+          const matches = [...t.matchAll(/(?:^|\s)([abcdABCD])[\.\)\:]\s*/g)];
           if (matches.length) {
             const firstIdx = matches[0].index;
             if (firstIdx > 0) {
@@ -776,7 +795,7 @@
             cur.stem += (cur.stem ? "\n" : "") + t;
           }
         } else if (loai === "short") {
-          if (/^A\.\s*/i.test(t) || /^(?:Đáp án|Dap an)\s*:/i.test(t)) continue;
+          if (RE_SHORT_ANS.test(t)) continue;
           cur.stem += (cur.stem ? "\n" : "") + t;
         } else {
           cur.stem += (cur.stem ? "\n" : "") + t;
@@ -881,7 +900,7 @@
     /* Đọc mẫu file Word dùng kí hiệu <g> ngăn cách các phần (kèm hỗ trợ Lời giải:) */
     async function tuDongDocDapAnWord(file) {
       const paras = await docParagraphsTuDocx(file);
-      const gRegex = /<g>/i;
+      const gRegex = /<\s*g\s*\/?>/i;
       const coKyHieuG = paras.some(p => gRegex.test(p.text));
 
       const sections = [[], [], [], []];
@@ -891,7 +910,7 @@
         let idx = -1;
         for (const p of paras) {
           if (gRegex.test(p.text)) {
-            const parts = p.raw.split(/<g>/i);
+            const parts = p.raw.split(/<\s*g\s*\/?>/i);
             for (let pi = 0; pi < parts.length; pi++) {
               if (pi > 0) { idx++; soDauG++; }
               const partTxt = parts[pi].trim();
@@ -905,6 +924,8 @@
             }
             continue;
           }
+          // An toàn kể cả khi file có dư/thiếu thẻ <g>: luôn nhận diện đúng tiêu đề PHẦN I/II/III/IV
+          const _sec = laTieuDePhan(p.text); if (_sec >= 0) { idx = _sec; continue; }
           if (idx >= 0 && idx < 4) sections[idx].push(p);
         }
       } else {
@@ -912,10 +933,7 @@
         let idx = 0;
         for (const p of paras) {
           const t = p.text;
-          if (/^(?:(?:PH[ẦA]N\s+)?(?:IV|4|B)\s*[\.\:\-]\s*|(?:PH[ẦA]N\s+)?)(?:T[ỰU]\s+LU[ẬA]N)\b/i.test(t) || /^PH[ẦA]N\s+(IV|4)\b/i.test(t)) { idx = 3; continue; }
-          if (/^PH[ẦA]N\s+(III|3)\b/i.test(t) || /^(?:III|3)\s*[\.\:\-]\s*(?:TR[ẢA]\s+L[ỜO]I\s+NG[ẮA]N)/i.test(t)) { idx = 2; continue; }
-          if (/^PH[ẦA]N\s+(II|2)\b/i.test(t) || /^(?:II|2)\s*[\.\:\-]\s*(?:Đ[ÚU]NG\s*[-–]?\s*SAI)/i.test(t)) { idx = 1; continue; }
-          if (/^PH[ẦA]N\s+(I|1)\b/i.test(t) || /^(?:I|1|A)\s*[\.\:\-]\s*(?:TR[ẮA]C\s+NGHI[ỆE]M)/i.test(t)) { idx = 0; continue; }
+          const _sec = laTieuDePhan(t); if (_sec >= 0) { idx = _sec; continue; }
           sections[idx].push(p);
         }
       }
@@ -925,11 +943,11 @@
       let curExp = null, inExp = false;
       for (const p of sections[0]) {
         const t = p.text;
-        if (/^Câu\s+\d+[\.\:\)]/i.test(t)) {
+        if (RE_Q_TAG_ONLY.test(t)) {
           if (curExp !== null) fMcqExp.push(curExp.trim());
           curExp = ""; inExp = false;
         }
-        const mLg = t.match(/^(?:Lời giải|Loi giai)\s*:\s*(.*)$/i);
+        const mLg = t.match(RE_LOI_GIAI);
         if (mLg) { inExp = true; curExp = mLg[1]; continue; }
         if (inExp) { curExp = (curExp ? curExp + " " : "") + t; continue; }
         const re = /(?:^|\s)([ABCD])\./g;
@@ -945,11 +963,12 @@
       let curTf = null; curExp = null; inExp = false;
       for (const p of sections[1]) {
         const t = p.text;
-        if (/^Câu\s+\d+[\.\:\)]/i.test(t)) {
+        if (/^PH[ẦA]N\s+(II|2)\b/i.test(t) || /Ghi\s+Đúng\s+hoặc\s+Sai/i.test(t)) continue;
+        if (RE_Q_TAG_ONLY.test(t)) {
           if (curTf) { fTf.push(curTf); fTfExp.push((curExp || "").trim()); }
           curTf = [false, false, false, false]; curExp = ""; inExp = false;
         }
-        const mLg = t.match(/^(?:Lời giải|Loi giai)\s*:\s*(.*)$/i);
+        const mLg = t.match(RE_LOI_GIAI);
         if (mLg) { inExp = true; curExp = mLg[1]; continue; }
         if (inExp) { curExp = (curExp ? curExp + " " : "") + t; continue; }
         const re = /(?:^|\s)([abcd])[\.\)]/g;
@@ -968,11 +987,11 @@
       curExp = null; inExp = false;
       for (const p of sections[2]) {
         const t = p.text;
-        if (/^Câu\s+\d+[\.\:\)]/i.test(t)) {
+        if (RE_Q_TAG_ONLY.test(t)) {
           if (curExp !== null) fShortExp.push(curExp.trim());
           curExp = ""; inExp = false; continue;
         }
-        const mLg = t.match(/^(?:Lời giải|Loi giai)\s*:\s*(.*)$/i);
+        const mLg = t.match(RE_LOI_GIAI);
         if (mLg) { inExp = true; curExp = mLg[1]; continue; }
         if (inExp) { curExp = (curExp ? curExp + " " : "") + t; continue; }
         const m = t.match(/^A\.\s*(.+)$/i) || t.match(/^(?:Đáp án|Dap an)\s*:\s*(.+)$/i);
@@ -985,11 +1004,11 @@
       curExp = null; inExp = false;
       for (const p of sections[3]) {
         const t = p.text;
-        if (/^(?:Câu|Bài)\s+\d+[\.\:\)]/i.test(t)) {
+        if (RE_Q_TAG_ONLY.test(t)) {
           if (curExp !== null) fEssayExp.push(curExp.trim());
           fEssayCount++; curExp = ""; inExp = false; continue;
         }
-        const mLg = t.match(/^(?:Lời giải|Loi giai)\s*:\s*(.*)$/i);
+        const mLg = t.match(RE_LOI_GIAI);
         if (mLg) { inExp = true; curExp = mLg[1]; continue; }
         if (inExp) { curExp = (curExp ? curExp + " " : "") + t; }
       }
