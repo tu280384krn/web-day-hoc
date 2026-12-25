@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v11.0)</title>
+  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v11.1)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -145,7 +145,7 @@
 
     <div id="app-box" class="hidden">
       <div class="top">
-        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v11.0</span></h2>
+        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v11.1</span></h2>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
           <a class="link-nav" href="index.html">← Trang chủ</a>
           <a class="link-nav" href="admin.html">Đăng tài liệu</a>
@@ -1619,6 +1619,7 @@
     // ============== CHẤM TỰ LUẬN 2 CHẾ ĐỘ (CHẤM TAY TỪNG CÂU & AI THEO HDC) ==============
     const ESSAY_DETAIL_KEY = "chi_tiet_cham_tl_v1";
     let curChamBaiId = null, curChamRows = [], curChamItems = [], curChamTab = "bai", curChamZoom = 1, curChamRot = 0;
+    let curChamLocalFiles = [], curChamLocalUrls = [], curChamPasteIdx = 0;
 
     function docChiTietChamMap() {
       try { return JSON.parse(localStorage.getItem(ESSAY_DETAIL_KEY) || "{}"); } catch { return {}; }
@@ -1659,6 +1660,9 @@
       const { rows } = getFilteredDiemRows();
       curChamRows = rows.length ? rows : curDiemRows;
       curChamBaiId = baiLamId;
+      curChamLocalFiles = [];
+      for (const _u of curChamLocalUrls) { try { URL.revokeObjectURL(_u); } catch {} }
+      curChamLocalUrls = [];
       curChamTab = "bai";
       curChamZoom = 1;
       curChamRot = 0;
@@ -1761,18 +1765,56 @@
       }
 
       const files = Array.isArray(r.file_tu_luan) ? r.file_tu_luan : [];
-      if (!files.length) {
-        v.innerHTML = `<div style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:18px;text-align:left;">
-          <strong>Học sinh này chưa có file tự luận đính kèm trên máy chủ.</strong>
-          <ul style="margin:8px 0 0 18px;font-size:13px;">
-            <li>Nếu em có gửi file nhưng báo lỗi: kiểm tra đã bật quyền tải lên cho thư mục <code>bai-lam-tu-luan/</code> trong Supabase Storage (bucket <code>tai-lieu</code>).</li>
-            <li>Nếu chấm bài giấy hoặc bài gửi qua Zalo: bạn vẫn có thể nhập điểm từng câu ngay ở cột bên phải.</li>
-          </ul>
-        </div>`;
-        return;
-      }
+      const localBarHtml = `<div id="cham-local-drop" ondragover="event.preventDefault();this.style.background='#ede9fe'" ondragleave="this.style.background='#f5f3ff'" ondrop="onDropChamLocal(event)" style="background:#f5f3ff;border:1.5px dashed #8b5cf6;border-radius:10px;padding:12px;margin-bottom:12px;text-align:center;">
+        <div style="font-size:13px;font-weight:700;color:#4c1d95;">Dán ảnh cắt / Thêm bài làm trực tiếp để xem &amp; AI chấm</div>
+        <div style="font-size:12px;color:#64748b;margin-top:2px;">Dùng cho bài giấy, bài Zalo hoặc ảnh cắt màn hình (<strong>Win + Shift + S</strong> → nhấn <strong>Ctrl + V</strong>). Thêm nhiều ảnh/file tùy ý!</div>
+        <input type="file" id="cham-local-input" accept="image/*,.pdf,.docx" multiple style="display:none;" onchange="themChamLocalFiles(this.files);this.value=''">
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px;">
+          <button type="button" onclick="document.getElementById('cham-local-input').click()" style="background:#2563eb;color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;">📁 Chọn file / ảnh (1 hoặc nhiều)</button>
+          <button type="button" onclick="bamDanAnhChamModal()" style="background:#7c3aed;color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;">📋 Dán ảnh cắt (Ctrl + V)</button>
+        </div>
+        <div id="cham-local-status" style="font-size:11.5px;color:#15803d;font-weight:600;margin-top:4px;"></div>
+      </div>`;
 
-      v.innerHTML = files.map((f, idx) => {
+      for (const _u of curChamLocalUrls) { try { URL.revokeObjectURL(_u); } catch {} }
+      curChamLocalUrls = [];
+
+      const localCardsHtml = curChamLocalFiles.map((f, li) => {
+        const name = f.name || ("Anh_" + (li + 1));
+        const isImg = /^image\//i.test(f.type || "") || /\.(png|jpe?g|webp|gif|bmp)$/i.test(name);
+        const isPdf = f.type === "application/pdf" || /\.pdf$/i.test(name);
+        const url = URL.createObjectURL(f);
+        curChamLocalUrls.push(url);
+        if (isImg) {
+          return `<div style="background:#fff;border:1.5px solid #8b5cf6;border-radius:10px;padding:8px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12.5px;">
+              <strong>📎 ${esc(name)} <span style="color:#6d28d9;">(giáo viên thêm)</span></strong>
+              <button type="button" onclick="xoaChamLocalFile(${li})" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;cursor:pointer;">× Xóa</button>
+            </div>
+            <div style="overflow:auto;"><img class="cham-img-zoom" src="${url}" alt="${esc(name)}" style="max-width:100%;height:auto;border-radius:6px;transition:transform .15s;"></div>
+          </div>`;
+        }
+        if (isPdf) {
+          return `<div style="background:#fff;border:1.5px solid #8b5cf6;border-radius:10px;padding:8px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12.5px;">
+              <strong>📄 ${esc(name)} <span style="color:#6d28d9;">(giáo viên thêm)</span></strong>
+              <button type="button" onclick="xoaChamLocalFile(${li})" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;cursor:pointer;">× Xóa</button>
+            </div>
+            <iframe src="${url}" style="width:100%;height:500px;border:none;"></iframe>
+          </div>`;
+        }
+        return `<div style="background:#fff;border:1.5px solid #8b5cf6;border-radius:10px;padding:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+          <strong>📄 ${esc(name)} <span style="color:#6d28d9;">(giáo viên thêm)</span></strong>
+          <button type="button" onclick="xoaChamLocalFile(${li})" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;cursor:pointer;">× Xóa</button>
+        </div>`;
+      }).join("");
+
+      const emptyNoteHtml = (!files.length && !curChamLocalFiles.length) ? `<div style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:14px;text-align:left;font-size:13px;margin-bottom:10px;">
+        <strong>Học sinh này chưa có file tự luận đính kèm trên máy chủ.</strong>
+        <div style="margin-top:4px;">Bạn có thể bấm <strong>Dán ảnh cắt (Ctrl + V)</strong> hoặc <strong>Chọn file / ảnh</strong> ngay phía trên để AI đọc &amp; chấm gợi ý!</div>
+      </div>` : "";
+
+      v.innerHTML = localBarHtml + emptyNoteHtml + localCardsHtml + files.map((f, idx) => {
         const url = f.url || "";
         const name = f.name || ("File " + (idx + 1));
         const isImg = /\.(png|jpe?g|webp|gif|bmp)(\?|$)/i.test(url) || /\.(png|jpe?g|webp|gif|bmp)$/i.test(name) || /^image\//i.test(f.type || "");
@@ -1820,6 +1862,77 @@
         }
       });
     }
+
+    function themChamLocalFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      for (const f of [...fileList]) {
+        if (f) curChamLocalFiles.push(f);
+      }
+      doiTabTraiCham("bai");
+      const st = document.getElementById("cham-local-status");
+      if (st) st.textContent = `✓ Đang có ${curChamLocalFiles.length} ảnh/file thêm trực tiếp — sẵn sàng bấm AI chấm!`;
+    }
+
+    function xoaChamLocalFile(idx) {
+      curChamLocalFiles.splice(idx, 1);
+      doiTabTraiCham("bai");
+    }
+
+    function onDropChamLocal(e) {
+      e.preventDefault();
+      e.currentTarget.style.background = "#f5f3ff";
+      if (e.dataTransfer && e.dataTransfer.files) themChamLocalFiles(e.dataTransfer.files);
+    }
+
+    async function bamDanAnhChamModal() {
+      const st = document.getElementById("cham-local-status");
+      if (navigator.clipboard && navigator.clipboard.read) {
+        try {
+          const items = await navigator.clipboard.read();
+          const added = [];
+          for (const item of items) {
+            const imgType = item.types.find(t => /^image\//i.test(t));
+            if (imgType) {
+              const blob = await item.getType(imgType);
+              curChamPasteIdx++;
+              const ext = (imgType.split("/")[1] || "png").replace("jpeg", "jpg");
+              added.push(new File([blob], `anh_cat_${curChamPasteIdx}.${ext}`, { type: imgType }));
+            }
+          }
+          if (added.length) { themChamLocalFiles(added); return; }
+          if (st) st.textContent = "Chưa thấy ảnh trong bộ nhớ tạm. Hãy nhấn Win + Shift + S để cắt ảnh rồi bấm lại nút này hoặc nhấn Ctrl + V.";
+          return;
+        } catch {}
+      }
+      if (st) st.textContent = "Bạn hãy nhấn phím Ctrl + V để dán ảnh màn hình vừa cắt vào đây!";
+    }
+
+    // Cho phép nhấn Ctrl+V dán ảnh trực tiếp khi đang mở cửa sổ chấm tự luận
+    document.addEventListener("paste", (e) => {
+      const modal = document.querySelector(".cham-modal");
+      if (!modal || !modal.offsetParent) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      const cd = e.clipboardData;
+      if (!cd) return;
+      const added = [];
+      if (cd.items) {
+        for (const it of [...cd.items]) {
+          if (it.kind === "file" && /^image\//i.test(it.type || "")) {
+            const blob = it.getAsFile();
+            if (blob) {
+              curChamPasteIdx++;
+              const ext = (blob.type.split("/")[1] || "png").replace("jpeg", "jpg");
+              added.push(new File([blob], `anh_cat_${curChamPasteIdx}.${ext}`, { type: blob.type || "image/png" }));
+            }
+          }
+        }
+      }
+      if (added.length) {
+        e.preventDefault();
+        themChamLocalFiles(added);
+      }
+    });
 
     function renderChamCauList() {
       const box = document.getElementById("cham-q-list");
@@ -1917,8 +2030,12 @@
       localStorage.setItem("gemini_api_key_ocr", apiKey); localStorage.setItem("gv_gemini_api_key", apiKey);
 
       const r = curDiemRows.find(x => x.id === curChamBaiId);
-      const files = Array.isArray(r?.file_tu_luan) ? r.file_tu_luan : [];
-      if (!files.length) { statusEl.textContent = "Học sinh này không có file tự luận để AI đọc."; return; }
+      const serverFiles = Array.isArray(r?.file_tu_luan) ? r.file_tu_luan : [];
+      const files = [
+        ...curChamLocalFiles.map(lf => ({ name: lf.name || "anh_cat.png", type: lf.type || "", _localFile: lf })),
+        ...serverFiles
+      ];
+      if (!files.length) { statusEl.textContent = "Chưa có ảnh/file bài làm. Bạn bấm 'Dán ảnh cắt (Ctrl + V)' hoặc 'Chọn file / ảnh' bên trái trước nhé."; return; }
 
       const hdcText = document.getElementById("cham-hdc-text").value.trim();
       if (!hdcText) { statusEl.textContent = "Hãy tải file hoặc dán nội dung Hướng dẫn chấm / biểu điểm trước."; return; }
@@ -1956,9 +2073,12 @@ CHỈ trả về JSON đúng định dạng (không thêm chữ ngoài JSON, gi�
         let _loadedCount = 0;
         for (let fi = 0; fi < _aiFiles.length; fi++) {
           const f = _aiFiles[fi];
-          const resp = await fetch(f.url);
-          if (!resp.ok) continue;
-          const blob = await resp.blob();
+          let blob = f._localFile || null;
+          if (!blob) {
+            const resp = await fetch(f.url);
+            if (!resp.ok) continue;
+            blob = await resp.blob();
+          }
           const name = (f.name || "").toLowerCase();
           const tag = `\n--- TỆP ${fi + 1}/${_aiFiles.length}: ${f.name || ("file_" + (fi + 1))} ---\n`;
           if (blob.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp)$/.test(name)) {
