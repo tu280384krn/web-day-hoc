@@ -467,10 +467,13 @@
         const ePts = Array.isArray(sheet.essay_pts_list) && sheet.essay_pts_list.length
           ? ` • ${sheet.essay_pts_list.reduce((a,b)=>a+b,0)}đ (${sheet.essay_pts_list.join(" + ")})` : "";
         html += `<div class="part-title">PHẦN IV. Tự luận (${_essayCount} câu cố định${ePts})</div>`;
-        if (isCardsMode && Array.isArray(sheet.essay_q) && sheet.essay_q.some(q => q && q.stem)) {
+        if (Array.isArray(sheet.essay_q) && sheet.essay_q.some(q => q && q.stem)) {
           html += sheet.essay_q.map((q, idx) => `<div class="q-card">
             <div class="q-stem"><span class="q-num">Câu ${idx + 1}.</span> ${renderNoiDung(q.stem)}</div>
           </div>`).join("");
+        } else {
+          const dlLink = sheet.file_url ? ` <a href="${esc(sheet.file_url)}" target="_blank" style="color:#1d4ed8;font-weight:700;">Tải file đề gốc ↗</a>` : "";
+          html += `<div style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:13px;">Đề này chưa tách được nội dung chữ của phần Tự luận — học sinh xem đề ở phía trên${dlLink} rồi chụp ảnh / nộp file bên dưới.</div>`;
         }
         html += `<div class="essay-upload"><p style="margin:0 0 8px;">Gửi <strong>file Word (.docx/.doc)</strong> hoặc <strong>chụp ảnh bài làm</strong> (chọn được nhiều ảnh).</p>
           <input type="file" id="essay-files" accept="image/*,.doc,.docx,.pdf" multiple class="hidden" onchange="chonFileTuLuan()">
