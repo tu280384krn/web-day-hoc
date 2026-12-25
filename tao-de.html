@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;)</title>
+  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v10.7)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -145,7 +145,7 @@
 
     <div id="app-box" class="hidden">
       <div class="top">
-        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10)</h2>
+        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v10.7</span></h2>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
           <a class="link-nav" href="index.html">← Trang chủ</a>
           <a class="link-nav" href="admin.html">Đăng tài liệu</a>
@@ -666,7 +666,8 @@
           if (local === "r") {
             const rPr = [...node.childNodes].find(k => k.nodeType === 1 && (k.localName || "") === "rPr");
             const uEl = rPr ? [...rPr.childNodes].find(k => k.nodeType === 1 && (k.localName || "") === "u") : null;
-            const isU = !!uEl && (uEl.getAttribute("w:val") || uEl.getAttribute("val") || "single") !== "none";
+            const _uVal = uEl ? (uEl.getAttribute("w:val") || (uEl.getAttributeNS ? uEl.getAttributeNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main", "val") : "") || uEl.getAttribute("val") || "single") : "none";
+            const isU = !!uEl && String(_uVal).toLowerCase() !== "none";
             for (const ch of [...node.childNodes]) {
               if (ch.nodeType !== 1) continue;
               const cn = ch.localName || (ch.nodeName || "").split(":").pop();
@@ -953,7 +954,8 @@
         const re = /(?:^|\s)([ABCD])\./g;
         let m;
         while ((m = re.exec(p.raw)) !== null) {
-          if (coGachChanTai(p, m.index + m[0].indexOf(m[1]))) fMcq.push(m[1].toUpperCase());
+          const _ci1 = m.index + m[0].indexOf(m[1]);
+          if (coGachChanTai(p, _ci1) || coGachChanTai(p, _ci1 + 1)) fMcq.push(m[1].toUpperCase());
         }
       }
       if (curExp !== null) fMcqExp.push(curExp.trim());
@@ -963,7 +965,7 @@
       let curTf = null; curExp = null; inExp = false;
       for (const p of sections[1]) {
         const t = p.text;
-        if (/^PH[ẦA]N\s+(II|2)\b/i.test(t) || /Ghi\s+Đúng\s+hoặc\s+Sai/i.test(t)) continue;
+        if (/^PH[ẦA]N\s+(II|2)\b/i.test(t) || laDongHuongDan(t)) continue;
         if (RE_Q_TAG_ONLY.test(t)) {
           if (curTf) { fTf.push(curTf); fTfExp.push((curExp || "").trim()); }
           curTf = [false, false, false, false]; curExp = ""; inExp = false;
@@ -975,7 +977,8 @@
         let m;
         while ((m = re.exec(p.raw)) !== null) {
           if (!curTf) curTf = [false, false, false, false];
-          if (coGachChanTai(p, m.index + m[0].indexOf(m[1]))) {
+          const _ci = m.index + m[0].indexOf(m[1]);
+          if (coGachChanTai(p, _ci) || coGachChanTai(p, _ci + 1)) {
             curTf["abcd".indexOf(m[1].toLowerCase())] = true;
           }
         }
@@ -994,7 +997,7 @@
         const mLg = t.match(RE_LOI_GIAI);
         if (mLg) { inExp = true; curExp = mLg[1]; continue; }
         if (inExp) { curExp = (curExp ? curExp + " " : "") + t; continue; }
-        const m = t.match(/^A\.\s*(.+)$/i) || t.match(/^(?:Đáp án|Dap an)\s*:\s*(.+)$/i);
+        const m = t.match(RE_SHORT_ANS);
         if (m) fShort.push(m[1].trim());
       }
       if (curExp !== null) fShortExp.push(curExp.trim());
@@ -1024,7 +1027,13 @@
 
       const notes = [];
       if (fMcq.length) { mcqAns = fMcq; mcqExp = fMcqExp; document.getElementById("n-mcq").value = fMcq.length; notes.push(`P1: ${fMcq.length} câu`); }
-      if (fTf.length) { tfAns = fTf; tfExp = fTfExp; document.getElementById("n-tf").value = fTf.length; notes.push(`P2: ${fTf.length} câu`); }
+      if (fTf.length) {
+        tfAns = fTf.map(row => [...row]);
+        tfExp = fTfExp;
+        document.getElementById("n-tf").value = fTf.length;
+        const _tfSum = fTf.map((r, i) => `C${i + 1}: ${r.map(b => b ? "Đ" : "S").join("")}`).join(", ");
+        notes.push(`P2: ${fTf.length} câu (${_tfSum})`);
+      }
       if (fShort.length) { shortAns = fShort; shortExp = fShortExp; document.getElementById("n-short").value = fShort.length; notes.push(`P3: ${fShort.length} câu`); }
       const nE = Math.max(fEssayCount, essayQ.length); if (nE) { essayExp = fEssayExp; document.getElementById("n-essay").value = nE; notes.push(`P4: ${nE} câu`); }
       vePhieuDapAn();
