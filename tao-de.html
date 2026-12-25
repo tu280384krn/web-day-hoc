@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v10.9)</title>
+  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v11.0)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -145,7 +145,7 @@
 
     <div id="app-box" class="hidden">
       <div class="top">
-        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v10.9</span></h2>
+        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v11.0</span></h2>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
           <a class="link-nav" href="index.html">← Trang chủ</a>
           <a class="link-nav" href="admin.html">Đăng tài liệu</a>
@@ -1914,7 +1914,7 @@
       const apiKey = document.getElementById("cham-ai-key").value.trim() || getGeminiKeyCham();
       const statusEl = document.getElementById("cham-ai-status");
       if (!apiKey) { statusEl.textContent = "Bạn hãy dán Gemini API Key trước rồi bấm Lưu key."; return; }
-      localStorage.setItem("gemini_api_key_ocr", apiKey);
+      localStorage.setItem("gemini_api_key_ocr", apiKey); localStorage.setItem("gv_gemini_api_key", apiKey);
 
       const r = curDiemRows.find(x => x.id === curChamBaiId);
       const files = Array.isArray(r?.file_tu_luan) ? r.file_tu_luan : [];
@@ -1929,33 +1929,56 @@
 
       try {
         const rubricList = curChamItems.map((it, i) => `- ${it.label} (tối đa ${it.max} điểm)`).join("\n");
-        const prompt = `Bạn là giáo viên Toán THPT chấm bài tự luận công tâm, sát biểu điểm.
-Hãy đối chiếu BÀI LÀM CỦA HỌC SINH (ảnh/PDF/văn bản đính kèm) với HƯỚNG DẪN CHẤM sau:
+        const prompt = `Bạn là giáo viên Toán THPT chấm bài tự luận công tâm, linh hoạt và chính xác theo bản chất toán học.
+Học sinh nộp ${Math.min(files.length, 12)} tệp đính kèm (ảnh chụp, ảnh tải lên, ảnh chụp màn hình, PDF hoặc Word — có thể trộn lẫn).
+LƯU Ý QUAN TRỌNG VỀ CẤU TRÚC BÀI NỘP:
+- Toàn bộ các tệp đính kèm hợp thành MỘT bài làm duy nhất của học sinh.
+- Một tệp/ảnh có thể chứa TẤT CẢ các câu, hoặc chứa vài câu (ví dụ tệp 1 có Câu 1–2, tệp 2 có Câu 3), hoặc 1 câu kéo dài sang tệp tiếp theo, hoặc làm không theo thứ tự.
+- Nhiệm vụ của bạn: đọc HẾT tất cả các tệp, tự phân biệt và gom đúng phần bài làm thuộc từng câu trong danh sách cần chấm (kể cả khi học sinh không ghi rõ "Câu ..." hoặc làm ngược thứ tự).
+
+NGUYÊN TẮC CHẤM ĐIỂM:
+1. Bám sát thang điểm của từng câu trong HƯỚNG DẪN CHẤM. Không vượt quá điểm tối đa.
+2. CHẤP NHẬN CÁCH LÀM KHÁC ĐÚNG: Nếu học sinh giải khác với Hướng dẫn chấm nhưng lập luận chặt chẽ, biến đổi đúng toán học và cho kết quả đúng thì VẪN CHO ĐỦ ĐIỂM (hoặc cho điểm thành phần tương ứng nếu đúng một phần). KHÔNG trừ điểm chỉ vì khác cách giải mẫu.
+3. Trong trường "reason", ghi rõ: (a) tìm thấy bài ở Tệp nào, (b) tóm tắt đúng/sai hoặc ghi "[Cách khác đúng]" nếu dùng cách giải khác hợp lệ, (c) lý do cộng/trừ điểm ngắn gọn.
+4. Nếu một câu hoàn toàn không thấy trong bất kỳ tệp nào thì cho 0 và ghi "Không tìm thấy bài làm trong các tệp đã nộp".
+
 --- HƯỚNG DẪN CHẤM ---
 ${hdcText}
 
 --- DANH SÁCH CÂU CẦN CHẤM ---
 ${rubricList}
 
-CHỈ trả về JSON đúng định dạng (không thêm chữ ngoài JSON):
-{"items":[{"label":"Câu 1","score":0.75,"reason":"ngắn gọn 1 câu lý do cộng/trừ điểm"}],"note":"nhận xét tổng quát 1-2 câu"}`;
+CHỈ trả về JSON đúng định dạng (không thêm chữ ngoài JSON, giữ đúng thứ tự và tên "label" như danh sách trên):
+{"items":[{"label":"Câu 1","score":0.5,"reason":"[Tệp 1] ..."}],"note":"nhận xét tổng quát 1-2 câu (nêu rõ số tệp đã đọc)"}`;
 
         const parts = [{ text: prompt }];
-        for (const f of files.slice(0, 4)) {
+        const _aiFiles = files.slice(0, 12);
+        let _loadedCount = 0;
+        for (let fi = 0; fi < _aiFiles.length; fi++) {
+          const f = _aiFiles[fi];
           const resp = await fetch(f.url);
           if (!resp.ok) continue;
           const blob = await resp.blob();
           const name = (f.name || "").toLowerCase();
-          if (blob.type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/.test(name)) {
+          const tag = `\n--- TỆP ${fi + 1}/${_aiFiles.length}: ${f.name || ("file_" + (fi + 1))} ---\n`;
+          if (blob.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp)$/.test(name)) {
+            parts.push({ text: tag });
             parts.push({ inline_data: { mime_type: blob.type || "image/jpeg", data: await blobToBase64(blob) } });
+            _loadedCount++;
           } else if (blob.type === "application/pdf" || name.endsWith(".pdf")) {
+            parts.push({ text: tag });
             parts.push({ inline_data: { mime_type: "application/pdf", data: await blobToBase64(blob) } });
+            _loadedCount++;
           } else if (name.endsWith(".docx")) {
             const zip = await JSZip.loadAsync(await blob.arrayBuffer());
             const xml = await zip.file("word/document.xml").async("string");
-            parts.push({ text: `\n--- NỘI DUNG BÀI LÀM (${f.name}) ---\n` + xml.replace(/<\/w:p>/g, "\n").replace(/<[^>]+>/g, "").trim() });
+            const txt = xml.replace(/<\/w:p>/g, "\n").replace(/<[^>]+>/g, "").trim();
+            parts.push({ text: tag + txt });
+            _loadedCount++;
           }
         }
+        if (!_loadedCount) throw new Error("Không tải được nội dung tệp bài làm nào để gửi AI.");
+        statusEl.textContent = `Đã đọc ${_loadedCount}/${files.length} tệp bài làm — đang gửi AI phân tích từng câu...`;
 
         const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"];
         let data = null, lastErr = "";
@@ -1964,7 +1987,7 @@ CHỈ trả về JSON đúng định dạng (không thêm chữ ngoài JSON):
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-            body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.1, maxOutputTokens: 2048 } })
+            body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.1, maxOutputTokens: 4096 } })
           });
           if (res.ok) { data = await res.json(); break; }
           lastErr = `(${res.status}) ${await res.text()}`;
@@ -1977,10 +2000,14 @@ CHỈ trả về JSON đúng định dạng (không thêm chữ ngoài JSON):
         if (!mJson) throw new Error("AI trả về sai định dạng JSON. Bạn thử bấm lại hoặc chấm tay.");
         const parsed = JSON.parse(mJson[0]);
         if (Array.isArray(parsed.items)) {
+          const normLbl = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9à-ỹ]+/g, "").trim();
           parsed.items.forEach((aiIt, i) => {
-            if (curChamItems[i]) {
-              curChamItems[i].score = String(aiIt.score ?? "");
-              curChamItems[i].reason = String(aiIt.reason || "");
+            const lbl = normLbl(aiIt.label);
+            let target = lbl ? curChamItems.find(x => normLbl(x.label) === lbl) : null;
+            if (!target && curChamItems[i]) target = curChamItems[i];
+            if (target) {
+              target.score = String(aiIt.score ?? "");
+              target.reason = String(aiIt.reason || "");
             } else {
               curChamItems.push({ label: aiIt.label || `Câu ${i + 1}`, max: 1, score: String(aiIt.score ?? ""), reason: String(aiIt.reason || "") });
             }
