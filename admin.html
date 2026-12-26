@@ -3,113 +3,645 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quản trị Tài liệu Toán</title>
+  <title>Quản trị Tài liệu Toán - v12.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <style>
+    :root {
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --radius: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
     * { box-sizing: border-box; }
     body {
-      font-family: Arial, sans-serif;
-      background: #f3f5f8;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #e2e8f0 0%, var(--bg) 220px);
       margin: 0;
-      padding: 20px;
-      color: #222;
+      min-height: 100vh;
+      color: var(--text);
     }
-    .box {
-      max-width: 760px;
-      margin: 0 auto;
-      background: #fff;
-      padding: 24px;
-      border-radius: 12px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-    }
-    h2 { margin-top: 0; }
-    label { display: block; font-weight: bold; margin: 12px 0 4px; }
-    input, select, button {
-      width: 100%;
-      padding: 10px 12px;
-      font-size: 15px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-    }
-    button {
-      margin-top: 14px;
-      background: #1a73e8;
+
+    /* Sticky Top Navbar matching index.html v12.0 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(8px);
       color: #fff;
-      border: none;
-      font-weight: bold;
-      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
     }
-    button:hover { background: #1557b0; }
-    button.phu { background: #64748b; width: auto; padding: 8px 14px; margin: 0; }
-    button.xoa { background: #dc2626; width: auto; padding: 6px 12px; margin: 0; font-size: 13px; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .msg { margin-top: 12px; padding: 10px; border-radius: 8px; display: none; }
-    .ok { background: #e6f4ea; color: #137333; display: block; }
-    .err { background: #fce8e6; color: #c5221f; display: block; }
-    .item {
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 10px 18px;
       display: flex;
+      align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid #e2e8f0;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      text-decoration: none;
     }
-    .meta { font-size: 13px; color: #475569; }
-    a { color: #1a73e8; text-decoration: none; }
-    .hidden { display: none; }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+    }
+    .ver-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #16a34a;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      cursor: pointer;
+    }
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+    }
+    .nav-link.danger {
+      background: rgba(220, 38, 38, 0.18);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+    }
+    .nav-link.danger:hover {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 18px 40px;
+    }
+
+    /* Login Card */
+    .login-wrap {
+      max-width: 430px;
+      margin: 48px auto;
+      background: var(--surface);
+      padding: 32px 28px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+    }
+    .login-head {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .login-head .icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    .login-head h2 {
+      margin: 0 0 6px;
+      font-size: 21px;
+      font-weight: 800;
+    }
+    .login-head p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* 2-Column Dashboard Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+    }
+    .card-head h2, .card-head h3 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-body {
+      padding: 18px 20px 20px;
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-2);
+      margin: 13px 0 5px;
+    }
+    label:first-child { margin-top: 0; }
+    .hint {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="search"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 480px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    /* Drag & Drop File Box */
+    .drop-zone {
+      margin-top: 5px;
+      padding: 18px 14px;
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      background: #f8fafc;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .drop-zone input[type="file"] {
+      display: none;
+    }
+    .drop-icon { font-size: 26px; line-height: 1; margin-bottom: 6px; }
+    .drop-title { font-size: 13.5px; font-weight: 700; color: var(--navy-2); }
+    .drop-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .file-selected {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #fff;
+      border: 1px solid #bfdbfe;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      text-align: left;
+    }
+    .file-selected-name {
+      font-weight: 700;
+      color: var(--primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .file-selected-size {
+      color: var(--muted);
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      margin-top: 16px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: none;
+    }
+    .msg.ok { display: block; background: var(--success-bg); color: var(--success); border: 1px solid #86efac; }
+    .msg.err { display: block; background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr 150px;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 560px) {
+      .toolbar { grid-template-columns: 1fr; }
+    }
+
+    /* Document List */
+    .doc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .doc-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .doc-item:hover {
+      border-color: #93c5fd;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    }
+    .doc-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .ext-badge {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+    .badge-pdf { background: #fee2e2; color: #b91c1c; }
+    .badge-doc { background: #dbeafe; color: #1d4ed8; }
+    .badge-ppt { background: #ffedd5; color: #c2410c; }
+    .badge-xls { background: #dcfce7; color: #15803d; }
+    .badge-img { background: #f3e8ff; color: #7e22ce; }
+    .badge-other { background: #e2e8f0; color: #334155; }
+
+    .doc-info { min-width: 0; flex: 1; }
+    .doc-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.35;
+      margin-bottom: 5px;
+      word-break: break-word;
+    }
+    .doc-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .tag-lop { background: #0f172a; color: #fff; }
+    .tag-loai { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .tag-chuong { background: #f1f5f9; color: #334155; }
+
+    .doc-meta {
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+    .doc-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 560px) {
+      .doc-item { flex-direction: column; }
+      .doc-actions { flex-direction: row; width: 100%; }
+      .doc-actions .btn-sm { flex: 1; justify-content: center; }
+    }
+    .btn-sm {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 11px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      transition: background 0.15s, color 0.15s;
+    }
+    .btn-view {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+    .btn-view:hover { background: var(--primary); color: #fff; }
+    .btn-del {
+      background: #fff;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    .btn-del:hover { background: var(--danger); color: #fff; }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .note-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="box">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">∑</span>
+        <span>Quản trị Tài liệu Toán</span>
+        <span class="ver-badge">v12.0</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html" class="nav-link">← Trang học sinh</a>
+        <a href="tao-de.html" class="nav-link">📝 Tạo đề trực tuyến</a>
+        <a href="cong-cu.html" class="nav-link">🧰 Công cụ hỗ trợ</a>
+        <button type="button" id="btn-logout-top" class="nav-link danger hidden" onclick="dangXuat()">Đăng xuất</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
     <!-- Khu vực đăng nhập -->
-    <div id="khu-dang-nhap">
-      <h2>Đăng nhập Giáo viên</h2>
-      <label>Email</label>
-      <input type="email" id="email" placeholder="gv@example.com">
-      <label>Mật khẩu</label>
-      <input type="password" id="password" placeholder="Nhập mật khẩu">
-      <button onclick="dangNhap()">Đăng nhập</button>
-      <div id="msg-login" class="msg"></div>
-    </div>
-
-    <!-- Khu vực đăng tài liệu -->
-    <div id="khu-quan-tri" class="hidden">
-      <div class="top">
-        <h2>Đăng tài liệu từ máy lên web</h2>
-        <button class="phu" onclick="dangXuat()">Đăng xuất</button>
+    <section id="khu-dang-nhap" class="login-wrap">
+      <div class="login-head">
+        <div class="icon">🔐</div>
+        <h2>Đăng nhập Giáo viên</h2>
+        <p>Quản lý kho tài liệu, đề cương và đề kiểm tra Toán 6 – 11</p>
       </div>
-      <p><a href="index.html">← Xem trang học sinh</a></p>
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="gv@example.com" autocomplete="username">
+      <label for="password">Mật khẩu</label>
+      <input type="password" id="password" placeholder="Nhập mật khẩu" autocomplete="current-password">
+      <button type="button" class="btn-primary" id="btn-login" onclick="dangNhap()">Đăng nhập</button>
+      <div id="msg-login" class="msg"></div>
+    </section>
 
-      <label>Tiêu đề tài liệu</label>
-      <input type="text" id="tieu-de" placeholder="Ví dụ: Đề ôn HK1 Toán 11 - Đề 01">
+    <!-- Khu vực quản trị -->
+    <section id="khu-quan-tri" class="hidden">
+      <div class="grid">
+        <!-- Cột trái: Form đăng tài liệu -->
+        <div class="card">
+          <div class="card-head">
+            <h2>📤 Đăng tài liệu mới</h2>
+          </div>
+          <div class="card-body">
+            <label for="tieu-de">Tiêu đề tài liệu</label>
+            <input type="text" id="tieu-de" placeholder="Ví dụ: Đề ôn HK1 Toán 11 - Đề 01">
 
-      <label>Lớp</label>
-      <select id="lop">
-        <option value="Toán 6">Toán 6</option>
-        <option value="Toán 7">Toán 7</option>
-        <option value="Toán 8">Toán 8</option>
-        <option value="Toán 9">Toán 9</option>
-        <option value="Toán 10">Toán 10</option>
-        <option value="Toán 11" selected>Toán 11</option>
-      </select>
+            <div class="form-row">
+              <div>
+                <label for="lop">Lớp</label>
+                <select id="lop">
+                  <option value="Toán 6">Toán 6</option>
+                  <option value="Toán 7">Toán 7</option>
+                  <option value="Toán 8">Toán 8</option>
+                  <option value="Toán 9">Toán 9</option>
+                  <option value="Toán 10">Toán 10</option>
+                  <option value="Toán 11" selected>Toán 11</option>
+                </select>
+              </div>
+              <div>
+                <label for="loai">Loại tài liệu</label>
+                <select id="loai">
+                  <option value="Tài liệu / Chuyên đề">Tài liệu / Chuyên đề</option>
+                  <option value="Đề cương ôn tập">Đề cương ôn tập</option>
+                  <option value="Đề giữa HK1">Đề giữa HK1</option>
+                  <option value="Đề HK1">Đề HK1</option>
+                  <option value="Đề giữa HK2">Đề giữa HK2</option>
+                  <option value="Đề HK2">Đề HK2</option>
+                  <option value="Đề kiểm tra / TX">Đề kiểm tra / TX</option>
+                  <option value="Đề HSG">Đề HSG</option>
+                  <option value="Giáo án">Giáo án</option>
+                </select>
+              </div>
+            </div>
 
-      <label>Chương / Chủ đề (không bắt buộc)</label>
-      <input type="text" id="chuong" placeholder="Ví dụ: Quan hệ song song">
+            <label for="chuong">Chương / Chủ đề <span class="hint">(không bắt buộc)</span></label>
+            <input type="text" id="chuong" placeholder="Ví dụ: Quan hệ song song">
 
-      <label>Chọn file từ máy (PDF, Word, ảnh...)</label>
-      <input type="file" id="chon-file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xlsx,.png,.jpg,.jpeg">
+            <label>Chọn file từ máy <span class="hint">(PDF, Word, PowerPoint, Excel, ảnh)</span></label>
+            <div class="drop-zone" id="drop-zone" onclick="document.getElementById('chon-file').click()">
+              <input type="file" id="chon-file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xlsx,.png,.jpg,.jpeg">
+              <div class="drop-icon">📄</div>
+              <div class="drop-title">Bấm để chọn file hoặc kéo thả vào đây</div>
+              <div class="drop-sub">Khuyên dùng PDF để học sinh xem trực tiếp đẹp nhất</div>
+              <div id="file-preview" class="file-selected hidden">
+                <span class="file-selected-name" id="file-preview-name"></span>
+                <span class="file-selected-size" id="file-preview-size"></span>
+              </div>
+            </div>
 
-      <button id="btn-dang" onclick="dangTaiLieu()">Đăng lên web</button>
-      <div id="msg-upload" class="msg"></div>
+            <button type="button" id="btn-dang" class="btn-primary" onclick="dangTaiLieu()">Đăng lên web</button>
+            <div id="msg-upload" class="msg"></div>
 
-      <h3 style="margin-top:26px;">Tài liệu đã đăng</h3>
-      <div id="danh-sach">Đang tải...</div>
-    </div>
-  </div>
+            <div class="note-box">
+              <strong>Tương thích 100% dữ liệu cũ:</strong> Tài liệu chọn mục <em>Loại tài liệu</em> sẽ tự xếp đúng ngăn trên trang học sinh mà không cần thay đổi cơ sở dữ liệu Supabase.
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột phải: Danh sách tài liệu đã đăng -->
+        <div class="card">
+          <div class="card-head">
+            <h3>📚 Tài liệu đã đăng</h3>
+            <span id="tong-so" class="count-pill">0 tài liệu</span>
+          </div>
+          <div class="card-body">
+            <div class="toolbar">
+              <input type="search" id="tim-kiem" placeholder="Tìm theo tiêu đề, chương, tên file..." oninput="locVaVeDanhSach()">
+              <select id="loc-lop" onchange="locVaVeDanhSach()">
+                <option value="Tất cả">Tất cả lớp</option>
+                <option value="Toán 11">Toán 11</option>
+                <option value="Toán 10">Toán 10</option>
+                <option value="Toán 9">Toán 9</option>
+                <option value="Toán 8">Toán 8</option>
+                <option value="Toán 7">Toán 7</option>
+                <option value="Toán 6">Toán 6</option>
+              </select>
+            </div>
+            <div id="danh-sach" class="doc-list">
+              <div class="empty-state">Đang tải danh sách tài liệu...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <script>
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const DS_LOAI = [
+      "Tài liệu / Chuyên đề",
+      "Đề cương ôn tập",
+      "Đề giữa HK1",
+      "Đề HK1",
+      "Đề giữa HK2",
+      "Đề HK2",
+      "Đề kiểm tra / TX",
+      "Đề HSG",
+      "Giáo án"
+    ];
+
+    let tatCaTaiLieu = [];
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function hienThongBao(id, text, laLoi = false) {
       const el = document.getElementById(id);
@@ -124,18 +656,90 @@
         .replace(/[^a-zA-Z0-9.\-_]/g, "_");
     }
 
+    function dinhDangKichThuoc(bytes) {
+      if (!bytes || bytes <= 0) return "";
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function dinhDangNgay(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      return isNaN(d) ? "" : d.toLocaleDateString("vi-VN");
+    }
+
+    function thongTinFile(tenFile) {
+      const duoi = (String(tenFile || "").split(".").pop() || "").toLowerCase();
+      if (duoi === "pdf") return { label: "PDF", cls: "badge-pdf" };
+      if (["doc", "docx"].includes(duoi)) return { label: "DOC", cls: "badge-doc" };
+      if (["ppt", "pptx"].includes(duoi)) return { label: "PPT", cls: "badge-ppt" };
+      if (["xls", "xlsx"].includes(duoi)) return { label: "XLS", cls: "badge-xls" };
+      if (["png", "jpg", "jpeg", "gif", "webp"].includes(duoi)) return { label: "ẢNH", cls: "badge-img" };
+      return { label: duoi.slice(0, 4).toUpperCase() || "FILE", cls: "badge-other" };
+    }
+
+    // Đồng bộ cách nhận diện loại tài liệu với index.html v12.0
+    function phanLoaiTaiLieu(item) {
+      const chuongText = String(item.chuong || "").trim();
+      for (const loai of DS_LOAI) {
+        if (chuongText === loai || chuongText.startsWith(loai + " •")) return loai;
+      }
+      const raw = `${item.chuong || ""} ${item.tieu_de || ""}`.toLowerCase();
+      if (/giữa\s*(hk|học\s*k[ìỳ])\s*1|gk1|ghk1/.test(raw)) return "Đề giữa HK1";
+      if (/giữa\s*(hk|học\s*k[ìỳ])\s*2|gk2|ghk2/.test(raw)) return "Đề giữa HK2";
+      if (/cuối\s*(hk|học\s*k[ìỳ])\s*1|hk\s*1|học\s*k[ìỳ]\s*1|ck1/.test(raw)) return "Đề HK1";
+      if (/cuối\s*(hk|học\s*k[ìỳ])\s*2|hk\s*2|học\s*k[ìỳ]\s*2|ck2/.test(raw)) return "Đề HK2";
+      if (/đề\s*cương|de\s*cuong|ôn\s*tập/.test(raw)) return "Đề cương ôn tập";
+      if (/hsg|học\s*sinh\s*giỏi/.test(raw)) return "Đề HSG";
+      if (/giáo\s*án|khbd|giảng\s*dạy/.test(raw)) return "Giáo án";
+      if (/kiểm\s*tra|thường\s*xuyên|khảo\s*sát|15\s*phút|1\s*tiết|tx\b/.test(raw)) return "Đề kiểm tra / TX";
+      return "Tài liệu / Chuyên đề";
+    }
+
+    function tachChuongRieng(item, loai) {
+      const chuongText = String(item.chuong || "").trim();
+      if (!chuongText) return "";
+      if (chuongText === loai) return "";
+      if (chuongText.startsWith(loai + " •")) {
+        return chuongText.slice((loai + " •").length).trim();
+      }
+      return chuongText;
+    }
+
+    function capNhatXemTruocFile(file) {
+      const preview = document.getElementById("file-preview");
+      if (!file) {
+        preview.classList.add("hidden");
+        return;
+      }
+      document.getElementById("file-preview-name").textContent = file.name;
+      document.getElementById("file-preview-size").textContent = dinhDangKichThuoc(file.size);
+      preview.classList.remove("hidden");
+    }
+
     async function kiemTraPhien() {
       const { data: { session } } = await sb.auth.getSession();
       document.getElementById("khu-dang-nhap").classList.toggle("hidden", !!session);
       document.getElementById("khu-quan-tri").classList.toggle("hidden", !session);
+      document.getElementById("btn-logout-top").classList.toggle("hidden", !session);
       if (session) taiDanhSach();
     }
 
     async function dangNhap() {
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
+      if (!email || !password) {
+        return hienThongBao("msg-login", "Vui lòng nhập đầy đủ email và mật khẩu!", true);
+      }
+      const btn = document.getElementById("btn-login");
+      btn.disabled = true;
+      btn.textContent = "Đang đăng nhập...";
       const { error } = await sb.auth.signInWithPassword({ email, password });
+      btn.disabled = false;
+      btn.textContent = "Đăng nhập";
       if (error) return hienThongBao("msg-login", "Sai email hoặc mật khẩu!", true);
+      document.getElementById("msg-login").className = "msg";
       kiemTraPhien();
     }
 
@@ -147,12 +751,16 @@
     async function dangTaiLieu() {
       const tieuDe = document.getElementById("tieu-de").value.trim();
       const lop = document.getElementById("lop").value;
-      const chuong = document.getElementById("chuong").value.trim();
+      const loai = document.getElementById("loai").value;
+      const chuongNhap = document.getElementById("chuong").value.trim();
       const fileInput = document.getElementById("chon-file");
       const file = fileInput.files[0];
 
-      if (!tieuDe) return hienThongBao("msg-upload", "Bạn chưa nhập tiêu đề!", true);
+      if (!tieuDe) return hienThongBao("msg-upload", "Bạn chưa nhập tiêu đề tài liệu!", true);
       if (!file) return hienThongBao("msg-upload", "Bạn chưa chọn file từ máy!", true);
+
+      // Gộp loại tài liệu + chương vào cột chuong hiện có để không cần đổi cấu trúc Supabase
+      const chuongLuu = chuongNhap ? `${loai} • ${chuongNhap}` : loai;
 
       const btn = document.getElementById("btn-dang");
       btn.disabled = true;
@@ -171,7 +779,7 @@
         const { error: dbError } = await sb.from("tai_lieu").insert({
           tieu_de: tieuDe,
           lop: lop,
-          chuong: chuong,
+          chuong: chuongLuu,
           ten_file: file.name,
           file_url: urlData.publicUrl,
           file_path: filePath
@@ -182,6 +790,7 @@
         document.getElementById("tieu-de").value = "";
         document.getElementById("chuong").value = "";
         fileInput.value = "";
+        capNhatXemTruocFile(null);
         taiDanhSach();
       } catch (err) {
         hienThongBao("msg-upload", "Lỗi: " + err.message, true);
@@ -192,39 +801,121 @@
     }
 
     async function taiDanhSach() {
+      const container = document.getElementById("danh-sach");
       const { data, error } = await sb
         .from("tai_lieu")
         .select("*")
         .order("created_at", { ascending: false });
 
-      const container = document.getElementById("danh-sach");
       if (error) {
-        container.innerHTML = "<p>Không tải được danh sách.</p>";
-        return;
-      }
-      if (!data.length) {
-        container.innerHTML = "<p>Chưa có tài liệu nào.</p>";
+        container.innerHTML = `<div class="empty-state">Không tải được danh sách tài liệu.</div>`;
+        document.getElementById("tong-so").textContent = "0 tài liệu";
         return;
       }
 
-      container.innerHTML = data.map(item => `
-        <div class="item">
-          <div>
-            <strong>${item.tieu_de}</strong>
-            <div class="meta">${item.lop}${item.chuong ? " • " + item.chuong : ""} • ${item.ten_file}</div>
-            <a href="${item.file_url}" target="_blank">Mở xem file</a>
+      tatCaTaiLieu = Array.isArray(data) ? data : [];
+      locVaVeDanhSach();
+    }
+
+    function locVaVeDanhSach() {
+      const tuKhoa = document.getElementById("tim-kiem").value.trim().toLowerCase();
+      const locLop = document.getElementById("loc-lop").value;
+      const container = document.getElementById("danh-sach");
+
+      const ketQua = tatCaTaiLieu.filter(item => {
+        if (locLop !== "Tất cả" && item.lop !== locLop) return false;
+        if (!tuKhoa) return true;
+        const ghep = `${item.tieu_de || ""} ${item.lop || ""} ${item.chuong || ""} ${item.ten_file || ""}`.toLowerCase();
+        return ghep.includes(tuKhoa);
+      });
+
+      document.getElementById("tong-so").textContent =
+        ketQua.length === tatCaTaiLieu.length
+          ? `${tatCaTaiLieu.length} tài liệu`
+          : `${ketQua.length} / ${tatCaTaiLieu.length} tài liệu`;
+
+      if (!ketQua.length) {
+        container.innerHTML = `<div class="empty-state">${tatCaTaiLieu.length ? "Không có tài liệu nào khớp bộ lọc hiện tại." : "Chưa có tài liệu nào được đăng."}</div>`;
+        return;
+      }
+
+      container.innerHTML = ketQua.map(item => {
+        const info = thongTinFile(item.ten_file);
+        const loai = phanLoaiTaiLieu(item);
+        const chuongRieng = tachChuongRieng(item, loai);
+        const ngay = dinhDangNgay(item.created_at);
+        return `
+          <div class="doc-item">
+            <div class="doc-left">
+              <div class="ext-badge ${info.cls}">${escapeHtml(info.label)}</div>
+              <div class="doc-info">
+                <div class="doc-title">${escapeHtml(item.tieu_de)}</div>
+                <div class="doc-tags">
+                  <span class="tag tag-lop">${escapeHtml(item.lop)}</span>
+                  <span class="tag tag-loai">${escapeHtml(loai)}</span>
+                  ${chuongRieng ? `<span class="tag tag-chuong">${escapeHtml(chuongRieng)}</span>` : ""}
+                </div>
+                <div class="doc-meta">${escapeHtml(item.ten_file)}${ngay ? " • " + escapeHtml(ngay) : ""}</div>
+              </div>
+            </div>
+            <div class="doc-actions">
+              <a class="btn-sm btn-view" href="${escapeHtml(item.file_url)}" target="_blank" rel="noopener">Mở xem</a>
+              <button type="button" class="btn-sm btn-del" data-id="${escapeHtml(item.id)}" data-path="${escapeHtml(item.file_path)}" onclick="xoaTaiLieuNut(this)">Xóa</button>
+            </div>
           </div>
-          <button class="xoa" onclick="xoaTaiLieu(${item.id}, '${item.file_path}')">Xóa</button>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+    }
+
+    function xoaTaiLieuNut(btn) {
+      const id = btn.getAttribute("data-id");
+      const filePath = btn.getAttribute("data-path");
+      xoaTaiLieu(id, filePath);
     }
 
     async function xoaTaiLieu(id, filePath) {
       if (!confirm("Bạn có chắc muốn xóa tài liệu này?")) return;
-      await sb.storage.from("tai-lieu").remove([filePath]);
+      if (filePath) {
+        await sb.storage.from("tai-lieu").remove([filePath]);
+      }
       await sb.from("tai_lieu").delete().eq("id", id);
       taiDanhSach();
     }
+
+    // Hỗ trợ Enter ở form đăng nhập
+    document.getElementById("password").addEventListener("keydown", e => {
+      if (e.key === "Enter") dangNhap();
+    });
+
+    // Hỗ trợ chọn file & kéo thả
+    const fileInputEl = document.getElementById("chon-file");
+    const dropZoneEl = document.getElementById("drop-zone");
+
+    fileInputEl.addEventListener("change", () => {
+      capNhatXemTruocFile(fileInputEl.files[0]);
+    });
+
+    ["dragenter", "dragover"].forEach(ev => {
+      dropZoneEl.addEventListener(ev, e => {
+        e.preventDefault();
+        dropZoneEl.classList.add("dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach(ev => {
+      dropZoneEl.addEventListener(ev, e => {
+        e.preventDefault();
+        dropZoneEl.classList.remove("dragover");
+      });
+    });
+
+    dropZoneEl.addEventListener("drop", e => {
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files.length) {
+        fileInputEl.files = files;
+        capNhatXemTruocFile(files[0]);
+      }
+    });
 
     kiemTraPhien();
   </script>
