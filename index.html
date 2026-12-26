@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Thư Viện Toán Học (Toán 6 – 11) • Tài liệu &amp; Đề kiểm tra</title>
+  <title>Thư Viện Toán Học (Toán 6 – 12) • Tài liệu &amp; Đề kiểm tra</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -365,7 +365,7 @@
 
   <header class="hero">
     <div class="hero-inner">
-      <h1>Kho Tài Liệu &amp; Đề Ôn Toán (Lớp 6 – 11)</h1>
+      <h1>Kho Tài Liệu &amp; Đề Ôn Toán (Lớp 6 – 12)</h1>
       <p>Phân mục khoa học theo khối lớp, chuyên đề và kỳ kiểm tra — xem trực tiếp miễn phí, không quảng cáo.</p>
       <div class="search-wrap">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -375,7 +375,7 @@
       <div class="stats">
         <div class="stat-pill"><strong id="stat-total">0</strong> tài liệu</div>
         <div class="stat-pill"><strong id="stat-classes">0</strong> khối lớp đang có bài</div>
-        <div class="stat-pill">Phiên bản <strong>v12.0</strong></div>
+        <div class="stat-pill">Phiên bản <strong>v12.1</strong></div>
       </div>
     </div>
   </header>
@@ -412,8 +412,8 @@
 
   <script>
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    const DS_LOP = ["Toán 11", "Toán 10", "Toán 9", "Toán 8", "Toán 7", "Toán 6"];
-    const MENU_LOP = ["Toán 6", "Toán 7", "Toán 8", "Toán 9", "Toán 10", "Toán 11"];
+    const DS_LOP = ["Toán 12", "Toán 11", "Toán 10", "Toán 9", "Toán 8", "Toán 7", "Toán 6"];
+    const MENU_LOP = ["Toán 6", "Toán 7", "Toán 8", "Toán 9", "Toán 10", "Toán 11", "Toán 12"];
     const DS_LOAI = [
       "Tất cả",
       "Tài liệu / Chuyên đề",
@@ -458,6 +458,10 @@
 
     // Tự động nhận diện loại tài liệu từ trường chuong hoặc tieu_de (không cần đổi cấu trúc Supabase)
     function phanLoaiTaiLieu(item) {
+      const chuongText = String(item.chuong || "").trim();
+      for (const loai of DS_LOAI) {
+        if (loai !== "Tất cả" && (chuongText === loai || chuongText.startsWith(loai + " •"))) return loai;
+      }
       const raw = `${item.chuong || ""} ${item.tieu_de || ""}`.toLowerCase();
       if (/giữa\s*(hk|học\s*k[ìỳ])\s*1|gk1|ghk1/.test(raw)) return "Đề giữa HK1";
       if (/giữa\s*(hk|học\s*k[ìỳ])\s*2|gk2|ghk2/.test(raw)) return "Đề giữa HK2";
