@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Làm Bài Trực Tuyến (v11.0)</title>
+  <title>Làm Bài Trực Tuyến (v11.2)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -521,7 +521,7 @@
 
     // Hỗ trợ nhấn Ctrl+V bất cứ đâu trên trang khi đang làm bài có Tự luận
     document.addEventListener("paste", (e) => {
-      if (daNop || !document.getElementById("essay-file-list")) return;
+      if (daNop || !document.getElementById("essay-paste-box")) return;
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       if (xuLyDanAnhTuLuan(e.clipboardData)) e.preventDefault();
@@ -624,20 +624,25 @@
           const dlLink = sheet.file_url ? ` <a href="${esc(sheet.file_url)}" target="_blank" style="color:#1d4ed8;font-weight:700;">Tải file đề gốc ↗</a>` : "";
           html += `<div style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:13px;">Đề này chưa tách được nội dung chữ của phần Tự luận — học sinh xem đề ở phía trên${dlLink} rồi chụp ảnh / nộp file bên dưới.</div>`;
         }
-        html += `<div class="essay-upload" id="essay-dropzone" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="onDropTuLuan(event)">
-          <p style="margin:0 0 4px;"><strong>Nộp bài Tự luận (1 hoặc nhiều file / ảnh tùy ý)</strong></p>
-          <p style="margin:0;font-size:12px;color:#6b7280;">1 file/ảnh có thể chứa <strong>tất cả các câu</strong>, <strong>vài câu</strong> hoặc tách ra nhiều file/ảnh — miễn gửi đủ bài làm. Thêm mục mới sẽ <strong>tự cộng dồn</strong>, không mất mục cũ.</p>
-          <input type="file" id="essay-files" accept=".doc,.docx,.pdf,image/*" multiple class="hidden" onchange="chonFileTuLuan('essay-files')">
-          <input type="file" id="essay-camera" accept="image/*" capture="environment" multiple class="hidden" onchange="chonFileTuLuan('essay-camera')">
-          <input type="file" id="essay-gallery" accept="image/*" multiple class="hidden" onchange="chonFileTuLuan('essay-gallery')">
+        const _em = (sheet.essay_modes && typeof sheet.essay_modes === "object")
+          ? { photo: !!sheet.essay_modes.photo, file: !!sheet.essay_modes.file, paste: !!sheet.essay_modes.paste }
+          : { photo: true, file: true, paste: true };
+        if (!_em.photo && !_em.file && !_em.paste) _em.photo = true;
+        const _onlyPhoto = _em.photo && !_em.file && !_em.paste;
+        html += `<div class="essay-upload" id="essay-dropzone"${(_em.file || _em.paste) ? ` ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="onDropTuLuan(event)"` : ""}>
+          <p style="margin:0 0 4px;"><strong>${_onlyPhoto ? "Chụp ảnh bài làm Tự luận để nộp" : "Nộp bài Tự luận (1 hoặc nhiều file / ảnh tùy ý)"}</strong></p>
+          <p style="margin:0;font-size:12px;color:#6b7280;">${_onlyPhoto ? "Chụp 1 ảnh hết bài hoặc nhiều ảnh tùy ý — ảnh mới sẽ <strong>tự cộng thêm</strong>, không mất ảnh cũ." : "1 file/ảnh có thể chứa <strong>tất cả các câu</strong>, <strong>vài câu</strong> hoặc tách ra nhiều file/ảnh — miễn gửi đủ bài làm. Thêm mục mới sẽ <strong>tự cộng dồn</strong>."}</p>
+          ${_em.file ? `<input type="file" id="essay-files" accept=".doc,.docx,.pdf,image/*" multiple class="hidden" onchange="chonFileTuLuan('essay-files')">` : ""}
+          ${_em.photo ? `<input type="file" id="essay-camera" accept="image/*" capture="environment" multiple class="hidden" onchange="chonFileTuLuan('essay-camera')">
+          <input type="file" id="essay-gallery" accept="image/*" multiple class="hidden" onchange="chonFileTuLuan('essay-gallery')">` : ""}
           <div class="essay-actions">
-            <button type="button" class="btn-sub" id="btn-essay-file" onclick="document.getElementById('essay-files').click()">📁 Chọn file (1 hoặc nhiều)</button>
-            <button type="button" class="btn-sub" id="btn-essay-cam" onclick="document.getElementById('essay-camera').click()">📷 Chụp ảnh (1 hoặc nhiều)</button>
-            <button type="button" class="btn-sub" id="btn-essay-gal" onclick="document.getElementById('essay-gallery').click()">🖼️ Chọn ảnh từ máy (1 hoặc nhiều)</button>
-            <button type="button" class="btn-sub" id="btn-essay-paste" onclick="bamNutDanAnhTuLuan()">📋 Dán ảnh cắt (1 hoặc nhiều)</button>
+            ${_em.photo ? `<button type="button" class="btn-sub" id="btn-essay-cam" onclick="document.getElementById('essay-camera').click()">📷 Chụp ảnh (1 hoặc nhiều)</button>
+            <button type="button" class="btn-sub" id="btn-essay-gal" onclick="document.getElementById('essay-gallery').click()">🖼️ Chọn ảnh từ máy (1 hoặc nhiều)</button>` : ""}
+            ${_em.file ? `<button type="button" class="btn-sub" id="btn-essay-file" onclick="document.getElementById('essay-files').click()">📁 Chọn file (1 hoặc nhiều)</button>` : ""}
+            ${_em.paste ? `<button type="button" class="btn-sub" id="btn-essay-paste" onclick="bamNutDanAnhTuLuan()">📋 Dán ảnh cắt (1 hoặc nhiều)</button>` : ""}
           </div>
-          <div id="essay-paste-box" class="essay-paste-box" tabindex="0" onclick="this.focus()" onpaste="if(xuLyDanAnhTuLuan(event.clipboardData))event.preventDefault()">Cắt ảnh màn hình (<strong>Win + Shift + S</strong>) rồi bấm vào đây &amp; nhấn <strong>Ctrl + V</strong> (dán nhiều ảnh liên tiếp) hoặc kéo thả file/ảnh vào khung này.</div>
-          <div id="essay-paste-status" style="margin-top:4px;font-size:12px;color:#15803d;font-weight:600;"></div>
+          ${_em.paste ? `<div id="essay-paste-box" class="essay-paste-box" tabindex="0" onclick="this.focus()" onpaste="if(xuLyDanAnhTuLuan(event.clipboardData))event.preventDefault()">Cắt ảnh màn hình (<strong>Win + Shift + S</strong>) rồi bấm vào đây &amp; nhấn <strong>Ctrl + V</strong> (dán nhiều ảnh liên tiếp) hoặc kéo thả file/ảnh vào khung này.</div>
+          <div id="essay-paste-status" style="margin-top:4px;font-size:12px;color:#15803d;font-weight:600;"></div>` : ""}
           <div id="essay-file-list"></div></div>
           <div id="hdc-view" class="hidden" style="margin-top:10px;padding:10px;background:#f5f3ff;border-radius:8px;font-size:13.5px;"></div>`;
       }

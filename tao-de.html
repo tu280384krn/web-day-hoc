@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v11.1)</title>
+  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v11.2)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -145,7 +145,7 @@
 
     <div id="app-box" class="hidden">
       <div class="top">
-        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v11.1</span></h2>
+        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v11.2</span></h2>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
           <a class="link-nav" href="index.html">← Trang chủ</a>
           <a class="link-nav" href="admin.html">Đăng tài liệu</a>
@@ -239,6 +239,14 @@
           <div class="check-row">
             <label class="check-label"><input type="radio" name="display-mode" value="full" checked> 1. Hiển thị cả đề (đã xóa gạch chân &amp; lời giải)</label>
             <label class="check-label"><input type="radio" name="display-mode" value="cards"> 2. Cắt từng câu cỡ chữ lớn + đáp án bên dưới (đảo câu trực tiếp)</label>
+          </div>
+        </div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;">
+          <strong style="font-size:13px;">Cho phép học sinh nộp bài Tự luận bằng cách nào?</strong>
+          <div class="check-row">
+            <label class="check-label" style="color:#4c1d95;font-weight:600;"><input type="checkbox" id="essay-mode-photo" checked> 1. Chụp ảnh / Chọn ảnh (khuyên dùng cho điện thoại)</label>
+            <label class="check-label"><input type="checkbox" id="essay-mode-file"> 2. Chọn file có sẵn (Word / PDF / ảnh)</label>
+            <label class="check-label"><input type="checkbox" id="essay-mode-paste"> 3. Cắt &amp; dán ảnh màn hình (Ctrl + V)</label>
           </div>
         </div>
       </div>
@@ -1249,6 +1257,11 @@
       const shuffle = { mcq: document.getElementById("shuf-i").checked, tf: document.getElementById("shuf-ii").checked, short: document.getElementById("shuf-iii").checked };
       const shuffleByLevel = document.getElementById("shuf-by-level").checked;
       const hideLevelTag = document.getElementById("hide-level-tag").checked;
+      const essayModes = {
+        photo: document.getElementById("essay-mode-photo").checked,
+        file: document.getElementById("essay-mode-file").checked,
+        paste: document.getElementById("essay-mode-paste").checked
+      };
       const tfScale = [0,
         Number(document.getElementById("tf-p1").value) || 0,
         Number(document.getElementById("tf-p2").value) || 0,
@@ -1259,6 +1272,9 @@
 
       if (!fileDe) return tb("msg-save", "Bạn chưa chọn file đề (.pdf hoặc .docx)!", true);
       if (!tieu_de) return tb("msg-save", "Bạn chưa nhập tên đề thi!", true);
+      if (nEssay > 0 && !essayModes.photo && !essayModes.file && !essayModes.paste) {
+        return tb("msg-save", "Bạn đang có câu Tự luận nhưng chưa tick cách nộp bài nào! Hãy tick ít nhất 1 cách.", true);
+      }
 
       const btn = document.getElementById("btn-luu");
       btn.disabled = true; btn.textContent = "Đang tải file lên...";
@@ -1306,7 +1322,7 @@
         const payload = [{
           type: "sheet", file_url: deUrl, file_path: dePath, ten_file: fileDe.name,
           hdc_url: hdcUrl, hdc_path: hdcPath, hdc_name: hdcName,
-          show_answers: showAnswers, shuffle, shuffle_by_level: shuffleByLevel, hide_level_tag: hideLevelTag, display_mode: displayMode,
+          show_answers: showAnswers, shuffle, shuffle_by_level: shuffleByLevel, hide_level_tag: hideLevelTag, display_mode: displayMode, essay_modes: essayModes,
           mcq_lvl: mcqLvl, tf_lvl: tfLvl, short_lvl: shortLvl,
           mcq: mcqAns, tf: tfAns, short: shortAns, essay: nEssay,
           mcq_q: ganAnhCau(mcqQ), tf_q: ganAnhCau(tfQ), short_q: ganAnhCau(shortQ), essay_q: ganAnhCau(essayQ),
