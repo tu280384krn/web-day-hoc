@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v11.2)</title>
+  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v11.4)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -145,7 +145,7 @@
 
     <div id="app-box" class="hidden">
       <div class="top">
-        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v11.2</span></h2>
+        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v11.4</span></h2>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
           <a class="link-nav" href="index.html">← Trang chủ</a>
           <a class="link-nav" href="admin.html">Đăng tài liệu</a>
@@ -1272,9 +1272,7 @@
 
       if (!fileDe) return tb("msg-save", "Bạn chưa chọn file đề (.pdf hoặc .docx)!", true);
       if (!tieu_de) return tb("msg-save", "Bạn chưa nhập tên đề thi!", true);
-      if (nEssay > 0 && !essayModes.photo && !essayModes.file && !essayModes.paste) {
-        return tb("msg-save", "Bạn đang có câu Tự luận nhưng chưa tick cách nộp bài nào! Hãy tick ít nhất 1 cách.", true);
-      }
+      // Cho phép bỏ tick cả 3 nếu muốn học sinh làm tự luận trên giấy, không nộp ảnh/file online.
 
       const btn = document.getElementById("btn-luu");
       btn.disabled = true; btn.textContent = "Đang tải file lên...";
@@ -1351,20 +1349,61 @@
       catch { prompt("Bạn copy đường dẫn này gửi cho học sinh:", url); }
     }
 
+    let dsDeMapCache = {};
+
+    async function capNhatCachNopTuLuan(deId) {
+      const d = dsDeMapCache[deId];
+      const st = document.getElementById("em-st-" + deId);
+      if (!d || !Array.isArray(d.cau_hoi) || !d.cau_hoi.length) return;
+      const modes = {
+        photo: !!document.getElementById(`em-p-${deId}`)?.checked,
+        file: !!document.getElementById(`em-f-${deId}`)?.checked,
+        paste: !!document.getElementById(`em-c-${deId}`)?.checked
+      };
+      const nextCauHoi = d.cau_hoi.map((item, idx) => idx === 0 ? { ...item, essay_modes: modes } : item);
+      if (st) { st.style.color = "#64748b"; st.textContent = "Đang lưu..."; }
+      const { error } = await sb.from("de_thi").update({ cau_hoi: nextCauHoi }).eq("id", deId);
+      if (error) {
+        if (st) { st.style.color = "#b91c1c"; st.textContent = "Lỗi: " + error.message; }
+        return;
+      }
+      d.cau_hoi = nextCauHoi;
+      if (st) {
+        st.style.color = "#15803d";
+        st.textContent = (!modes.photo && !modes.file && !modes.paste)
+          ? "✓ Đã lưu (không yêu cầu nộp file/ảnh)"
+          : "✓ Đã cập nhật cho link học sinh!";
+        setTimeout(() => { if (st) st.textContent = ""; }, 2600);
+      }
+    }
+
     async function taiDsDe() {
       const { data, error } = await sb.from("de_thi").select("*").order("created_at", { ascending: false });
       const el = document.getElementById("ds-de");
       if (error || !data?.length) { el.innerHTML = "<p>Chưa có đề trực tuyến nào.</p>"; return; }
+      dsDeMapCache = {};
       el.innerHTML = data.map(d => {
+        dsDeMapCache[d.id] = d;
         const s = d.cau_hoi?.[0] || {};
         const showAns = s.show_answers !== false;
         const sh = s.shuffle || {};
         const daoText = [sh.mcq && "I", sh.tf && "II", sh.short && "III"].filter(Boolean).join(",");
+        const hasEssay = (Number(s.essay) || 0) > 0 || (Array.isArray(s.essay_q) && s.essay_q.length > 0);
+        const em = (s.essay_modes && typeof s.essay_modes === "object")
+          ? { photo: !!s.essay_modes.photo, file: !!s.essay_modes.file, paste: !!s.essay_modes.paste }
+          : { photo: true, file: false, paste: false };
+        const essayToggleHtml = hasEssay ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:7px;padding:5px 8px;">
+          <strong style="color:#5b21b6;">Cách nộp TL:</strong>
+          <label style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="em-p-${d.id}" ${em.photo ? "checked" : ""} onchange="capNhatCachNopTuLuan(${d.id})"> Ảnh</label>
+          <label style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="em-f-${d.id}" ${em.file ? "checked" : ""} onchange="capNhatCachNopTuLuan(${d.id})"> File</label>
+          <label style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="em-c-${d.id}" ${em.paste ? "checked" : ""} onchange="capNhatCachNopTuLuan(${d.id})"> Dán cắt</label>
+          <span id="em-st-${d.id}" style="font-weight:600;color:#15803d;"></span>
+        </div>` : "";
         return `<div class="de-item"><div><strong>${esc(d.tieu_de)}</strong>
           <div style="margin-top:4px;"><span class="badge ${showAns ? "show" : "hide"}">${showAns ? "Hiện đáp án & lời giải" : "Ẩn đáp án"}</span>
           ${daoText ? `<span class="badge">Đảo phần: ${daoText}</span>` : `<span class="badge">Không đảo</span>`}
           ${s.hdc_url ? `<a class="badge" style="text-decoration:none;background:#ede9fe;color:#5b21b6;" href="${esc(s.hdc_url)}" target="_blank">HDC Tự luận</a>` : ""}</div>
-          <div style="font-size:12.5px;color:#475569;margin-top:4px;">${esc(d.lop)} • ${d.thoi_gian_phut} phút${s.ten_file ? " • " + esc(s.ten_file) : ""}</div></div>
+          <div style="font-size:12.5px;color:#475569;margin-top:4px;">${esc(d.lop)} • ${d.thoi_gian_phut} phút${s.ten_file ? " • " + esc(s.ten_file) : ""}</div>${essayToggleHtml}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <a class="btn-link btn-blue" style="padding:7px 12px;font-size:13px;" href="lam-bai.html?id=${d.id}" target="_blank">Mở làm bài</a>
             <button class="btn-gray" style="padding:7px 12px;font-size:13px;" onclick="copyLink(${d.id})">Copy link</button>
