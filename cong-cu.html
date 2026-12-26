@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v6.4)</title>
+  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v7.0)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -217,55 +217,138 @@
     .fig-card img { max-width: 100%; max-height: 95px; display: block; margin: 0 auto 4px; border-radius: 4px; }
     .hidden { display: none; }
 
-    /* Nâng cấp Máy tính bỏ túi v6.4 */
-    .calc-subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    /* Máy tính bỏ túi kiểu cầm tay v7.0 */
+    .calc-subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; align-items: center; }
     .calc-subbtn {
       border: 1px solid #cbd5e1; background: #fff; color: #334155;
-      padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 700;
+      padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
       cursor: pointer; transition: all 0.15s;
     }
     .calc-subbtn:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
     .calc-subbtn.active { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
     .calc-subpane { display: none; }
     .calc-subpane.active { display: block; }
-    .calc-keys-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
-    @media (max-width: 520px) { .calc-keys-6 { grid-template-columns: repeat(5, 1fr); } }
-    .eq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); gap: 8px; margin: 10px 0; }
+    .ver-pill-cc {
+      display: inline-block; padding: 2px 9px; border-radius: 999px;
+      background: #16a34a; color: #fff; font-size: 11px; font-weight: 800;
+    }
+
+    /* Thân máy tính cầm tay quen thuộc */
+    .hh-layout { display: grid; grid-template-columns: minmax(320px, 390px) 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 860px) { .hh-layout { grid-template-columns: 1fr; } }
+    .hh-body {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border-radius: 22px;
+      padding: 16px 15px 18px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255,255,255,0.12);
+      border: 1px solid #334155;
+      color: #f8fafc;
+      user-select: none;
+    }
+    .hh-brand {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; padding: 0 2px;
+    }
+    .hh-brand-name { font-size: 12.5px; font-weight: 800; letter-spacing: 0.06em; color: #e2e8f0; }
+    .hh-brand-sub { font-size: 10px; font-weight: 700; color: #94a3b8; letter-spacing: 0.08em; }
+    .hh-lcd {
+      background: linear-gradient(180deg, #dce8d5 0%, #cfe0c6 100%);
+      border: 3px solid #475569;
+      border-radius: 10px;
+      padding: 8px 11px 10px;
+      color: #0f172a;
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.18);
+      margin-bottom: 12px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hh-lcd.zoomed {
+      position: fixed; left: 50%; top: 18px; transform: translateX(-50%);
+      width: min(92vw, 760px); z-index: 9999; min-height: 150px;
+      border-width: 5px; box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      padding: 16px 20px;
+    }
+    .hh-lcd-status {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 10.5px; font-weight: 800; color: #334155; letter-spacing: 0.04em;
+    }
+    .hh-lcd-flags span {
+      display: inline-block; padding: 0 4px; margin-right: 4px; border-radius: 3px;
+    }
+    .hh-flag-shift { background: #b45309; color: #fff; }
+    .hh-flag-alpha { background: #be123c; color: #fff; }
+    .hh-flag-mode { background: #1e293b; color: #e2e8f0; }
+    .hh-lcd-expr {
+      font-family: 'Courier New', monospace; font-size: 16px; font-weight: 700;
+      min-height: 24px; word-break: break-all; color: #1e293b; margin-top: 4px;
+    }
+    .hh-lcd.zoomed .hh-lcd-expr { font-size: 26px; min-height: 36px; }
+    .hh-lcd-res {
+      font-family: 'Courier New', monospace; font-size: 24px; font-weight: 800;
+      text-align: right; min-height: 30px; word-break: break-all; color: #0f172a;
+    }
+    .hh-lcd.zoomed .hh-lcd-res { font-size: 40px; min-height: 48px; }
+    .hh-mod-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 8px; }
+    .hh-fn-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 9px; }
+    .hh-num-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .hk {
+      position: relative; border: none; border-radius: 7px; padding: 9px 2px;
+      font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: transform 0.06s, filter 0.12s;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.35);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      line-height: 1.1;
+    }
+    .hk:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0,0,0,0.35); }
+    .hk:hover { filter: brightness(1.08); }
+    .hk small { font-size: 8.5px; font-weight: 700; opacity: 0.9; margin-bottom: 1px; letter-spacing: 0.01em; }
+    .hk-shift { background: #d97706; color: #fff; padding: 8px 2px; font-size: 11px; }
+    .hk-alpha { background: #be123c; color: #fff; padding: 8px 2px; font-size: 11px; }
+    .hk-menu { background: #334155; color: #f8fafc; padding: 8px 2px; font-size: 11px; }
+    .hk-fn { background: #334155; color: #f1f5f9; padding: 7px 2px; font-size: 11.5px; }
+    .hk-fn small { color: #fbbf24; }
+    .hk-num { background: #f8fafc; color: #0f172a; font-size: 16px; font-weight: 800; padding: 11px 2px; }
+    .hk-op { background: #e2e8f0; color: #0f172a; font-size: 17px; font-weight: 800; padding: 11px 2px; }
+    .hk-del { background: #2563eb; color: #fff; font-size: 13px; font-weight: 800; padding: 11px 2px; }
+    .hk-ac { background: #dc2626; color: #fff; font-size: 13px; font-weight: 800; padding: 11px 2px; }
+    .hk-eq { background: #16a34a; color: #fff; font-size: 18px; font-weight: 800; padding: 11px 2px; }
+
+    /* Panel phụ trợ bên phải & các chế độ nâng cao */
+    .eq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin: 10px 0; }
     .eq-field label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px; }
     .eq-field input, .eq-field select, .eq-input {
       width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
       font-size: 14px; font-family: inherit;
     }
     .eq-result {
-      margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+      margin-top: 10px; padding: 12px 14px; border-radius: 10px;
       background: #f8fafc; border: 1px solid #e2e8f0; font-size: 14px; line-height: 1.6;
       color: #0f172a;
     }
     .eq-result strong { color: #1d4ed8; }
-    .tbl-wrap { max-height: 320px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px; margin-top: 12px; }
+    .tbl-wrap { max-height: 300px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px; margin-top: 12px; }
     .math-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
     .math-tbl th, .math-tbl td { padding: 7px 12px; border-bottom: 1px solid #e2e8f0; text-align: right; }
     .math-tbl th { background: #eff6ff; color: #1e3a8a; position: sticky; top: 0; font-weight: 800; }
     .math-tbl tr:nth-child(even) td { background: #f8fafc; }
-    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; margin-top: 12px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 12px; }
     .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; }
     .stat-box .lbl { font-size: 11.5px; color: #64748b; font-weight: 700; }
-    .stat-box .val { font-size: 17px; color: #0f172a; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .stat-box .val { font-size: 16.5px; color: #0f172a; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .mat-grid { display: grid; gap: 6px; margin-top: 6px; }
+    .mat-grid input { width: 100%; padding: 7px; text-align: center; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 14px; font-weight: 700; }
     .emu-bar {
-      margin-top: 14px; padding: 10px 12px; border-radius: 10px;
-      background: #eff6ff; border: 1px solid #bfdbfe; font-size: 12.5px; color: #1e3a8a;
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      margin-top: 12px; padding: 9px 12px; border-radius: 10px;
+      background: #eff6ff; border: 1px solid #bfdbfe; font-size: 12px; color: #1e3a8a;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
     }
     .emu-bar a {
       color: #1d4ed8; font-weight: 700; text-decoration: none;
-      background: #fff; border: 1px solid #bfdbfe; padding: 3px 9px; border-radius: 6px;
+      background: #fff; border: 1px solid #bfdbfe; padding: 3px 8px; border-radius: 6px;
     }
     .emu-bar a:hover { background: #1d4ed8; color: #fff; }
-    .ver-pill-cc {
-      display: inline-block; padding: 2px 8px; border-radius: 999px;
-      background: #16a34a; color: #fff; font-size: 11px; font-weight: 700; margin-left: 6px;
-      vertical-align: middle;
-    }
   </style>
 </head>
 <body>
@@ -286,91 +369,122 @@
       <button type="button" class="tab-btn" onclick="moTab('ocr', this)">Chuyển PDF / Ảnh → Word</button>
     </div>
 
-    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v6.4 ĐA NĂNG TRỰC TIẾP TRÊN WEB) -->
+    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v7.0 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
     <div id="pane-calc" class="pane active">
       <div class="calc-subtabs">
-        <button type="button" class="calc-subbtn active" onclick="moCalcSub('sci', this)">🔢 Khoa học (S⇔D)</button>
-        <button type="button" class="calc-subbtn" onclick="moCalcSub('eq', this)">∑ Phương trình &amp; Hệ PT</button>
-        <button type="button" class="calc-subbtn" onclick="moCalcSub('tbl', this)">📈 Bảng f(x), Đạo hàm, Tích phân</button>
-        <button type="button" class="calc-subbtn" onclick="moCalcSub('stat', this)">📊 Thống kê 1 biến</button>
-        <span class="ver-pill-cc" style="align-self:center;">v6.4</span>
+        <button type="button" class="calc-subbtn active" data-sub="sci" onclick="moCalcSub('sci', this)">1. Tính toán</button>
+        <button type="button" class="calc-subbtn" data-sub="cplx" onclick="moCalcSub('cplx', this)">2. Số phức</button>
+        <button type="button" class="calc-subbtn" data-sub="eq" onclick="moCalcSub('eq', this)">3. PT / BPT / Hệ PT</button>
+        <button type="button" class="calc-subbtn" data-sub="vec" onclick="moCalcSub('vec', this)">4. Vectơ Oxyz</button>
+        <button type="button" class="calc-subbtn" data-sub="mat" onclick="moCalcSub('mat', this)">5. Ma trận</button>
+        <button type="button" class="calc-subbtn" data-sub="tbl" onclick="moCalcSub('tbl', this)">6. Bảng f(x) / Σ / ∫ / d/dx</button>
+        <button type="button" class="calc-subbtn" data-sub="stat" onclick="moCalcSub('stat', this)">7. Thống kê</button>
+        <span class="ver-pill-cc">v7.0</span>
       </div>
 
-      <!-- 1A: KHOA HỌC -->
+      <!-- 1. TÍNH TOÁN (THÂN MÁY CẦM TAY) -->
       <div id="calc-sub-sci" class="calc-subpane active">
-        <div class="grid-2">
-          <div class="card">
-            <div class="calc-bar">
-              <div style="font-size:13px;font-weight:700;color:#475569;">Chế độ góc:</div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" id="btn-deg" class="btn btn-blue" style="padding:5px 11px;font-size:12px;" onclick="setAngle('DEG')">DEG</button>
-                <button type="button" id="btn-rad" class="btn btn-gray" style="padding:5px 11px;font-size:12px;" onclick="setAngle('RAD')">RAD</button>
-                <button type="button" id="btn-sd" class="btn btn-gray" style="padding:5px 11px;font-size:12px;" onclick="doiPhanSo()" title="Chuyển số thập phân sang phân số tối giản">S⇔D</button>
+        <div class="hh-layout">
+          <div class="hh-body">
+            <div class="hh-brand">
+              <div>
+                <div class="hh-brand-name">MÁY TÍNH 580-PRO</div>
+                <div class="hh-brand-sub">WEB CLASSROOM EDITION</div>
               </div>
+              <button type="button" class="hk hk-menu" style="padding:5px 9px;font-size:11px;" onclick="toggleZoomLCD()" id="btn-zoom-lcd">🔍 Phóng to LCD</button>
             </div>
-            <div class="calc-screen">
-              <div id="calc-expr" class="calc-expr"></div>
-              <div id="calc-res" class="calc-res">0</div>
+
+            <div class="hh-lcd" id="hh-lcd">
+              <div class="hh-lcd-status">
+                <div class="hh-lcd-flags">
+                  <span id="flag-shift" class="hh-flag-shift" style="display:none;">S</span>
+                  <span id="flag-alpha" class="hh-flag-alpha" style="display:none;">A</span>
+                  <span id="flag-angle" class="hh-flag-mode">DEG</span>
+                  <span id="flag-sd" class="hh-flag-mode">Math</span>
+                </div>
+                <span id="hh-lcd-hint" style="font-size:10px;">Sẵn sàng</span>
+              </div>
+              <div id="calc-expr" class="hh-lcd-expr"></div>
+              <div id="calc-res" class="hh-lcd-res">0</div>
             </div>
-            <div class="calc-keys-6">
-              <button type="button" class="ck fn" onclick="addTok('sin(')">sin</button>
-              <button type="button" class="ck fn" onclick="addTok('cos(')">cos</button>
-              <button type="button" class="ck fn" onclick="addTok('tan(')">tan</button>
-              <button type="button" class="ck fn" onclick="addTok('asin(')">sin⁻¹</button>
-              <button type="button" class="ck fn" onclick="addTok('acos(')">cos⁻¹</button>
-              <button type="button" class="ck fn" onclick="addTok('atan(')">tan⁻¹</button>
 
-              <button type="button" class="ck fn" onclick="addTok('sqrt(')">√</button>
-              <button type="button" class="ck fn" onclick="addTok('cbrt(')">³√</button>
-              <button type="button" class="ck fn" onclick="addTok('^2')">x²</button>
-              <button type="button" class="ck fn" onclick="addTok('^')">xʸ</button>
-              <button type="button" class="ck fn" onclick="addTok('log(')">log</button>
-              <button type="button" class="ck fn" onclick="addTok('ln(')">ln</button>
-
-              <button type="button" class="ck fn" onclick="addTok('abs(')">|x|</button>
-              <button type="button" class="ck fn" onclick="addTok('fact(')">n!</button>
-              <button type="button" class="ck fn" onclick="addTok('(')">(</button>
-              <button type="button" class="ck fn" onclick="addTok(')')">)</button>
-              <button type="button" class="ck ac" onclick="xoa1()">⌫</button>
-              <button type="button" class="ck ac" onclick="xoaHet()">AC</button>
-
-              <button type="button" class="ck" onclick="addTok('7')">7</button>
-              <button type="button" class="ck" onclick="addTok('8')">8</button>
-              <button type="button" class="ck" onclick="addTok('9')">9</button>
-              <button type="button" class="ck op" onclick="addTok('*')">×</button>
-              <button type="button" class="ck op" onclick="addTok('/')">÷</button>
-              <button type="button" class="ck fn" onclick="addTok('pi')">π</button>
-
-              <button type="button" class="ck" onclick="addTok('4')">4</button>
-              <button type="button" class="ck" onclick="addTok('5')">5</button>
-              <button type="button" class="ck" onclick="addTok('6')">6</button>
-              <button type="button" class="ck op" onclick="addTok('+')">+</button>
-              <button type="button" class="ck op" onclick="addTok('-')">−</button>
-              <button type="button" class="ck fn" onclick="addTok('e')">e</button>
-
-              <button type="button" class="ck" onclick="addTok('1')">1</button>
-              <button type="button" class="ck" onclick="addTok('2')">2</button>
-              <button type="button" class="ck" onclick="addTok('3')">3</button>
-              <button type="button" class="ck" onclick="addTok('0')">0</button>
-              <button type="button" class="ck" onclick="addTok('.')">.</button>
-              <button type="button" class="ck eq" onclick="tinh()">=</button>
+            <!-- Hàng phím điều khiển quen thuộc -->
+            <div class="hh-mod-row">
+              <button type="button" class="hk hk-shift" onclick="toggleShift()">SHIFT</button>
+              <button type="button" class="hk hk-alpha" onclick="toggleAlpha()">ALPHA</button>
+              <button type="button" class="hk hk-menu" onclick="setAngle(angleMode==='DEG'?'RAD':'DEG')">DEG/RAD</button>
+              <button type="button" class="hk hk-menu" onclick="doiPhanSo()">S⇔D</button>
+              <button type="button" class="hk hk-menu" onclick="moCalcSub('eq', document.querySelector('[data-sub=eq]'))">MENU</button>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap;">
-              <p style="font-size:12px;color:#64748b;margin:0;">Mẹo: Gõ bàn phím máy tính + <strong>Enter</strong> để tính. Bấm <strong>S⇔D</strong> để đổi phân số.</p>
-              <button type="button" class="btn btn-gray" style="padding:4px 10px;font-size:12px;" onclick="addTok('Ans')">Dùng Ans</button>
+
+            <!-- Hàng phím hàm giống 570/580/880 -->
+            <div class="hh-fn-grid">
+              <button type="button" class="hk hk-fn" onclick="pressFn('sqrt(','cbrt(')"><small>³√</small>√</button>
+              <button type="button" class="hk hk-fn" onclick="pressFn('^2','^3')"><small>x³</small>x²</button>
+              <button type="button" class="hk hk-fn" onclick="pressFn('^','^(-1)')"><small>x⁻¹</small>xʸ</button>
+              <button type="button" class="hk hk-fn" onclick="pressFn('log(','10^(')"><small>10ˣ</small>log</button>
+              <button type="button" class="hk hk-fn" onclick="pressFn('ln(','exp(')"><small>eˣ</small>ln</button>
+              <button type="button" class="hk hk-fn" onclick="pressFn('abs(','fact(')"><small>n!</small>|x|</button>
+
+              <button type="button" class="hk hk-fn" onclick="pressFn('sin(','asin(')"><small>sin⁻¹</small>sin</button>
+              <button type="button" class="hk hk-fn" onclick="pressFn('cos(','acos(')"><small>cos⁻¹</small>cos</button>
+              <button type="button" class="hk hk-fn" onclick="pressFn('tan(','atan(')"><small>tan⁻¹</small>tan</button>
+              <button type="button" class="hk hk-fn" onclick="pressFn('nCr(','nPr(')"><small>nPr</small>nCr</button>
+              <button type="button" class="hk hk-fn" onclick="pressFn('gcd(','lcm(')"><small>BCNN</small>ƯCLN</button>
+              <button type="button" class="hk hk-fn" onclick="phanTichNT()"><small>Thừa số</small>FACT</button>
+
+              <button type="button" class="hk hk-fn" onclick="pressFn('(',',')"><small>,</small>(</button>
+              <button type="button" class="hk hk-fn" onclick="pressFn(')','x')"><small>x</small>)</button>
+              <button type="button" class="hk hk-fn" onclick="pressFn('pi','e')"><small>e</small>π</button>
+              <button type="button" class="hk hk-fn" onclick="pressFn('Ans','%')">Ans</button>
+              <button type="button" class="hk hk-fn" onclick="moCalcSub('tbl', document.querySelector('[data-sub=tbl]'))">∫ / Σ</button>
+              <button type="button" class="hk hk-fn" onclick="moGiaiNhanhSolve()">SOLVE</button>
+            </div>
+
+            <!-- Bàn phím số -->
+            <div class="hh-num-grid">
+              <button type="button" class="hk hk-num" onclick="addTok('7')">7</button>
+              <button type="button" class="hk hk-num" onclick="addTok('8')">8</button>
+              <button type="button" class="hk hk-num" onclick="addTok('9')">9</button>
+              <button type="button" class="hk hk-del" onclick="xoa1()">DEL</button>
+              <button type="button" class="hk hk-ac" onclick="xoaHet()">AC</button>
+
+              <button type="button" class="hk hk-num" onclick="addTok('4')">4</button>
+              <button type="button" class="hk hk-num" onclick="addTok('5')">5</button>
+              <button type="button" class="hk hk-num" onclick="addTok('6')">6</button>
+              <button type="button" class="hk hk-op" onclick="addTok('*')">×</button>
+              <button type="button" class="hk hk-op" onclick="addTok('/')">÷</button>
+
+              <button type="button" class="hk hk-num" onclick="addTok('1')">1</button>
+              <button type="button" class="hk hk-num" onclick="addTok('2')">2</button>
+              <button type="button" class="hk hk-num" onclick="addTok('3')">3</button>
+              <button type="button" class="hk hk-op" onclick="addTok('+')">+</button>
+              <button type="button" class="hk hk-op" onclick="addTok('-')">−</button>
+
+              <button type="button" class="hk hk-num" onclick="addTok('0')">0</button>
+              <button type="button" class="hk hk-num" onclick="addTok('.')">.</button>
+              <button type="button" class="hk hk-op" style="font-size:12px;" onclick="addTok('*10^')">×10ˣ</button>
+              <button type="button" class="hk hk-op" style="font-size:13px;" onclick="addTok('Ans')">Ans</button>
+              <button type="button" class="hk hk-eq" onclick="tinh()">=</button>
             </div>
           </div>
 
           <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <strong style="font-size:14px;">Lịch sử phép tính</strong>
-              <button type="button" class="btn btn-gray" style="padding:5px 10px;font-size:12px;" onclick="xoaLichSu()">Xóa lịch sử</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:14px;">Lịch sử &amp; Mẹo dùng nhanh</strong>
+              <button type="button" class="btn btn-gray" style="padding:4px 10px;font-size:12px;" onclick="xoaLichSu()">Xóa lịch sử</button>
+            </div>
+            <div style="font-size:12px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:8px 10px;margin-bottom:10px;line-height:1.55;">
+              • <strong>FACT:</strong> Nhập số nguyên (VD <code>360</code>) rồi bấm <strong>FACT</strong> → ra <code>2³ × 3² × 5</code>.<br>
+              • <strong>ƯCLN / BCNN:</strong> Nhập <code>gcd(12,18)</code> hoặc <strong>SHIFT + ƯCLN</strong> → <code>lcm(12,18)</code>.<br>
+              • <strong>Tổ hợp / Chỉnh hợp:</strong> Nhập <code>nCr(10,3)</code> hoặc <code>nPr(10,3)</code>.<br>
+              • <strong>SHIFT + (</strong> để gõ dấu phẩy <code>,</code>. Gõ trực tiếp bằng bàn phím máy tính + <strong>Enter</strong>.
             </div>
             <div id="calc-hist" class="hist-list">
               <div style="font-size:13px;color:#64748b;">Chưa có phép tính nào. Bấm vào một dòng để dùng lại.</div>
             </div>
             <div class="emu-bar">
-              <span>Cần giả lập phím Casio chính hãng?</span>
+              <span>Bản cài Casio chính hãng:</span>
               <a href="https://giaoduc.bitexedu.com/gia-lap/gia-lap-fx-580vn-x/" target="_blank" rel="noopener">580VN X (BITEX)</a>
               <a href="https://giaoduc.bitexedu.com/gia-lap/gia-lap-may-tinh-fx-880btg-plus/" target="_blank" rel="noopener">880BTG Plus (BITEX)</a>
               <a href="https://classpad.net/intl/" target="_blank" rel="noopener">ClassPad.net</a>
@@ -379,14 +493,32 @@
         </div>
       </div>
 
-      <!-- 1B: PHƯƠNG TRÌNH & HỆ PT -->
+      <!-- 2. SỐ PHỨC -->
+      <div id="calc-sub-cplx" class="calc-subpane">
+        <div class="card">
+          <strong style="font-size:14.5px;">Tính toán Số phức (z₁ = a + bi, z₂ = c + di)</strong>
+          <div class="eq-grid">
+            <div class="eq-field"><label>a (phần thực z₁)</label><input id="c-a" type="number" step="any" value="3"></div>
+            <div class="eq-field"><label>b (phần ảo z₁)</label><input id="c-b" type="number" step="any" value="4"></div>
+            <div class="eq-field"><label>c (phần thực z₂)</label><input id="c-c" type="number" step="any" value="1"></div>
+            <div class="eq-field"><label>d (phần ảo z₂)</label><input id="c-d" type="number" step="any" value="-2"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-blue" onclick="tinhSoPhuc()">Tính toàn bộ</button>
+          </div>
+          <div id="cplx-output" class="eq-result">Bấm <strong>Tính toàn bộ</strong> để xem z₁+z₂, z₁−z₂, z₁·z₂, z₁/z₂, |z₁|, arg(z₁), số phức liên hợp.</div>
+        </div>
+      </div>
+
+      <!-- 3. PT / BPT / HỆ PT -->
       <div id="calc-sub-eq" class="calc-subpane">
         <div class="card">
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
-            <strong style="font-size:14.5px;">Chọn dạng phương trình / hệ:</strong>
-            <select id="eq-type" class="eq-input" style="max-width:300px;" onchange="veFormPT()">
+            <strong style="font-size:14.5px;">Chọn dạng:</strong>
+            <select id="eq-type" class="eq-input" style="max-width:340px;" onchange="veFormPT()">
               <option value="q2">PT bậc 2: ax² + bx + c = 0</option>
               <option value="q3">PT bậc 3: ax³ + bx² + cx + d = 0</option>
+              <option value="ineq2">BPT bậc 2: ax² + bx + c (&gt;, ≥, &lt;, ≤) 0</option>
               <option value="s2">Hệ 2 ẩn: a₁x + b₁y = c₁</option>
               <option value="s3">Hệ 3 ẩn: a₁x + b₁y + c₁z = d₁</option>
             </select>
@@ -397,63 +529,119 @@
         </div>
       </div>
 
-      <!-- 1C: BẢNG f(x), ĐẠO HÀM, TÍCH PHÂN -->
+      <!-- 4. VECTƠ Oxyz -->
+      <div id="calc-sub-vec" class="calc-subpane">
+        <div class="card">
+          <strong style="font-size:14.5px;">Vectơ trong không gian Oxyz (Toán 10 – 12)</strong>
+          <div class="eq-grid">
+            <div class="eq-field"><label>uₓ</label><input id="ux" type="number" step="any" value="1"></div>
+            <div class="eq-field"><label>uᵧ</label><input id="uy" type="number" step="any" value="2"></div>
+            <div class="eq-field"><label>u_z</label><input id="uz" type="number" step="any" value="-1"></div>
+            <div class="eq-field"><label>vₓ</label><input id="vx" type="number" step="any" value="2"></div>
+            <div class="eq-field"><label>vᵧ</label><input id="vy" type="number" step="any" value="-1"></div>
+            <div class="eq-field"><label>v_z</label><input id="vz" type="number" step="any" value="3"></div>
+          </div>
+          <button type="button" class="btn btn-blue" onclick="tinhVecter()">Tính độ dài, góc, tích vô hướng &amp; có hướng</button>
+          <div id="vec-output" class="eq-result">Bấm nút trên để tính đầy đủ các phép toán vectơ.</div>
+        </div>
+      </div>
+
+      <!-- 5. MA TRẬN -->
+      <div id="calc-sub-mat" class="calc-subpane">
+        <div class="card">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+            <strong style="font-size:14.5px;">Ma trận vuông:</strong>
+            <select id="mat-size" class="eq-input" style="max-width:140px;" onchange="veFormMaTran()">
+              <option value="2">Cấp 2×2</option>
+              <option value="3" selected>Cấp 3×3</option>
+            </select>
+            <button type="button" class="btn btn-blue" onclick="tinhMaTran('det')">det(A)</button>
+            <button type="button" class="btn btn-blue" onclick="tinhMaTran('inv')">A⁻¹</button>
+            <button type="button" class="btn btn-gray" onclick="tinhMaTran('add')">A + B</button>
+            <button type="button" class="btn btn-gray" onclick="tinhMaTran('mul')">A × B</button>
+          </div>
+          <div class="grid-2">
+            <div><strong style="font-size:13px;">Ma trận A</strong><div id="mat-a"></div></div>
+            <div><strong style="font-size:13px;">Ma trận B</strong><div id="mat-b"></div></div>
+          </div>
+          <div id="mat-output" class="eq-result">Chọn phép toán <strong>det(A), A⁻¹, A+B, A×B</strong>.</div>
+        </div>
+      </div>
+
+      <!-- 6. BẢNG f(x), Σ, ĐẠO HÀM, TÍCH PHÂN, SOLVE -->
       <div id="calc-sub-tbl" class="calc-subpane">
         <div class="grid-2">
           <div class="card">
-            <strong style="font-size:14.5px;">Lập bảng giá trị f(x) (giống TABLE trên Casio)</strong>
-            <div class="eq-field" style="margin-top:10px;">
+            <strong style="font-size:14.5px;">Bảng giá trị f(x) (TABLE) &amp; Dò nghiệm SOLVE</strong>
+            <div class="eq-field" style="margin-top:8px;">
               <label>Hàm số f(x)</label>
-              <input type="text" id="tbl-fx" class="eq-input" value="x^3 - 3*x + 2" placeholder="VD: x^2 - 4, sin(x)/x, sqrt(x+1)">
+              <input type="text" id="tbl-fx" class="eq-input" value="x^3 - 3*x + 2" placeholder="VD: x^2 - 4, sin(x)/x">
             </div>
             <div class="eq-grid">
-              <div class="eq-field"><label>Bắt đầu (Start)</label><input type="number" id="tbl-start" value="-2" step="any"></div>
-              <div class="eq-field"><label>Kết thúc (End)</label><input type="number" id="tbl-end" value="3" step="any"></div>
-              <div class="eq-field"><label>Bước nhảy (Step)</label><input type="number" id="tbl-step" value="0.5" step="any"></div>
+              <div class="eq-field"><label>Start</label><input type="number" id="tbl-start" value="-2" step="any"></div>
+              <div class="eq-field"><label>End</label><input type="number" id="tbl-end" value="3" step="any"></div>
+              <div class="eq-field"><label>Step</label><input type="number" id="tbl-step" value="0.5" step="any"></div>
             </div>
-            <button type="button" class="btn btn-blue" onclick="lapBangFx()">Lập bảng giá trị</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-blue" onclick="lapBangFx()">Lập bảng f(x)</button>
+              <button type="button" class="btn btn-gray" onclick="giaiSolve()">SOLVE f(x)=0 (gần Start)</button>
+            </div>
             <div id="tbl-output"></div>
           </div>
 
           <div class="card">
-            <strong style="font-size:14.5px;">Tính nhanh Đạo hàm d/dx &amp; Tích phân ∫f(x)dx</strong>
-            <div class="eq-field" style="margin-top:10px;">
-              <label>Hàm số f(x) (dùng biến x)</label>
+            <strong style="font-size:14.5px;">Đạo hàm d/dx • Tích phân ∫ • Tổng Σ</strong>
+            <div class="eq-field" style="margin-top:8px;">
+              <label>Hàm số f(x)</label>
               <input type="text" id="calc-fx" class="eq-input" value="x^2 + 2*x" placeholder="VD: sin(x), exp(x), 1/(x+1)">
             </div>
-            <div class="eq-grid" style="margin-top:10px;">
-              <div class="eq-field"><label>Đạo hàm tại x₀ =</label><input type="number" id="dx-x0" value="1" step="any"></div>
+            <div class="eq-grid">
+              <div class="eq-field"><label>Tại x₀ =</label><input type="number" id="dx-x0" value="1" step="any"></div>
               <div class="eq-field" style="display:flex;align-items:flex-end;">
                 <button type="button" class="btn btn-blue" style="width:100%;" onclick="tinhDaoHam()">Tính f'(x₀)</button>
               </div>
             </div>
-            <div id="dx-output" class="eq-result" style="margin-top:8px;">Bấm <strong>Tính f'(x₀)</strong> để xem kết quả.</div>
+            <div id="dx-output" class="eq-result">Bấm <strong>Tính f'(x₀)</strong>.</div>
 
-            <div class="eq-grid" style="margin-top:14px;">
-              <div class="eq-field"><label>Cận dưới a</label><input type="number" id="int-a" value="0" step="any"></div>
-              <div class="eq-field"><label>Cận trên b</label><input type="number" id="int-b" value="2" step="any"></div>
-              <div class="eq-field" style="display:flex;align-items:flex-end;">
-                <button type="button" class="btn btn-blue" style="width:100%;" onclick="tinhTichPhan()">Tính ∫f(x)dx</button>
-              </div>
+            <div class="eq-grid" style="margin-top:10px;">
+              <div class="eq-field"><label>Từ a =</label><input type="number" id="int-a" value="0" step="any"></div>
+              <div class="eq-field"><label>Đến b =</label><input type="number" id="int-b" value="5" step="any"></div>
             </div>
-            <div id="int-output" class="eq-result" style="margin-top:8px;">Bấm <strong>Tính ∫f(x)dx</strong> để xem kết quả.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-blue" onclick="tinhTichPhan()">Tính ∫f(x)dx</button>
+              <button type="button" class="btn btn-gray" onclick="tinhTongSigma()">Tính Tổng Σ (nguyên)</button>
+            </div>
+            <div id="int-output" class="eq-result">Chọn <strong>∫f(x)dx</strong> hoặc <strong>Tổng Σ</strong>.</div>
           </div>
         </div>
       </div>
 
-      <!-- 1D: THỐNG KÊ 1 BIẾN -->
+      <!-- 7. THỐNG KÊ (1 BIẾN & GHÉP NHÓM GDPT 2018) -->
       <div id="calc-sub-stat" class="calc-subpane">
-        <div class="card">
-          <strong style="font-size:14.5px;">Thống kê 1 biến (chương trình Toán 10 – 12)</strong>
-          <div class="eq-field" style="margin-top:10px;">
-            <label>Nhập dãy số liệu (cách nhau bằng dấu phẩy, dấu cách hoặc xuống dòng)</label>
-            <textarea id="stat-data" class="eq-input" rows="4" placeholder="Ví dụ: 7, 8.5, 6, 9, 7.5, 8, 10, 6.5">7, 8.5, 6, 9, 7.5, 8, 10, 6.5</textarea>
-          </div>
-          <div style="margin-top:10px;display:flex;gap:8px;">
+        <div class="grid-2">
+          <div class="card">
+            <strong style="font-size:14.5px;">Thống kê 1 biến (số liệu rời rạc)</strong>
+            <div class="eq-field" style="margin-top:8px;">
+              <label>Dãy số liệu (cách nhau bằng dấu phẩy / cách)</label>
+              <textarea id="stat-data" class="eq-input" rows="3">7, 8.5, 6, 9, 7.5, 8, 10, 6.5</textarea>
+            </div>
             <button type="button" class="btn btn-blue" onclick="tinhThongKe()">Tính thống kê</button>
-            <button type="button" class="btn btn-gray" onclick="document.getElementById('stat-data').value='';document.getElementById('stat-output').innerHTML='';">Xóa dữ liệu</button>
+            <div id="stat-output"></div>
           </div>
-          <div id="stat-output"></div>
+
+          <div class="card">
+            <strong style="font-size:14.5px;">Thống kê ghép nhóm (GDPT 2018)</strong>
+            <div class="eq-field" style="margin-top:8px;">
+              <label>Mỗi dòng: <code>cận_dưới, cận_trên, tần_số</code></label>
+              <textarea id="stat-grp-data" class="eq-input" rows="4">0, 2, 3
+2, 4, 7
+4, 6, 12
+6, 8, 8
+8, 10, 5</textarea>
+            </div>
+            <button type="button" class="btn btn-blue" onclick="tinhThongKeGhepNhom()">Tính ghép nhóm</button>
+            <div id="stat-grp-output"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -674,35 +862,86 @@
       btn.classList.add("active");
     }
 
-    /* ============== 1. MÁY TÍNH BỎ TÚI v6.4 ============== */
+    /* ============== 1. MÁY TÍNH BỎ TÚI v7.0 ============== */
     let expr = "", lastAns = 0, angleMode = "DEG", calcHist = [], dangHienPhanSo = false;
+    let isShift = false, isAlpha = false;
     try { calcHist = JSON.parse(localStorage.getItem("calc_hist_v1") || "[]"); } catch {}
 
     function moCalcSub(id, btn) {
       document.querySelectorAll(".calc-subpane").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".calc-subbtn").forEach(b => b.classList.remove("active"));
       document.getElementById("calc-sub-" + id).classList.add("active");
-      btn.classList.add("active");
+      if (btn) btn.classList.add("active");
       if (id === "eq" && !document.getElementById("eq-inputs").innerHTML.trim()) veFormPT();
+      if (id === "mat" && !document.getElementById("mat-a").innerHTML.trim()) veFormMaTran();
+    }
+
+    function toggleShift() {
+      isShift = !isShift;
+      if (isShift) isAlpha = false;
+      capNhatFlags();
+    }
+    function toggleAlpha() {
+      isAlpha = !isAlpha;
+      if (isAlpha) isShift = false;
+      capNhatFlags();
+    }
+    function capNhatFlags() {
+      document.getElementById("flag-shift").style.display = isShift ? "inline-block" : "none";
+      document.getElementById("flag-alpha").style.display = isAlpha ? "inline-block" : "none";
+      document.getElementById("flag-angle").textContent = angleMode;
+      document.getElementById("flag-sd").textContent = dangHienPhanSo ? "Frac" : "Dec";
+    }
+    function pressFn(normalTok, shiftTok) {
+      const tok = isShift && shiftTok ? shiftTok : normalTok;
+      isShift = false; isAlpha = false;
+      capNhatFlags();
+      addTok(tok);
+    }
+    function toggleZoomLCD() {
+      const lcd = document.getElementById("hh-lcd");
+      const z = lcd.classList.toggle("zoomed");
+      document.getElementById("btn-zoom-lcd").textContent = z ? "✕ Thu nhỏ LCD" : "🔍 Phóng to LCD";
     }
 
     function setAngle(m) {
       angleMode = m;
-      document.getElementById("btn-deg").className = "btn " + (m === "DEG" ? "btn-blue" : "btn-gray");
-      document.getElementById("btn-rad").className = "btn " + (m === "RAD" ? "btn-blue" : "btn-gray");
+      capNhatFlags();
     }
     function veCalc() {
       document.getElementById("calc-expr").textContent = expr.replace(/\*/g, "×").replace(/\//g, "÷");
     }
-    function addTok(t) { expr += t; dangHienPhanSo = false; veCalc(); }
+    function addTok(t) { expr += t; dangHienPhanSo = false; capNhatFlags(); veCalc(); }
     function xoa1() { expr = expr.slice(0, -1); veCalc(); }
-    function xoaHet() { expr = ""; dangHienPhanSo = false; document.getElementById("calc-res").textContent = "0"; veCalc(); }
+    function xoaHet() { expr = ""; dangHienPhanSo = false; isShift = false; isAlpha = false; capNhatFlags(); document.getElementById("calc-res").textContent = "0"; veCalc(); }
 
     function giaiThua(n) {
       if (!Number.isInteger(n) || n < 0 || n > 170) throw new Error("n! không hợp lệ");
       let r = 1;
       for (let i = 2; i <= n; i++) r *= i;
       return r;
+    }
+    function _gcd(a, b) {
+      a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b));
+      while (b) { const t = b; b = a % b; a = t; }
+      return a;
+    }
+    function _lcm(a, b) {
+      a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b));
+      if (!a || !b) return 0;
+      return (a / _gcd(a, b)) * b;
+    }
+    function _nPr(n, r) {
+      n = Math.round(n); r = Math.round(r);
+      if (r < 0 || n < 0 || r > n) throw new Error("nPr không hợp lệ");
+      let res = 1; for (let i = 0; i < r; i++) res *= (n - i); return res;
+    }
+    function _nCr(n, r) {
+      n = Math.round(n); r = Math.round(r);
+      if (r < 0 || n < 0 || r > n) throw new Error("nCr không hợp lệ");
+      r = Math.min(r, n - r);
+      let res = 1; for (let i = 1; i <= r; i++) res = res * (n - r + i) / i;
+      return Math.round(res);
     }
 
     function toFractionStr(x, maxDen = 10000) {
@@ -732,9 +971,16 @@
       return String(Math.round(n * 1e10) / 1e10);
     }
 
+    function fmtNice(x) {
+      const f = toFractionStr(x, 1000);
+      if (f && f.includes("/")) return `${fmtNum(x)} (${f})`;
+      return fmtNum(x);
+    }
+
     function bienDichBieuThuc(rawExpr) {
       let s = String(rawExpr || "").trim()
         .replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-")
+        .replace(/%/g, "/100")
         .replace(/Ans/g, `(${lastAns})`)
         .replace(/\bpi\b|π/gi, "Math.PI")
         .replace(/\be\b/g, "Math.E")
@@ -742,6 +988,10 @@
         .replace(/\bcbrt\(/g, "Math.cbrt(")
         .replace(/\babs\(/g, "Math.abs(")
         .replace(/\bfact\(/g, "_fact(")
+        .replace(/\bgcd\(/gi, "_gcd(")
+        .replace(/\blcm\(/gi, "_lcm(")
+        .replace(/\bnPr\(/gi, "_nPr(")
+        .replace(/\bnCr\(/gi, "_nCr(")
         .replace(/\bexp\(/g, "Math.exp(")
         .replace(/\blog\(/g, "Math.log10(")
         .replace(/\bln\(/g, "Math.log(")
@@ -752,8 +1002,7 @@
         .replace(/\bcos\(/g, "_cos(")
         .replace(/\btan\(/g, "_tan(")
         .replace(/\^/g, "**");
-      // Kiểm tra an toàn trước khi gọi Function
-      const cleaned = s.replace(/Math\.(PI|E|sqrt|cbrt|abs|exp|log10|log)|_fact|_asin|_acos|_atan|_sin|_cos|_tan/g, "");
+      const cleaned = s.replace(/Math\.(PI|E|sqrt|cbrt|abs|exp|log10|log)|_fact|_gcd|_lcm|_nPr|_nCr|_asin|_acos|_atan|_sin|_cos|_tan/g, "");
       if (!/^[0-9+\-*/().,\s*x]+$/.test(cleaned)) throw new Error("Biểu thức không hợp lệ");
       return s;
     }
@@ -765,12 +1014,12 @@
       const _asin = v => angleMode === "DEG" ? Math.asin(v) * 180 / Math.PI : Math.asin(v);
       const _acos = v => angleMode === "DEG" ? Math.acos(v) * 180 / Math.PI : Math.acos(v);
       const _atan = v => angleMode === "DEG" ? Math.atan(v) * 180 / Math.PI : Math.atan(v);
-      const _fact = giaiThua;
-      const args = coBienX ? ["_sin","_cos","_tan","_asin","_acos","_atan","_fact","x"] : ["_sin","_cos","_tan","_asin","_acos","_atan","_fact"];
+      const baseArgs = ["_sin","_cos","_tan","_asin","_acos","_atan","_fact","_gcd","_lcm","_nPr","_nCr"];
+      const args = coBienX ? [...baseArgs, "x"] : baseArgs;
       const fn = Function(...args, `"use strict"; return (${js});`);
       return coBienX
-        ? (xVal => fn(_sin, _cos, _tan, _asin, _acos, _atan, _fact, xVal))
-        : (() => fn(_sin, _cos, _tan, _asin, _acos, _atan, _fact));
+        ? (xVal => fn(_sin,_cos,_tan,_asin,_acos,_atan,giaiThua,_gcd,_lcm,_nPr,_nCr, xVal))
+        : (() => fn(_sin,_cos,_tan,_asin,_acos,_atan,giaiThua,_gcd,_lcm,_nPr,_nCr));
     }
 
     function tinh() {
@@ -782,14 +1031,41 @@
         const clean = Math.round(val * 1e10) / 1e10;
         lastAns = clean;
         dangHienPhanSo = false;
+        capNhatFlags();
         document.getElementById("calc-res").textContent = fmtNum(clean);
         calcHist.unshift({ e: expr, r: clean });
         if (calcHist.length > 25) calcHist.length = 25;
         localStorage.setItem("calc_hist_v1", JSON.stringify(calcHist));
         veLichSu();
       } catch {
-        document.getElementById("calc-res").textContent = "Lỗi cú pháp";
+        document.getElementById("calc-res").textContent = "Syntax ERROR";
       }
+    }
+
+    function phanTichNT() {
+      let n = expr.trim() ? parseInt(expr.trim(), 10) : Math.round(lastAns);
+      if (!Number.isInteger(n) || n < 2 || n > 1e12) {
+        document.getElementById("calc-res").textContent = "Nhập số nguyên ≥ 2";
+        return;
+      }
+      const orig = n;
+      const factors = [];
+      for (let d = 2; d * d <= n; d++) {
+        let cnt = 0;
+        while (n % d === 0) { n /= d; cnt++; }
+        if (cnt > 0) factors.push(cnt > 1 ? `${d}^${cnt}` : `${d}`);
+      }
+      if (n > 1) factors.push(`${n}`);
+      document.getElementById("calc-expr").textContent = `FACT(${orig})`;
+      document.getElementById("calc-res").textContent = factors.join(" × ");
+      document.getElementById("hh-lcd-hint").textContent = "Thừa số nguyên tố";
+    }
+
+    function moGiaiNhanhSolve() {
+      if (expr.includes("x")) {
+        document.getElementById("tbl-fx").value = expr;
+      }
+      moCalcSub("tbl", document.querySelector("[data-sub=tbl]"));
     }
 
     function doiPhanSo() {
@@ -799,13 +1075,12 @@
         if (frac && frac.includes("/")) {
           el.textContent = frac;
           dangHienPhanSo = true;
-          document.getElementById("btn-sd").className = "btn btn-blue";
         }
       } else {
         el.textContent = fmtNum(lastAns);
         dangHienPhanSo = false;
-        document.getElementById("btn-sd").className = "btn btn-gray";
       }
+      capNhatFlags();
     }
 
     function veLichSu() {
@@ -816,10 +1091,34 @@
       }
       box.innerHTML = calcHist.map((h, i) => `<div class="hist-item" onclick="dungLichSu(${i})"><div style="color:#64748b;">${String(h.e).replace(/\*/g,"×").replace(/\//g,"÷")}</div><strong style="color:#1d4ed8;">= ${h.r}</strong></div>`).join("");
     }
-    function dungLichSu(i) { expr = calcHist[i].e; lastAns = calcHist[i].r; dangHienPhanSo = false; document.getElementById("calc-res").textContent = calcHist[i].r; veCalc(); }
+    function dungLichSu(i) { expr = calcHist[i].e; lastAns = calcHist[i].r; dangHienPhanSo = false; capNhatFlags(); document.getElementById("calc-res").textContent = calcHist[i].r; veCalc(); }
     function xoaLichSu() { calcHist = []; localStorage.removeItem("calc_hist_v1"); veLichSu(); }
 
-    /* ---- 1B: GIẢI PHƯƠNG TRÌNH & HỆ PT ---- */
+    /* ---- 2. SỐ PHỨC ---- */
+    function fmtCplx(re, im) {
+      re = Math.abs(re) < 1e-10 ? 0 : Math.round(re * 1e6) / 1e6;
+      im = Math.abs(im) < 1e-10 ? 0 : Math.round(im * 1e6) / 1e6;
+      if (im === 0) return String(re);
+      if (re === 0) return `${im === 1 ? "" : (im === -1 ? "-" : im)}i`;
+      return `${re} ${im > 0 ? "+" : "−"} ${Math.abs(im) === 1 ? "" : Math.abs(im)}i`;
+    }
+    function tinhSoPhuc() {
+      const a = +document.getElementById("c-a").value, b = +document.getElementById("c-b").value;
+      const c = +document.getElementById("c-c").value, d = +document.getElementById("c-d").value;
+      const den = c*c + d*d;
+      const mod1 = Math.hypot(a, b);
+      const arg1Deg = Math.atan2(b, a) * 180 / Math.PI;
+      const out = document.getElementById("cplx-output");
+      out.innerHTML =
+        `• z₁ + z₂ = <strong>${fmtCplx(a+c, b+d)}</strong><br>` +
+        `• z₁ − z₂ = <strong>${fmtCplx(a-c, b-d)}</strong><br>` +
+        `• z₁ · z₂ = <strong>${fmtCplx(a*c - b*d, a*d + b*c)}</strong><br>` +
+        `• z₁ / z₂ = <strong>${den ? fmtCplx((a*c+b*d)/den, (b*c-a*d)/den) : "Không xác định (z₂=0)"}</strong><br>` +
+        `• |z₁| = <strong>${fmtNum(mod1)}</strong> • arg(z₁) = <strong>${fmtNum(arg1Deg)}°</strong> (${fmtNum(arg1Deg*Math.PI/180)} rad)<br>` +
+        `• Số phức liên hợp z̄₁ = <strong>${fmtCplx(a, -b)}</strong>`;
+    }
+
+    /* ---- 3. PT / BPT / HỆ PT ---- */
     function veFormPT() {
       const t = document.getElementById("eq-type").value;
       const box = document.getElementById("eq-inputs");
@@ -828,6 +1127,16 @@
           <div class="eq-field"><label>a</label><input id="q-a" type="number" step="any" value="1"></div>
           <div class="eq-field"><label>b</label><input id="q-b" type="number" step="any" value="-3"></div>
           <div class="eq-field"><label>c</label><input id="q-c" type="number" step="any" value="2"></div>
+        </div>`;
+      } else if (t === "ineq2") {
+        box.innerHTML = `<div class="eq-grid">
+          <div class="eq-field"><label>a</label><input id="q-a" type="number" step="any" value="1"></div>
+          <div class="eq-field"><label>b</label><input id="q-b" type="number" step="any" value="-3"></div>
+          <div class="eq-field"><label>c</label><input id="q-c" type="number" step="any" value="2"></div>
+          <div class="eq-field"><label>Dấu BPT</label><select id="q-sign">
+            <option value=">">&gt; 0</option><option value=">=">≥ 0</option>
+            <option value="<">&lt; 0</option><option value="<=">≤ 0</option>
+          </select></div>
         </div>`;
       } else if (t === "q3") {
         box.innerHTML = `<div class="eq-grid">
@@ -856,179 +1165,244 @@
       }
     }
 
-    function fmtNice(x) {
-      const f = toFractionStr(x, 1000);
-      if (f && f.includes("/")) return `${fmtNum(x)} (${f})`;
-      return fmtNum(x);
-    }
-
     function giaiPT() {
       const t = document.getElementById("eq-type").value;
       const out = document.getElementById("eq-output");
       if (t === "q2") {
-        const a = parseFloat(document.getElementById("q-a").value);
-        const b = parseFloat(document.getElementById("q-b").value);
-        const c = parseFloat(document.getElementById("q-c").value);
-        if (![a,b,c].every(isFinite)) return out.textContent = "Vui lòng nhập đủ hệ số hợp lệ.";
-        if (Math.abs(a) < 1e-12) {
-          if (Math.abs(b) < 1e-12) return out.innerHTML = Math.abs(c) < 1e-12 ? "<strong>Vô số nghiệm.</strong>" : "<strong>Vô nghiệm.</strong>";
-          return out.innerHTML = `Phương trình bậc nhất: <strong>x = ${fmtNice(-c/b)}</strong>`;
-        }
+        const a = +document.getElementById("q-a").value, b = +document.getElementById("q-b").value, c = +document.getElementById("q-c").value;
+        if (Math.abs(a) < 1e-12) return out.innerHTML = Math.abs(b) < 1e-12 ? (Math.abs(c)<1e-12?"<strong>Vô số nghiệm.</strong>":"<strong>Vô nghiệm.</strong>") : `<strong>x = ${fmtNice(-c/b)}</strong>`;
         const delta = b*b - 4*a*c;
-        const xv = -b / (2*a), yv = a*xv*xv + b*xv + c;
-        let html = `Δ = <strong>${fmtNum(delta)}</strong> • Đỉnh parabol: (${fmtNice(xv)}; ${fmtNice(yv)})<br>`;
-        if (delta > 1e-12) {
-          const x1 = (-b - Math.sqrt(delta)) / (2*a), x2 = (-b + Math.sqrt(delta)) / (2*a);
-          html += `2 nghiệm phân biệt: <strong>x₁ = ${fmtNice(x1)}</strong>, <strong>x₂ = ${fmtNice(x2)}</strong>`;
+        const xv = -b/(2*a), yv = a*xv*xv + b*xv + c;
+        let h = `Δ = <strong>${fmtNum(delta)}</strong> • Đỉnh: (${fmtNice(xv)}; ${fmtNice(yv)})<br>`;
+        if (delta > 1e-12) h += `2 nghiệm: <strong>x₁ = ${fmtNice((-b-Math.sqrt(delta))/(2*a))}</strong>, <strong>x₂ = ${fmtNice((-b+Math.sqrt(delta))/(2*a))}</strong>`;
+        else if (Math.abs(delta) <= 1e-12) h += `Nghiệm kép: <strong>x₁ = x₂ = ${fmtNice(-b/(2*a))}</strong>`;
+        else h += `Vô nghiệm thực (phức: <strong>${fmtCplx(-b/(2*a), Math.sqrt(-delta)/(2*Math.abs(a)))}</strong> &amp; liên hợp)`;
+        out.innerHTML = h;
+      } else if (t === "ineq2") {
+        const a = +document.getElementById("q-a").value, b = +document.getElementById("q-b").value, c = +document.getElementById("q-c").value;
+        const sgn = document.getElementById("q-sign").value;
+        if (Math.abs(a) < 1e-12) return out.textContent = "Hệ số a phải khác 0 đối với BPT bậc 2.";
+        const wantPos = (sgn === ">" || sgn === ">=");
+        const eqOk = (sgn === ">=" || sgn === "<=");
+        const delta = b*b - 4*a*c;
+        const sameSign = (a > 0) === wantPos;
+        if (delta < -1e-12) {
+          out.innerHTML = sameSign ? "<strong>Tập nghiệm S = ℝ (mọi x ∈ ℝ)</strong>" : "<strong>Vô nghiệm (S = ∅)</strong>";
         } else if (Math.abs(delta) <= 1e-12) {
-          html += `Nghiệm kép: <strong>x₁ = x₂ = ${fmtNice(-b/(2*a))}</strong>`;
+          const x0 = fmtNice(-b/(2*a));
+          if (sameSign) out.innerHTML = eqOk ? "<strong>S = ℝ</strong>" : `<strong>S = ℝ \\ {${x0}}</strong>`;
+          else out.innerHTML = eqOk ? `<strong>x = ${x0}</strong>` : "<strong>Vô nghiệm (S = ∅)</strong>";
         } else {
-          const re = -b/(2*a), im = Math.sqrt(-delta)/(2*Math.abs(a));
-          html += `Vô nghiệm thực (nghiệm phức: <strong>${fmtNum(re)} ± ${fmtNum(im)}i</strong>)`;
+          const r = [(-b-Math.sqrt(delta))/(2*a), (-b+Math.sqrt(delta))/(2*a)].sort((x,y)=>x-y);
+          const x1 = fmtNice(r[0]), x2 = fmtNice(r[1]);
+          const opL = eqOk ? "≤" : "<", opR = eqOk ? "≥" : ">";
+          out.innerHTML = sameSign
+            ? `<strong>x ${opL} ${x1}</strong> hoặc <strong>x ${opR} ${x2}</strong>`
+            : `<strong>${x1} ${opL} x ${opL} ${x2}</strong>`;
         }
-        out.innerHTML = html;
       } else if (t === "q3") {
-        let a = parseFloat(document.getElementById("q-a").value);
-        let b = parseFloat(document.getElementById("q-b").value);
-        let c = parseFloat(document.getElementById("q-c").value);
-        let d = parseFloat(document.getElementById("q-d").value);
-        if (![a,b,c,d].every(isFinite) || Math.abs(a) < 1e-12) return out.textContent = "Hệ số a phải khác 0.";
+        let a = +document.getElementById("q-a").value, b = +document.getElementById("q-b").value, c = +document.getElementById("q-c").value, d = +document.getElementById("q-d").value;
+        if (Math.abs(a) < 1e-12) return out.textContent = "Hệ số a phải khác 0.";
         b /= a; c /= a; d /= a;
-        const p = c - b*b/3;
-        const q = 2*b*b*b/27 - b*c/3 + d;
-        const disc = q*q/4 + p*p*p/27;
-        const shift = -b/3;
+        const p = c - b*b/3, q = 2*b*b*b/27 - b*c/3 + d, disc = q*q/4 + p*p*p/27, shift = -b/3;
         if (disc > 1e-12) {
-          const u = Math.cbrt(-q/2 + Math.sqrt(disc));
-          const v = Math.cbrt(-q/2 - Math.sqrt(disc));
-          const x1 = u + v + shift;
-          const re = -(u+v)/2 + shift;
-          const im = Math.sqrt(3)/2 * Math.abs(u - v);
-          out.innerHTML = `1 nghiệm thực: <strong>x₁ = ${fmtNice(x1)}</strong><br>2 nghiệm phức: ${fmtNum(re)} ± ${fmtNum(im)}i`;
+          const u = Math.cbrt(-q/2 + Math.sqrt(disc)), v = Math.cbrt(-q/2 - Math.sqrt(disc));
+          out.innerHTML = `1 nghiệm thực: <strong>x₁ = ${fmtNice(u+v+shift)}</strong><br>2 nghiệm phức: ${fmtCplx(-(u+v)/2+shift, Math.sqrt(3)/2*Math.abs(u-v))} &amp; liên hợp`;
         } else if (Math.abs(disc) <= 1e-12) {
           const u = Math.cbrt(-q/2);
-          const x1 = 2*u + shift, x2 = -u + shift;
-          out.innerHTML = `Nghiệm thực: <strong>x₁ = ${fmtNice(x1)}</strong>, <strong>x₂ = x₃ = ${fmtNice(x2)}</strong>`;
+          out.innerHTML = `Nghiệm thực: <strong>x₁ = ${fmtNice(2*u+shift)}</strong>, <strong>x₂ = x₃ = ${fmtNice(-u+shift)}</strong>`;
         } else {
-          const r = Math.sqrt(-p*p*p/27);
-          const phi = Math.acos(Math.max(-1, Math.min(1, -q / (2*r))));
-          const m = 2 * Math.cbrt(r);
-          const roots = [0,1,2].map(k => m * Math.cos((phi + 2*Math.PI*k)/3) + shift).sort((x,y) => x - y);
+          const r = Math.sqrt(-p*p*p/27), phi = Math.acos(Math.max(-1, Math.min(1, -q/(2*r)))), m = 2*Math.cbrt(r);
+          const roots = [0,1,2].map(k => m*Math.cos((phi+2*Math.PI*k)/3)+shift).sort((x,y)=>x-y);
           out.innerHTML = `3 nghiệm thực: <strong>x₁ = ${fmtNice(roots[0])}</strong>, <strong>x₂ = ${fmtNice(roots[1])}</strong>, <strong>x₃ = ${fmtNice(roots[2])}</strong>`;
         }
       } else if (t === "s2") {
-        const a1 = +document.getElementById("s1a").value, b1 = +document.getElementById("s1b").value, c1 = +document.getElementById("s1c").value;
-        const a2 = +document.getElementById("s2a").value, b2 = +document.getElementById("s2b").value, c2 = +document.getElementById("s2c").value;
-        const D = a1*b2 - a2*b1, Dx = c1*b2 - c2*b1, Dy = a1*c2 - a2*c1;
-        if (Math.abs(D) > 1e-12) out.innerHTML = `Nghiệm duy nhất: <strong>x = ${fmtNice(Dx/D)}</strong>, <strong>y = ${fmtNice(Dy/D)}</strong>`;
-        else if (Math.abs(Dx) < 1e-12 && Math.abs(Dy) < 1e-12) out.innerHTML = "<strong>Hệ có vô số nghiệm.</strong>";
-        else out.innerHTML = "<strong>Hệ vô nghiệm.</strong>";
+        const a1=+document.getElementById("s1a").value, b1=+document.getElementById("s1b").value, c1=+document.getElementById("s1c").value;
+        const a2=+document.getElementById("s2a").value, b2=+document.getElementById("s2b").value, c2=+document.getElementById("s2c").value;
+        const D=a1*b2-a2*b1, Dx=c1*b2-c2*b1, Dy=a1*c2-a2*c1;
+        out.innerHTML = Math.abs(D)>1e-12 ? `<strong>x = ${fmtNice(Dx/D)}</strong>, <strong>y = ${fmtNice(Dy/D)}</strong>` : (Math.abs(Dx)<1e-12&&Math.abs(Dy)<1e-12 ? "<strong>Vô số nghiệm.</strong>" : "<strong>Vô nghiệm.</strong>");
       } else {
         const M = [1,2,3].map(r => [1,2,3,4].map(c => +document.getElementById(`m${r}${c}`).value));
-        for (let i = 0; i < 3; i++) {
-          let pivot = i;
-          for (let r = i+1; r < 3; r++) if (Math.abs(M[r][i]) > Math.abs(M[pivot][i])) pivot = r;
-          [M[i], M[pivot]] = [M[pivot], M[i]];
-          if (Math.abs(M[i][i]) < 1e-12) { out.innerHTML = "<strong>Hệ vô nghiệm hoặc vô số nghiệm (det = 0).</strong>"; return; }
-          const div = M[i][i];
-          for (let c = i; c < 4; c++) M[i][c] /= div;
-          for (let r = 0; r < 3; r++) if (r !== i) {
-            const factor = M[r][i];
-            for (let c = i; c < 4; c++) M[r][c] -= factor * M[i][c];
-          }
+        for (let i=0;i<3;i++) {
+          let pivot=i;
+          for (let r=i+1;r<3;r++) if (Math.abs(M[r][i])>Math.abs(M[pivot][i])) pivot=r;
+          [M[i],M[pivot]]=[M[pivot],M[i]];
+          if (Math.abs(M[i][i])<1e-12) { out.innerHTML="<strong>Hệ vô nghiệm hoặc vô số nghiệm (det = 0).</strong>"; return; }
+          const div=M[i][i]; for (let c=i;c<4;c++) M[i][c]/=div;
+          for (let r=0;r<3;r++) if (r!==i) { const f=M[r][i]; for (let c=i;c<4;c++) M[r][c]-=f*M[i][c]; }
         }
-        out.innerHTML = `Nghiệm duy nhất: <strong>x = ${fmtNice(M[0][3])}</strong>, <strong>y = ${fmtNice(M[1][3])}</strong>, <strong>z = ${fmtNice(M[2][3])}</strong>`;
+        out.innerHTML = `<strong>x = ${fmtNice(M[0][3])}</strong>, <strong>y = ${fmtNice(M[1][3])}</strong>, <strong>z = ${fmtNice(M[2][3])}</strong>`;
       }
     }
 
-    /* ---- 1C: BẢNG f(x), ĐẠO HÀM, TÍCH PHÂN ---- */
+    /* ---- 4. VECTƠ Oxyz ---- */
+    function tinhVecter() {
+      const ux=+document.getElementById("ux").value, uy=+document.getElementById("uy").value, uz=+document.getElementById("uz").value;
+      const vx=+document.getElementById("vx").value, vy=+document.getElementById("vy").value, vz=+document.getElementById("vz").value;
+      const lenU = Math.hypot(ux, uy, uz), lenV = Math.hypot(vx, vy, vz);
+      const dot = ux*vx + uy*vy + uz*vz;
+      const cx = uy*vz - uz*vy, cy = uz*vx - ux*vz, cz = ux*vy - uy*vx;
+      const ang = (lenU && lenV) ? Math.acos(Math.max(-1, Math.min(1, dot/(lenU*lenV)))) * 180 / Math.PI : NaN;
+      document.getElementById("vec-output").innerHTML =
+        `• |u| = <strong>${fmtNum(lenU)}</strong> • |v| = <strong>${fmtNum(lenV)}</strong><br>` +
+        `• Tích vô hướng u·v = <strong>${fmtNum(dot)}</strong><br>` +
+        `• Tích có hướng [u, v] = <strong>(${fmtNum(cx)}; ${fmtNum(cy)}; ${fmtNum(cz)})</strong> • |[u,v]| = ${fmtNum(Math.hypot(cx,cy,cz))}<br>` +
+        `• Góc (u, v) = <strong>${isFinite(ang) ? fmtNum(ang) + "°" : "Không xác định"}</strong>`;
+    }
+
+    /* ---- 5. MA TRẬN ---- */
+    function veFormMaTran() {
+      const n = +document.getElementById("mat-size").value;
+      const mk = (id, def) => {
+        document.getElementById(id).innerHTML = `<div class="mat-grid" style="grid-template-columns:repeat(${n},1fr);">` +
+          Array.from({length:n*n}, (_,k) => `<input id="${id}-${k}" type="number" step="any" value="${def(Math.floor(k/n), k%n)}">`).join("") + `</div>`;
+      };
+      mk("mat-a", (r,c) => r===c ? 2 : (r+c===1 ? 1 : 0));
+      mk("mat-b", (r,c) => r===c ? 1 : 0);
+    }
+    function docMat(id, n) {
+      return Array.from({length:n}, (_,r) => Array.from({length:n}, (_,c) => +document.getElementById(`${id}-${r*n+c}`).value));
+    }
+    function detMat(M) {
+      if (M.length === 2) return M[0][0]*M[1][1] - M[0][1]*M[1][0];
+      return M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1]) - M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0]) + M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0]);
+    }
+    function fmtMatHtml(M) {
+      return `<table class="math-tbl" style="width:auto;margin-top:6px;">` + M.map(row => `<tr>${row.map(v => `<td style="border:1px solid #cbd5e1;text-align:center;min-width:56px;"><strong>${fmtNum(v)}</strong></td>`).join("")}</tr>`).join("") + `</table>`;
+    }
+    function tinhMaTran(op) {
+      const n = +document.getElementById("mat-size").value;
+      const A = docMat("mat-a", n), B = docMat("mat-b", n), out = document.getElementById("mat-output");
+      if (op === "det") {
+        out.innerHTML = `det(A) = <strong>${fmtNice(detMat(A))}</strong>`;
+      } else if (op === "add") {
+        out.innerHTML = `A + B =` + fmtMatHtml(A.map((r,i) => r.map((v,j) => v + B[i][j])));
+      } else if (op === "mul") {
+        const C = Array.from({length:n}, (_,i) => Array.from({length:n}, (_,j) => A[i].reduce((s,v,k) => s + v*B[k][j], 0)));
+        out.innerHTML = `A × B =` + fmtMatHtml(C);
+      } else {
+        const d = detMat(A);
+        if (Math.abs(d) < 1e-12) { out.innerHTML = "<strong>det(A) = 0 → Ma trận không khả nghịch.</strong>"; return; }
+        let aug = A.map((r,i) => [...r, ...Array.from({length:n}, (_,j) => i===j?1:0)]);
+        for (let i=0;i<n;i++) {
+          let p=i; for (let r=i+1;r<n;r++) if (Math.abs(aug[r][i])>Math.abs(aug[p][i])) p=r;
+          [aug[i],aug[p]]=[aug[p],aug[i]];
+          const div=aug[i][i]; aug[i]=aug[i].map(v=>v/div);
+          for (let r=0;r<n;r++) if (r!==i) { const f=aug[r][i]; aug[r]=aug[r].map((v,c)=>v-f*aug[i][c]); }
+        }
+        out.innerHTML = `A⁻¹ =` + fmtMatHtml(aug.map(r => r.slice(n)));
+      }
+    }
+
+    /* ---- 6. BẢNG f(x), SOLVE, Σ, ĐẠO HÀM, TÍCH PHÂN ---- */
     function lapBangFx() {
       const box = document.getElementById("tbl-output");
       try {
         const f = taoHamDanhGia(bienDichBieuThuc(document.getElementById("tbl-fx").value), true);
-        const start = parseFloat(document.getElementById("tbl-start").value);
-        const end = parseFloat(document.getElementById("tbl-end").value);
-        const step = parseFloat(document.getElementById("tbl-step").value);
+        const start = +document.getElementById("tbl-start").value, end = +document.getElementById("tbl-end").value, step = +document.getElementById("tbl-step").value;
         if (![start, end, step].every(isFinite) || step <= 0 || end < start) throw new Error("Khoảng/bước nhảy không hợp lệ");
         const rows = [];
         for (let x = start, cnt = 0; x <= end + 1e-9 && cnt < 200; x += step, cnt++) {
           const xv = Math.round(x * 1e10) / 1e10;
-          let yv;
-          try { const v = f(xv); yv = isFinite(v) ? fmtNum(v) : "Lỗi/KXD"; } catch { yv = "Lỗi/KXD"; }
+          let yv; try { const v = f(xv); yv = isFinite(v) ? fmtNum(v) : "KXD"; } catch { yv = "KXD"; }
           rows.push(`<tr><td>${xv}</td><td><strong>${yv}</strong></td></tr>`);
         }
         box.innerHTML = `<div class="tbl-wrap"><table class="math-tbl"><thead><tr><th>x</th><th>f(x)</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
-      } catch (e) {
-        box.innerHTML = `<div class="eq-result" style="color:#b91c1c;">Lỗi: ${e.message}</div>`;
-      }
+      } catch (e) { box.innerHTML = `<div class="eq-result" style="color:#b91c1c;">Lỗi: ${e.message}</div>`; }
     }
-
+    function giaiSolve() {
+      const box = document.getElementById("tbl-output");
+      try {
+        const f = taoHamDanhGia(bienDichBieuThuc(document.getElementById("tbl-fx").value), true);
+        let x = +document.getElementById("tbl-start").value || 0;
+        const h = 1e-6;
+        for (let i = 0; i < 80; i++) {
+          const fx = f(x);
+          if (Math.abs(fx) < 1e-10) break;
+          const df = (f(x+h) - f(x-h)) / (2*h);
+          if (!isFinite(df) || Math.abs(df) < 1e-12) { x += 0.37; continue; }
+          x -= fx / df;
+          if (!isFinite(x)) throw new Error("Không hội tụ từ giá trị Start này");
+        }
+        box.innerHTML = `<div class="eq-result">Nghiệm gần đúng: <strong>x ≈ ${fmtNice(x)}</strong> (f(x) ≈ ${fmtNum(f(x))})</div>`;
+      } catch (e) { box.innerHTML = `<div class="eq-result" style="color:#b91c1c;">Lỗi: ${e.message}</div>`; }
+    }
     function tinhDaoHam() {
       const out = document.getElementById("dx-output");
       try {
         const f = taoHamDanhGia(bienDichBieuThuc(document.getElementById("calc-fx").value), true);
-        const x0 = parseFloat(document.getElementById("dx-x0").value);
-        const h = 1e-6;
-        const d = (f(x0 + h) - f(x0 - h)) / (2 * h);
+        const x0 = +document.getElementById("dx-x0").value, h = 1e-6;
+        const d = (f(x0+h) - f(x0-h)) / (2*h);
         if (!isFinite(d)) throw new Error("Không xác định tại x₀");
         out.innerHTML = `f'(${x0}) ≈ <strong>${fmtNice(d)}</strong>`;
-      } catch (e) {
-        out.textContent = "Lỗi: " + e.message;
-      }
+      } catch (e) { out.textContent = "Lỗi: " + e.message; }
     }
-
     function tinhTichPhan() {
       const out = document.getElementById("int-output");
       try {
         const f = taoHamDanhGia(bienDichBieuThuc(document.getElementById("calc-fx").value), true);
-        const a = parseFloat(document.getElementById("int-a").value);
-        const b = parseFloat(document.getElementById("int-b").value);
-        if (![a,b].every(isFinite)) throw new Error("Cận không hợp lệ");
-        const n = 1000, h = (b - a) / n;
+        const a = +document.getElementById("int-a").value, b = +document.getElementById("int-b").value;
+        const n = 1000, h = (b-a)/n;
         let sum = f(a) + f(b);
-        for (let i = 1; i < n; i++) sum += (i % 2 === 0 ? 2 : 4) * f(a + i * h);
+        for (let i=1;i<n;i++) sum += (i%2===0?2:4)*f(a+i*h);
         const res = sum * h / 3;
         if (!isFinite(res)) throw new Error("Hàm không xác định trên [a; b]");
         out.innerHTML = `∫<sub>${a}</sub><sup>${b}</sup> f(x)dx ≈ <strong>${fmtNice(res)}</strong>`;
-      } catch (e) {
-        out.textContent = "Lỗi: " + e.message;
-      }
+      } catch (e) { out.textContent = "Lỗi: " + e.message; }
+    }
+    function tinhTongSigma() {
+      const out = document.getElementById("int-output");
+      try {
+        const f = taoHamDanhGia(bienDichBieuThuc(document.getElementById("calc-fx").value), true);
+        const a = Math.round(+document.getElementById("int-a").value), b = Math.round(+document.getElementById("int-b").value);
+        if (b < a || b - a > 100000) throw new Error("Cận không hợp lệ (tối đa 100.000 số hạng)");
+        let s = 0; for (let k=a; k<=b; k++) s += f(k);
+        out.innerHTML = `Σ<sub>x=${a}</sub><sup>${b}</sup> f(x) = <strong>${fmtNice(s)}</strong>`;
+      } catch (e) { out.textContent = "Lỗi: " + e.message; }
     }
 
-    /* ---- 1D: THỐNG KÊ 1 BIẾN ---- */
+    /* ---- 7. THỐNG KÊ ---- */
     function quantile(sorted, p) {
-      const pos = (sorted.length - 1) * p;
-      const base = Math.floor(pos), rest = pos - base;
+      const pos = (sorted.length - 1) * p, base = Math.floor(pos), rest = pos - base;
       return sorted[base + 1] !== undefined ? sorted[base] + rest * (sorted[base + 1] - sorted[base]) : sorted[base];
     }
-
     function tinhThongKe() {
-      const raw = document.getElementById("stat-data").value;
+      const nums = document.getElementById("stat-data").value.split(/[\s,;]+/).map(s=>parseFloat(s)).filter(n=>!isNaN(n)&&isFinite(n));
       const out = document.getElementById("stat-output");
-      const nums = raw.split(/[\s,;]+/).map(s => parseFloat(s)).filter(n => !isNaN(n) && isFinite(n));
-      if (!nums.length) { out.innerHTML = `<div class="eq-result" style="color:#b91c1c;">Vui lòng nhập ít nhất 1 số hợp lệ.</div>`; return; }
-      const sorted = [...nums].sort((a,b) => a - b);
-      const n = nums.length;
-      const sum = nums.reduce((a,b) => a + b, 0);
-      const mean = sum / n;
-      const varPop = nums.reduce((a,b) => a + (b - mean)**2, 0) / n;
-      const varSamp = n > 1 ? nums.reduce((a,b) => a + (b - mean)**2, 0) / (n - 1) : 0;
-      const q1 = quantile(sorted, 0.25), q2 = quantile(sorted, 0.5), q3 = quantile(sorted, 0.75);
+      if (!nums.length) { out.innerHTML = `<div class="eq-result" style="color:#b91c1c;">Nhập ít nhất 1 số.</div>`; return; }
+      const s = [...nums].sort((a,b)=>a-b), n = nums.length, sum = nums.reduce((a,b)=>a+b,0), mean = sum/n;
+      const vp = nums.reduce((a,b)=>a+(b-mean)**2,0)/n, vs = n>1?nums.reduce((a,b)=>a+(b-mean)**2,0)/(n-1):0;
+      const q1 = quantile(s, 0.25), q2 = quantile(s, 0.5), q3 = quantile(s, 0.75);
       const items = [
-        ["Cỡ mẫu (n)", n],
-        ["Tổng (Σx)", fmtNum(sum)],
-        ["Trung bình (x̄)", fmtNum(mean)],
-        ["Trung vị (Q₂)", fmtNum(q2)],
-        ["Q₁ / Q₃", `${fmtNum(q1)} / ${fmtNum(q3)}`],
-        ["Tứ phân vị ΔQ", fmtNum(q3 - q1)],
-        ["Min / Max", `${fmtNum(sorted[0])} / ${fmtNum(sorted[n-1])}`],
-        ["Khoảng biến thiên R", fmtNum(sorted[n-1] - sorted[0])],
-        ["Phương sai σ² (tổng thể)", fmtNum(varPop)],
-        ["Độ lệch chuẩn σ", fmtNum(Math.sqrt(varPop))],
-        ["Phương sai s² (mẫu)", fmtNum(varSamp)],
-        ["Độ lệch chuẩn s", fmtNum(Math.sqrt(varSamp))]
+        ["n", n], ["Tổng Σx", fmtNum(sum)], ["Trung bình x̄", fmtNum(mean)],
+        ["Trung vị Q₂", fmtNum(q2)], ["Q₁ / Q₃", `${fmtNum(q1)} / ${fmtNum(q3)}`], ["ΔQ", fmtNum(q3-q1)],
+        ["σ² / σ", `${fmtNum(vp)} / ${fmtNum(Math.sqrt(vp))}`], ["s² / s", `${fmtNum(vs)} / ${fmtNum(Math.sqrt(vs))}`]
       ];
-      out.innerHTML = `<div class="stat-grid">${items.map(([k,v]) => `<div class="stat-box"><div class="lbl">${k}</div><div class="val">${v}</div></div>`).join("")}</div>`;
+      out.innerHTML = `<div class="stat-grid">${items.map(([k,v])=>`<div class="stat-box"><div class="lbl">${k}</div><div class="val">${v}</div></div>`).join("")}</div>`;
+    }
+    function tinhThongKeGhepNhom() {
+      const out = document.getElementById("stat-grp-output");
+      const lines = document.getElementById("stat-grp-data").value.trim().split(/\n+/).map(l => l.split(/[,;\t]+/).map(x=>parseFloat(x.trim()))).filter(r => r.length>=3 && r.every(isFinite) && r[2]>=0);
+      if (!lines.length) { out.innerHTML = `<div class="eq-result" style="color:#b91c1c;">Nhập đúng định dạng: cận_dưới, cận_trên, tần_số</div>`; return; }
+      const n = lines.reduce((s,r)=>s+r[2], 0);
+      const mean = lines.reduce((s,r)=>s+((r[0]+r[1])/2)*r[2], 0) / n;
+      const varPop = lines.reduce((s,r)=>s+((((r[0]+r[1])/2)-mean)**2)*r[2], 0) / n;
+      const getQ = p => {
+        const target = p * n;
+        let cum = 0;
+        for (const [lo, hi, f] of lines) {
+          if (cum + f >= target && f > 0) return lo + ((target - cum) / f) * (hi - lo);
+          cum += f;
+        }
+        return lines[lines.length-1][1];
+      };
+      const q1 = getQ(0.25), q2 = getQ(0.5), q3 = getQ(0.75);
+      const items = [
+        ["Cỡ mẫu n", n], ["Số trung bình x̄", fmtNum(mean)],
+        ["Trung vị Mₑ (Q₂)", fmtNum(q2)], ["Q₁ / Q₃", `${fmtNum(q1)} / ${fmtNum(q3)}`],
+        ["ΔQ = Q₃−Q₁", fmtNum(q3-q1)], ["Phương sai σ²", fmtNum(varPop)], ["Độ lệch chuẩn σ", fmtNum(Math.sqrt(varPop))]
+      ];
+      out.innerHTML = `<div class="stat-grid">${items.map(([k,v])=>`<div class="stat-box"><div class="lbl">${k}</div><div class="val">${v}</div></div>`).join("")}</div>`;
     }
 
     document.addEventListener("keydown", e => {
@@ -1038,10 +1412,12 @@
       if (e.key === "Enter") { e.preventDefault(); tinh(); }
       else if (e.key === "Backspace") { e.preventDefault(); xoa1(); }
       else if (e.key === "Escape") xoaHet();
-      else if (/^[0-9+\-*/().^]$/.test(e.key)) addTok(e.key);
+      else if (/^[0-9+\-*/().,^]$/.test(e.key)) addTok(e.key);
     });
     veLichSu();
     veFormPT();
+    veFormMaTran();
+    capNhatFlags();
 
     /* ============== 2. ĐỒNG HỒ LỚP HỌC ============== */
     let totalSec = 15 * 60, remainSec = 15 * 60, tId = null;
