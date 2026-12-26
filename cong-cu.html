@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v7.0)</title>
+  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v7.1)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -369,7 +369,7 @@
       <button type="button" class="tab-btn" onclick="moTab('ocr', this)">Chuyển PDF / Ảnh → Word</button>
     </div>
 
-    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v7.0 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
+    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v7.1 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
     <div id="pane-calc" class="pane active">
       <div class="calc-subtabs">
         <button type="button" class="calc-subbtn active" data-sub="sci" onclick="moCalcSub('sci', this)">1. Tính toán</button>
@@ -379,7 +379,7 @@
         <button type="button" class="calc-subbtn" data-sub="mat" onclick="moCalcSub('mat', this)">5. Ma trận</button>
         <button type="button" class="calc-subbtn" data-sub="tbl" onclick="moCalcSub('tbl', this)">6. Bảng f(x) / Σ / ∫ / d/dx</button>
         <button type="button" class="calc-subbtn" data-sub="stat" onclick="moCalcSub('stat', this)">7. Thống kê</button>
-        <span class="ver-pill-cc">v7.0</span>
+        <span class="ver-pill-cc">v7.1</span>
       </div>
 
       <!-- 1. TÍNH TOÁN (THÂN MÁY CẦM TAY) -->
@@ -760,12 +760,54 @@
         </div>
       </div>
 
-      <div class="check-row">
-        <label><input type="checkbox" id="opt-p1" checked> Đảo Phần I (câu + A/B/C/D)</label>
-        <label><input type="checkbox" id="opt-p2" checked> Đảo Phần II (câu + a/b/c/d)</label>
-        <label><input type="checkbox" id="opt-p3" checked> Đảo Phần III</label>
-        <label><input type="checkbox" id="opt-lvl" checked> Xếp Dễ → Khó (NB → TH → VD → VDC)</label>
-        <label><input type="checkbox" id="opt-hidelvl" checked> Ẩn nhãn mức độ trên đề in</label>
+      <div class="card" style="margin-bottom:14px;background:#f8fafc;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <strong style="font-size:13.5px;color:#0f172a;">Chọn kiểu đề kiểm tra (áp dụng mọi môn) <span class="ver-pill-cc">v7.1</span></strong>
+          <select id="shuf-preset" onchange="apDungMauDaoDe(this.value)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;color:#1e3a8a;background:#fff;max-width:420px;">
+            <option value="cv7991" selected>2. Đề theo Công văn 7991 (4 phần: P1 + P2 + P3 + Tự luận)</option>
+            <option value="mc100">1. 100% Trắc nghiệm A/B/C/D (kiểm tra định kì / TX)</option>
+            <option value="thpt">3. Đề thi Tốt nghiệp THPT (3 phần: P1 + P2 + P3)</option>
+            <option value="custom">4. Tùy chỉnh riêng (tự tick bên dưới)</option>
+          </select>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;font-size:13px;">
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;">
+            <div style="font-weight:800;color:#1d4ed8;margin-bottom:6px;">Phần I — Chọn phương án (A/B/C/D)</div>
+            <label style="display:flex;align-items:center;gap:6px;margin-bottom:5px;cursor:pointer;">
+              <input type="checkbox" id="opt-p1-q" checked onchange="datPresetTuyChinh()"> Đảo thứ tự câu Phần I
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="opt-p1-a" checked onchange="datPresetTuyChinh()"> Đảo phương án A / B / C / D
+            </label>
+          </div>
+
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;">
+            <div style="font-weight:800;color:#0f766e;margin-bottom:6px;">Phần II — Đúng / Sai (a/b/c/d)</div>
+            <label style="display:flex;align-items:center;gap:6px;margin-bottom:5px;cursor:pointer;">
+              <input type="checkbox" id="opt-p2-q" checked onchange="datPresetTuyChinh()"> Đảo thứ tự câu Phần II
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="opt-p2-a" checked onchange="datPresetTuyChinh()"> Đảo các ý a / b / c / d
+            </label>
+          </div>
+
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;">
+            <div style="font-weight:800;color:#7c3aed;margin-bottom:6px;">Phần III &amp; Tùy chọn chung</div>
+            <label style="display:flex;align-items:center;gap:6px;margin-bottom:5px;cursor:pointer;">
+              <input type="checkbox" id="opt-p3" checked onchange="datPresetTuyChinh()"> Đảo thứ tự câu Phần III
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;margin-bottom:5px;cursor:pointer;">
+              <input type="checkbox" id="opt-lvl" checked onchange="datPresetTuyChinh()"> Xếp Dễ → Khó (NB → TH → VD → VDC)
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;margin-bottom:5px;cursor:pointer;">
+              <input type="checkbox" id="opt-hidelvl" checked> Ẩn nhãn mức độ trên đề in
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="opt-hide-p1-head"> Ẩn tiêu đề "PHẦN I..." (nếu đề chỉ 1 phần TN)
+            </label>
+          </div>
+        </div>
       </div>
 
       <button type="button" class="btn btn-green" onclick="xuatBoMaDe()">Xuất bộ Mã đề Word (.docx) + Đáp án TNMaker (.xlsx)</button>
@@ -862,7 +904,7 @@
       btn.classList.add("active");
     }
 
-    /* ============== 1. MÁY TÍNH BỎ TÚI v7.0 ============== */
+    /* ============== 1. MÁY TÍNH BỎ TÚI v7.1 ============== */
     let expr = "", lastAns = 0, angleMode = "DEG", calcHist = [], dangHienPhanSo = false;
     let isShift = false, isAlpha = false;
     try { calcHist = JSON.parse(localStorage.getItem("calc_hist_v1") || "[]"); } catch {}
@@ -2039,6 +2081,35 @@
       return arr.map(b => b ? "Đ" : "S").join("");
     }
 
+    function datPresetTuyChinh() {
+      const sel = document.getElementById("shuf-preset");
+      if (sel) sel.value = "custom";
+    }
+    function apDungMauDaoDe(val) {
+      if (val === "mc100") {
+        document.getElementById("opt-p1-q").checked = true;
+        document.getElementById("opt-p1-a").checked = true;
+        document.getElementById("opt-p2-q").checked = false;
+        document.getElementById("opt-p2-a").checked = false;
+        document.getElementById("opt-p3").checked = false;
+        document.getElementById("opt-hide-p1-head").checked = false;
+      } else if (val === "cv7991") {
+        document.getElementById("opt-p1-q").checked = true;
+        document.getElementById("opt-p1-a").checked = true;
+        document.getElementById("opt-p2-q").checked = true;
+        document.getElementById("opt-p2-a").checked = true;
+        document.getElementById("opt-p3").checked = true;
+        document.getElementById("opt-hide-p1-head").checked = false;
+      } else if (val === "thpt") {
+        document.getElementById("opt-p1-q").checked = true;
+        document.getElementById("opt-p1-a").checked = true;
+        document.getElementById("opt-p2-q").checked = true;
+        document.getElementById("opt-p2-a").checked = true;
+        document.getElementById("opt-p3").checked = true;
+        document.getElementById("opt-hide-p1-head").checked = false;
+      }
+    }
+
     async function xuatBoMaDe() {
       if (!srcZipBytes || !xmlParsed) return shufMsg("Bạn chưa chọn file đề Word (.docx)!", true);
       const rawCodes = document.getElementById("shuf-codes").value || "";
@@ -2054,11 +2125,15 @@
         mon: document.getElementById("hd-mon").value.trim(),
         thoigian: document.getElementById("hd-thoigian").value.trim()
       };
-      const s1 = document.getElementById("opt-p1").checked;
-      const s2 = document.getElementById("opt-p2").checked;
+      const s1q = document.getElementById("opt-p1-q").checked;
+      const s1a = document.getElementById("opt-p1-a").checked;
+      const s2q = document.getElementById("opt-p2-q").checked;
+      const s2a = document.getElementById("opt-p2-a").checked;
       const s3 = document.getElementById("opt-p3").checked;
       const byLvl = document.getElementById("opt-lvl").checked;
       const hideLv = document.getElementById("opt-hidelvl").checked;
+      const hideP1Head = document.getElementById("opt-hide-p1-head").checked;
+      const preset = document.getElementById("shuf-preset").value;
 
       shufMsg("Đang tạo các file Word (.docx) và bảng đáp án TNMaker...");
 
@@ -2107,20 +2182,23 @@
           // Thêm bảng tiêu đề 2 cột chuẩn + dòng Họ tên / SBD / Mã đề
           taoBangTieuDeChuan(doc, hd, code).forEach(append);
 
-          const o1 = orderByOpt(docLive.p1, s1, byLvl);
-          const o2 = orderByOpt(docLive.p2, s2, byLvl);
+          const o1 = orderByOpt(docLive.p1, s1q, byLvl);
+          const o2 = orderByOpt(docLive.p2, s2q, byLvl);
           const o3 = orderByOpt(docLive.p3, s3, byLvl);
           const ansList = [];
 
           // PHẦN I
           if (docLive.p1.length) {
-            append(taoParaHeader(doc, "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn.", true, false, 12));
+            const chiCoP1 = !docLive.p2.length && !docLive.p3.length && !docLive.p4.length;
+            if (!(hideP1Head && chiCoP1)) {
+              append(taoParaHeader(doc, chiCoP1 ? "PHẦN TRẮC NGHIỆM (Chọn phương án đúng)." : "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn.", true, false, 12));
+            }
             o1.forEach((oi, di) => {
               const q = docLive.p1[oi];
               const nodes = q.nodes.map(importClean);
               doiSoCauNode(nodes[0], di + 1);
               let finalAns = q.ans || "";
-              if (s1 && q.optSlots) {
+              if (s1a && q.optSlots) {
                 const perm = randArr([0, 1, 2, 3]);
                 const origAnsIdx = ABCD.indexOf(finalAns);
                 if (origAnsIdx >= 0) finalAns = ABCD[perm.indexOf(origAnsIdx)];
@@ -2144,7 +2222,7 @@
               const nodes = q.nodes.map(importClean);
               doiSoCauNode(nodes[0], di + 1);
               let finalAnsArr = [...q.ans];
-              if (s2 && q.optSlots) {
+              if (s2a && q.optSlots) {
                 const perm = randArr([0, 1, 2, 3]);
                 finalAnsArr = perm.map(op => q.ans[op]);
                 const origOptNodes = q.optSlots.map(idx => nodes[idx]);
@@ -2172,7 +2250,7 @@
           }
 
           // PHẦN IV (luôn cố định)
-          if (docLive.p4.length) {
+          if (docLive.p4.length && preset !== "thpt") {
             append(taoParaHeader(doc, "PHẦN IV. Tự luận.", true, false, 12));
             docLive.p4.forEach((q, di) => {
               const nodes = q.nodes.map(importClean);
