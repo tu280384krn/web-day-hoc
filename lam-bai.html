@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Làm Bài Trực Tuyến (v11.5)</title>
+  <title>Làm Bài Trực Tuyến (v11.6)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -206,6 +206,25 @@
         }
         return full;
       });
+      // Chuẩn hóa kí hiệu giới hạn bị dính chữ (vd: "limx → 3⁻", "lim x -> 3+", "lim x → +∞") ngoài công thức $...$
+      const _fixLimPlain = (txt) => txt.replace(
+        /(?<![\\a-zA-Z])lim\s*([a-zA-Z])\s*(?:→|->|\\to)\s*([+\-−]?\s*(?:\d+(?:[.,]\d+)?|[a-zA-Z]|∞|\\infty))\s*([⁺⁻\^]?[+\-−]?)?/g,
+        (full, v, val, sign) => {
+          let vv = String(val || "").replace(/−/g, "-").replace(/∞/g, "\\infty").replace(/\s+/g, "");
+          let sg = String(sign || "").replace(/⁺/g, "+").replace(/⁻/g, "-").replace(/−/g, "-").replace(/^\^/, "");
+          if (sg && (sg === "+" || sg === "-")) return `$\\lim\\limits_{${v} \\to ${vv}^{${sg}}}$ `;
+          return `$\\lim\\limits_{${v} \\to ${vv}}$ `;
+        }
+      );
+      // Chỉ biến đổi phần ngoài dấu $...$ để không làm hỏng LaTeX có sẵn
+      const _parts = s.split(/(\$\$[\s\S]*?\$\$|\$[^$]+\$)/g);
+      s = _parts.map((part, idx) => {
+        if (idx % 2 === 1) {
+          // Bên trong $...$: đảm bảo \lim luôn hiện cận dưới dạng \limits_{...}
+          return part.replace(/\\lim\s*_(?!\\limits)/g, "\\lim\\limits_");
+        }
+        return _fixLimPlain(part);
+      }).join("");
       return s;
     }
     function anNhanMucDo(s) {
@@ -683,7 +702,7 @@
           : { photo: true, file: false, paste: false };
         const _onlyPhoto = _em.photo && !_em.file && !_em.paste;
         if (!_em.photo && !_em.file && !_em.paste) {
-          html += `<div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;text-align:center;font-size:13px;color:#475569;">Giáo viên không yêu cầu nộp ảnh/file tự luận online — em làm phần Tự luận ra giấy nhé. <span style="font-size:10.5px;background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;font-weight:700;">v11.5</span></div>`;
+          html += `<div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;text-align:center;font-size:13px;color:#475569;">Giáo viên không yêu cầu nộp ảnh/file tự luận online — em làm phần Tự luận ra giấy nhé. <span style="font-size:10.5px;background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;font-weight:700;">v11.6</span></div>`;
         } else html += `<div class="essay-upload" id="essay-dropzone"${(_em.file || _em.paste) ? ` ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="onDropTuLuan(event)"` : ""}>
           <p style="margin:0 0 4px;"><strong>${_onlyPhoto ? "Chụp ảnh bài làm Tự luận để nộp" : "Nộp bài Tự luận (1 hoặc nhiều file / ảnh tùy ý)"}</strong> <span style="font-size:10.5px;background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;vertical-align:middle;font-weight:700;">v11.4</span></p>
           <p style="margin:0;font-size:12px;color:#6b7280;">${_onlyPhoto ? "Chụp 1 ảnh hết bài hoặc nhiều ảnh tùy ý — ảnh mới sẽ <strong>tự cộng thêm</strong>, không mất ảnh cũ." : "1 file/ảnh có thể chứa <strong>tất cả các câu</strong>, <strong>vài câu</strong> hoặc tách ra nhiều file/ảnh — miễn gửi đủ bài làm. Thêm mục mới sẽ <strong>tự cộng dồn</strong>."}</p>
