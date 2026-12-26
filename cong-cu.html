@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v7.1)</title>
+  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v7.2)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -369,7 +369,7 @@
       <button type="button" class="tab-btn" onclick="moTab('ocr', this)">Chuyển PDF / Ảnh → Word</button>
     </div>
 
-    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v7.1 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
+    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v7.2 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
     <div id="pane-calc" class="pane active">
       <div class="calc-subtabs">
         <button type="button" class="calc-subbtn active" data-sub="sci" onclick="moCalcSub('sci', this)">1. Tính toán</button>
@@ -379,7 +379,7 @@
         <button type="button" class="calc-subbtn" data-sub="mat" onclick="moCalcSub('mat', this)">5. Ma trận</button>
         <button type="button" class="calc-subbtn" data-sub="tbl" onclick="moCalcSub('tbl', this)">6. Bảng f(x) / Σ / ∫ / d/dx</button>
         <button type="button" class="calc-subbtn" data-sub="stat" onclick="moCalcSub('stat', this)">7. Thống kê</button>
-        <span class="ver-pill-cc">v7.1</span>
+        <span class="ver-pill-cc">v7.2</span>
       </div>
 
       <!-- 1. TÍNH TOÁN (THÂN MÁY CẦM TAY) -->
@@ -762,7 +762,7 @@
 
       <div class="card" style="margin-bottom:14px;background:#f8fafc;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-          <strong style="font-size:13.5px;color:#0f172a;">Chọn kiểu đề kiểm tra (áp dụng mọi môn) <span class="ver-pill-cc">v7.1</span></strong>
+          <strong style="font-size:13.5px;color:#0f172a;">Chọn kiểu đề kiểm tra (áp dụng mọi môn) <span class="ver-pill-cc">v7.2</span></strong>
           <select id="shuf-preset" onchange="apDungMauDaoDe(this.value)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;color:#1e3a8a;background:#fff;max-width:420px;">
             <option value="cv7991" selected>2. Đề theo Công văn 7991 (4 phần: P1 + P2 + P3 + Tự luận)</option>
             <option value="mc100">1. 100% Trắc nghiệm A/B/C/D (kiểm tra định kì / TX)</option>
@@ -904,7 +904,7 @@
       btn.classList.add("active");
     }
 
-    /* ============== 1. MÁY TÍNH BỎ TÚI v7.1 ============== */
+    /* ============== 1. MÁY TÍNH BỎ TÚI v7.2 ============== */
     let expr = "", lastAns = 0, angleMode = "DEG", calcHist = [], dangHienPhanSo = false;
     let isShift = false, isAlpha = false;
     try { calcHist = JSON.parse(localStorage.getItem("calc_hist_v1") || "[]"); } catch {}
@@ -1995,8 +1995,16 @@
             });
             cur.nodes.push(el);
           } else if (kind === "short") {
-            const ma = t.match(/^A\.\s*(.+)$/i) || t.match(/^(?:Đáp án|Dap an)\s*:\s*(.+)$/i);
+            const ma =
+              t.match(/^A[\.\)]\s*(.+)$/i) ||
+              t.match(/^(?:Đáp án|Dap an|Đáp số|Dap so|KQ|Key)\s*[:\.]\s*(.+)$/i);
             if (ma) { cur.ans = ma[1].trim(); continue; }
+            // Hỗ trợ đáp án dùng đánh số tự động Word (A. 130 nhưng XML chỉ chứa "130" + thẻ w:numPr)
+            const hasNumPr = isP && (el.getElementsByTagName("w:numPr").length > 0 || el.getElementsByTagNameNS("*", "numPr").length > 0);
+            if (!cur.ans && t && ((hasNumPr && t.length <= 30) || /^[-+]?\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?%?$/.test(t))) {
+              cur.ans = t;
+              continue;
+            }
             cur.nodes.push(el);
           } else {
             cur.nodes.push(el);
