@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v7.2)</title>
+  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v7.3)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <style>
@@ -369,7 +370,7 @@
       <button type="button" class="tab-btn" onclick="moTab('ocr', this)">Chuyển PDF / Ảnh → Word</button>
     </div>
 
-    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v7.2 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
+    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v7.3 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
     <div id="pane-calc" class="pane active">
       <div class="calc-subtabs">
         <button type="button" class="calc-subbtn active" data-sub="sci" onclick="moCalcSub('sci', this)">1. Tính toán</button>
@@ -379,7 +380,7 @@
         <button type="button" class="calc-subbtn" data-sub="mat" onclick="moCalcSub('mat', this)">5. Ma trận</button>
         <button type="button" class="calc-subbtn" data-sub="tbl" onclick="moCalcSub('tbl', this)">6. Bảng f(x) / Σ / ∫ / d/dx</button>
         <button type="button" class="calc-subbtn" data-sub="stat" onclick="moCalcSub('stat', this)">7. Thống kê</button>
-        <span class="ver-pill-cc">v7.2</span>
+        <span class="ver-pill-cc">v7.3</span>
       </div>
 
       <!-- 1. TÍNH TOÁN (THÂN MÁY CẦM TAY) -->
@@ -762,7 +763,7 @@
 
       <div class="card" style="margin-bottom:14px;background:#f8fafc;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-          <strong style="font-size:13.5px;color:#0f172a;">Chọn kiểu đề kiểm tra (áp dụng mọi môn) <span class="ver-pill-cc">v7.2</span></strong>
+          <strong style="font-size:13.5px;color:#0f172a;">Chọn kiểu đề kiểm tra (áp dụng mọi môn) <span class="ver-pill-cc">v7.3</span></strong>
           <select id="shuf-preset" onchange="apDungMauDaoDe(this.value)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;color:#1e3a8a;background:#fff;max-width:420px;">
             <option value="cv7991" selected>2. Đề theo Công văn 7991 (4 phần: P1 + P2 + P3 + Tự luận)</option>
             <option value="mc100">1. 100% Trắc nghiệm A/B/C/D (kiểm tra định kì / TX)</option>
@@ -812,6 +813,12 @@
 
       <button type="button" class="btn btn-green" onclick="xuatBoMaDe()">Xuất bộ Mã đề Word (.docx) + Đáp án TNMaker (.xlsx)</button>
       <div id="shuf-msg" class="msg"></div>
+      <div id="tnmaker-qr-box" class="card" style="display:none;margin-top:14px;background:#f8fafc;border-color:#93c5fd;text-align:center;">
+        <strong style="font-size:14.5px;color:#1e3a8a;display:block;margin-bottom:6px;">📲 Mã QR nhập đáp án trực tiếp vào app TNMaker (chuẩn type: 7)</strong>
+        <p style="font-size:12.5px;color:#475569;margin:0 0 10px;">Mở app <strong>TNMaker</strong> → vào bài kiểm tra → <strong>Đáp án</strong> → <strong>Quét mã QR</strong> → đưa camera vào mã bên dưới (file <code>QrCode_TNMaker.png</code> cũng đã nằm sẵn trong file .zip tải về).</p>
+        <canvas id="tnmaker-qr-canvas" style="background:#fff;padding:10px;border-radius:10px;border:1px solid #cbd5e1;max-width:100%;"></canvas>
+        <div id="tnmaker-qr-json" style="font-size:11px;color:#64748b;margin-top:8px;word-break:break-all;max-width:680px;margin-left:auto;margin-right:auto;font-family:monospace;"></div>
+      </div>
     </div>
 
     <!-- TAB 5: CHUYỂN PDF / ẢNH / SCAN -> WORD (.DOCX) -->
@@ -904,7 +911,7 @@
       btn.classList.add("active");
     }
 
-    /* ============== 1. MÁY TÍNH BỎ TÚI v7.2 ============== */
+    /* ============== 1. MÁY TÍNH BỎ TÚI v7.3 ============== */
     let expr = "", lastAns = 0, angleMode = "DEG", calcHist = [], dangHienPhanSo = false;
     let isShift = false, isAlpha = false;
     try { calcHist = JSON.parse(localStorage.getItem("calc_hist_v1") || "[]"); } catch {}
@@ -2199,7 +2206,7 @@
           if (docLive.p1.length) {
             const chiCoP1 = !docLive.p2.length && !docLive.p3.length && !docLive.p4.length;
             if (!(hideP1Head && chiCoP1)) {
-              append(taoParaHeader(doc, chiCoP1 ? "PHẦN TRẮC NGHIỆM (Chọn phương án đúng)." : "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn.", true, false, 12));
+              append(taoParaHeader(doc, chiCoP1 ? `PHẦN TRẮC NGHIỆM. Thí sinh trả lời từ câu 1 đến câu ${docLive.p1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.` : `PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. Thí sinh trả lời từ câu 1 đến câu ${docLive.p1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.`, true, false, 12));
             }
             o1.forEach((oi, di) => {
               const q = docLive.p1[oi];
@@ -2224,7 +2231,7 @@
 
           // PHẦN II
           if (docLive.p2.length) {
-            append(taoParaHeader(doc, "PHẦN II. Câu trắc nghiệm đúng sai.", true, false, 12));
+            append(taoParaHeader(doc, `PHẦN II. Câu trắc nghiệm đúng sai. Thí sinh trả lời từ câu 1 đến câu ${docLive.p2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.`, true, false, 12));
             o2.forEach((oi, di) => {
               const q = docLive.p2[oi];
               const nodes = q.nodes.map(importClean);
@@ -2247,7 +2254,7 @@
 
           // PHẦN III
           if (docLive.p3.length) {
-            append(taoParaHeader(doc, "PHẦN III. Câu trắc nghiệm trả lời ngắn.", true, false, 12));
+            append(taoParaHeader(doc, `PHẦN III. Câu trắc nghiệm trả lời ngắn. Thí sinh trả lời từ câu 1 đến câu ${docLive.p3.length}.`, true, false, 12));
             o3.forEach((oi, di) => {
               const q = docLive.p3[oi];
               const nodes = q.nodes.map(importClean);
@@ -2267,7 +2274,40 @@
             });
           }
 
-          if (sectPr) body.appendChild(sectPr);
+          append(taoParaHeader(doc, "------ HẾT ------", true, true, 12));
+
+          // Chuẩn hóa lề giấy A4 (trên 1cm, phải 1cm, dưới 1cm, trái 2cm) giống mẫu in đẹp
+          if (sectPr) {
+            let pgSz = sectPr.getElementsByTagName("w:pgSz")[0];
+            if (!pgSz) { pgSz = doc.createElementNS(W_NS, "w:pgSz"); sectPr.appendChild(pgSz); }
+            pgSz.setAttribute("w:w", "11906");
+            pgSz.setAttribute("w:h", "16838");
+            let pgMar = sectPr.getElementsByTagName("w:pgMar")[0];
+            if (!pgMar) { pgMar = doc.createElementNS(W_NS, "w:pgMar"); sectPr.appendChild(pgMar); }
+            pgMar.setAttribute("w:top", "567");
+            pgMar.setAttribute("w:right", "567");
+            pgMar.setAttribute("w:bottom", "567");
+            pgMar.setAttribute("w:left", "1134");
+            pgMar.setAttribute("w:header", "284");
+            pgMar.setAttribute("w:footer", "567");
+            body.appendChild(sectPr);
+          }
+
+          // Chuẩn hóa giãn dòng gọn gàng cho toàn bộ câu hỏi và phương án (Times New Roman 12pt, 1.15)
+          const bodyPs = [...body.childNodes].filter(n => n.nodeType === 1 && (n.localName || "") === "p");
+          for (const pEl of bodyPs) {
+            let pPr = pEl.getElementsByTagName("w:pPr")[0];
+            if (!pPr) { pPr = doc.createElementNS(W_NS, "w:pPr"); pEl.insertBefore(pPr, pEl.firstChild); }
+            let sp = pPr.getElementsByTagName("w:spacing")[0];
+            if (!sp) { sp = doc.createElementNS(W_NS, "w:spacing"); pPr.appendChild(sp); }
+            const pTxt = getParaTextWithTabs(pEl).trim();
+            const isQ = /^Câu\s+\d+[\.\:\)]/i.test(pTxt) || /^PH[ẦA]N\s+/i.test(pTxt);
+            sp.setAttribute("w:before", isQ ? "80" : "30");
+            sp.setAttribute("w:after", "0");
+            sp.setAttribute("w:line", "276");
+            sp.setAttribute("w:lineRule", "auto");
+          }
+
           colData[code] = ansList;
 
           cloned.file("word/document.xml", new XMLSerializer().serializeToString(doc));
@@ -2289,6 +2329,43 @@
         XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
         const xlsxBuf = XLSX.write(wb, { bookType: "xlsx", type: "array" });
         outZip.file("Dap-An-App-TNMaker.xlsx", xlsxBuf);
+
+        // Tạo mã QR đáp án chuẩn TNMaker (type: 7) ngay trên web & nhúng vào file .zip
+        try {
+          const n1 = xmlParsed.p1.length;
+          const n2 = xmlParsed.p2.length;
+          const n3 = xmlParsed.p3.length;
+          const qrObj = {};
+          for (const c of codeList) {
+            const arr = colData[c] || [];
+            const p1Str = arr.slice(0, n1).join("");
+            const p2Str = arr.slice(n1, n1 + n2).join("_");
+            const p3Str = arr.slice(n1 + n2, n1 + n2 + n3).join("_");
+            qrObj[c] = `${p1Str}#${p2Str}#${p3Str}`;
+          }
+          qrObj.success = true;
+          qrObj.type = 7;
+          const arr0 = colData["000"] || [];
+          qrObj["000"] = `${arr0.slice(0, n1).join("")}#${arr0.slice(n1, n1 + n2).join("_")}#${arr0.slice(n1 + n2, n1 + n2 + n3).join("_")}`;
+          const qrPayload = JSON.stringify(qrObj);
+
+          const qrBox = document.getElementById("tnmaker-qr-box");
+          const qrCanvas = document.getElementById("tnmaker-qr-canvas");
+          const qrJsonEl = document.getElementById("tnmaker-qr-json");
+          if (window.QRCode && qrCanvas) {
+            await QRCode.toCanvas(qrCanvas, qrPayload, { width: 300, margin: 2, errorCorrectionLevel: "M" });
+            const dataUrl = qrCanvas.toDataURL("image/png");
+            const b64 = dataUrl.split(",")[1];
+            const bin = atob(b64);
+            const u8 = new Uint8Array(bin.length);
+            for (let bi = 0; bi < bin.length; bi++) u8[bi] = bin.charCodeAt(bi);
+            outZip.file("QrCode_TNMaker.png", u8);
+            if (qrBox) qrBox.style.display = "block";
+            if (qrJsonEl) qrJsonEl.textContent = qrPayload;
+          }
+        } catch (qrErr) {
+          console.warn("QR TNMaker err:", qrErr);
+        }
 
         const blob = await outZip.generateAsync({ type: "blob" });
         const a = document.createElement("a");
