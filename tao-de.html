@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v11.8)</title>
+  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v11.9)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -166,6 +166,17 @@
     th { background: #f1f5f9; font-weight: 700; color: #1e293b; font-size: 12.5px; }
     tbody tr:hover td { background: #f8fafc; }
 
+    .mode-switch { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 6px; }
+    .mode-pill { flex: 1; min-width: 210px; border: 2px solid #cbd5e1; border-radius: 12px; padding: 10px 14px; cursor: pointer; background: #fff; text-align: left; transition: all .15s; font-family: inherit; }
+    .mode-pill:hover { border-color: #94a3b8; }
+    .mode-pill strong { display: block; font-size: 14px; margin-bottom: 2px; }
+    .mode-pill span { font-size: 12px; color: #475569; }
+    .mode-pill.active-ontap { border-color: #16a34a; background: #f0fdf4; color: #14532d; }
+    .mode-pill.active-kiemtra { border-color: #dc2626; background: #fef2f2; color: #7f1d1d; }
+    .anti-box { margin-top: 10px; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #fecaca; background: #fff5f5; }
+    .badge.ontap { background: #dcfce7; color: #166534; }
+    .badge.kiemtra { background: #fee2e2; color: #b91c1c; }
+    .badge.vp { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
     .hidden { display: none; }
     .link-nav {
       color: var(--primary); text-decoration: none; font-weight: 600; font-size: 13px;
@@ -210,7 +221,7 @@
 
     <div id="app-box" class="hidden">
       <div class="top">
-        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v11.8</span></h2>
+        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v11.9</span></h2>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
           <a class="link-nav" href="index.html">← Trang chủ</a>
           <a class="link-nav" href="admin.html">Đăng tài liệu</a>
@@ -278,6 +289,41 @@
       </div>
 
       <div class="settings-card">
+        <div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed #cbd5e1;">
+          <strong style="font-size:13.5px;">Chế độ giao bài cho học sinh</strong>
+          <div class="mode-switch">
+            <button type="button" id="btn-mode-ontap" class="mode-pill active-ontap" onclick="chonCheDo('ontap')">
+              <strong>🟢 Chế độ Ôn tập</strong>
+              <span>Làm lại nhiều lần, tự do chuyển tab, mặc định hiện đáp án &amp; lời giải.</span>
+            </button>
+            <button type="button" id="btn-mode-kiemtra" class="mode-pill" onclick="chonCheDo('kiemtra')">
+              <strong>🔴 Chế độ Kiểm tra (chống gian lận)</strong>
+              <span>Giới hạn 1 lần làm, phát hiện rời tab, khóa sao chép &amp; ghi nhận vi phạm.</span>
+            </button>
+          </div>
+          <input type="hidden" id="che-do-bai" value="ontap">
+          <div id="anti-cheat-panel" class="anti-box hidden">
+            <strong style="font-size:13px;color:#991b1b;">Tùy chọn chống gian lận cho bài Kiểm tra:</strong>
+            <div class="check-row" style="margin-top:8px;">
+              <label class="check-label" style="font-weight:600;"><input type="checkbox" id="ac-one-attempt" checked> Chỉ cho làm 1 lần (khóa thiết bị + kiểm tra trùng Họ tên &amp; Lớp)</label>
+              <label class="check-label" style="font-weight:600;"><input type="checkbox" id="ac-block-tab" checked> Chống mở tab khác / rời cửa sổ làm bài</label>
+            </div>
+            <div class="check-row" style="margin-top:6px;align-items:center;">
+              <label style="font-size:12.5px;color:#7f1d1d;display:inline-flex;align-items:center;gap:6px;">
+                Số lần cảnh báo rời tab tối đa trước khi <b>tự động nộp bài</b>:
+                <input type="number" id="ac-max-tabs" value="3" min="0" max="10" style="width:62px;padding:4px 6px;border:1px solid #fca5a5;border-radius:6px;text-align:center;">
+                <span style="font-size:11.5px;color:#64748b;">(nhập 0 = chỉ cảnh báo &amp; ghi vi phạm, không tự nộp)</span>
+              </label>
+            </div>
+            <div class="check-row" style="margin-top:6px;">
+              <label class="check-label"><input type="checkbox" id="ac-block-copy" checked> Khóa sao chép (Ctrl+C), bôi đen, chuột phải</label>
+              <label class="check-label"><input type="checkbox" id="ac-fullscreen"> Bắt buộc Toàn màn hình (khuyên dùng trên máy tính)</label>
+            </div>
+            <div style="font-size:11.5px;color:#64748b;margin-top:6px;line-height:1.45;">
+              Lưu ý: trên trình duyệt web không thể khóa cứng hoàn toàn hệ điều hành như phần mềm riêng, nhưng hệ thống sẽ phát hiện chuyển tab, khóa sao chép và gửi số lần vi phạm về Bảng điểm. Khi học sinh chụp ảnh Tự luận bằng điện thoại, máy tự tạm ngừng đếm rời tab để tránh báo nhầm.
+            </div>
+          </div>
+        </div>
         <div class="row-2">
           <div>
             <strong style="font-size:13px;">Hiển thị đáp án &amp; lời giải sau khi nộp bài</strong>
@@ -1317,6 +1363,14 @@
       const lop = document.getElementById("lop").value;
       const thoi_gian_phut = Math.max(1, Number(document.getElementById("thoi-gian").value) || 45);
       const nEssay = Math.max(0, Number(document.getElementById("n-essay").value) || 0);
+      const cheDo = document.getElementById("che-do-bai").value === "kiemtra" ? "kiemtra" : "ontap";
+      const antiCheat = cheDo === "kiemtra" ? {
+        one_attempt: !!document.getElementById("ac-one-attempt").checked,
+        block_tab: !!document.getElementById("ac-block-tab").checked,
+        max_tab_switches: Math.max(0, Math.min(10, parseInt(document.getElementById("ac-max-tabs").value, 10) || 0)),
+        block_copy: !!document.getElementById("ac-block-copy").checked,
+        fullscreen: !!document.getElementById("ac-fullscreen").checked
+      } : { one_attempt: false, block_tab: false, max_tab_switches: 0, block_copy: false, fullscreen: false };
       const showAnswers = document.querySelector('input[name="show-ans"]:checked').value === "true";
       const displayMode = document.querySelector('input[name="display-mode"]:checked').value;
       const shuffle = { mcq: document.getElementById("shuf-i").checked, tf: document.getElementById("shuf-ii").checked, short: document.getElementById("shuf-iii").checked };
@@ -1385,7 +1439,7 @@
         const payload = [{
           type: "sheet", file_url: deUrl, file_path: dePath, ten_file: fileDe.name,
           hdc_url: hdcUrl, hdc_path: hdcPath, hdc_name: hdcName,
-          show_answers: showAnswers, shuffle, shuffle_by_level: shuffleByLevel, hide_level_tag: hideLevelTag, display_mode: displayMode, essay_modes: essayModes,
+          che_do: cheDo, anti_cheat: antiCheat, show_answers: showAnswers, shuffle, shuffle_by_level: shuffleByLevel, hide_level_tag: hideLevelTag, display_mode: displayMode, essay_modes: essayModes,
           mcq_lvl: mcqLvl, tf_lvl: tfLvl, short_lvl: shortLvl,
           mcq: mcqAns, tf: tfAns, short: shortAns, essay: nEssay,
           mcq_q: ganAnhCau(mcqQ), tf_q: ganAnhCau(tfQ), short_q: ganAnhCau(shortQ), essay_q: ganAnhCau(essayQ),
@@ -1415,6 +1469,41 @@
     }
 
     let dsDeMapCache = {};
+
+    function chonCheDo(mode) {
+      const isKT = mode === "kiemtra";
+      document.getElementById("che-do-bai").value = isKT ? "kiemtra" : "ontap";
+      document.getElementById("btn-mode-ontap").className = "mode-pill" + (!isKT ? " active-ontap" : "");
+      document.getElementById("btn-mode-kiemtra").className = "mode-pill" + (isKT ? " active-kiemtra" : "");
+      document.getElementById("anti-cheat-panel").classList.toggle("hidden", !isKT);
+      // Gợi ý mặc định: Kiểm tra thì ẩn đáp án, Ôn tập thì hiện đáp án (giáo viên vẫn đổi lại được)
+      const radio = document.querySelector(`input[name="show-ans"][value="${isKT ? "false" : "true"}"]`);
+      if (radio) radio.checked = true;
+    }
+
+    async function capNhatCheDoDe(deId, newMode) {
+      const d = dsDeMapCache[deId];
+      if (!d || !Array.isArray(d.cau_hoi) || !d.cau_hoi.length) return;
+      const isKT = newMode === "kiemtra";
+      const curAC = d.cau_hoi[0]?.anti_cheat || {};
+      const nextAC = isKT ? {
+        one_attempt: curAC.one_attempt !== undefined ? !!curAC.one_attempt : true,
+        block_tab: curAC.block_tab !== undefined ? !!curAC.block_tab : true,
+        max_tab_switches: Number.isFinite(Number(curAC.max_tab_switches)) && Number(curAC.max_tab_switches) >= 0 ? Number(curAC.max_tab_switches) : 3,
+        block_copy: curAC.block_copy !== undefined ? !!curAC.block_copy : true,
+        fullscreen: !!curAC.fullscreen
+      } : { one_attempt: false, block_tab: false, max_tab_switches: 0, block_copy: false, fullscreen: false };
+      const nextCauHoi = d.cau_hoi.map((item, idx) => idx === 0 ? { ...item, che_do: newMode, anti_cheat: nextAC } : item);
+      const st = document.getElementById("cm-st-" + deId);
+      if (st) { st.style.color = "#64748b"; st.textContent = "Đang lưu..."; }
+      const { error } = await sb.from("de_thi").update({ cau_hoi: nextCauHoi }).eq("id", deId);
+      if (error) {
+        if (st) { st.style.color = "#b91c1c"; st.textContent = "Lỗi: " + error.message; }
+        return;
+      }
+      d.cau_hoi = nextCauHoi;
+      taiDsDe();
+    }
 
     async function capNhatCachNopTuLuan(deId) {
       const d = dsDeMapCache[deId];
@@ -1464,11 +1553,27 @@
           <label style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="em-c-${d.id}" ${em.paste ? "checked" : ""} onchange="capNhatCachNopTuLuan(${d.id})"> Dán cắt</label>
           <span id="em-st-${d.id}" style="font-weight:600;color:#15803d;"></span>
         </div>` : "";
+        const isKT = s.che_do === "kiemtra";
+        const ac = s.anti_cheat || {};
+        const acTags = isKT ? [
+          ac.one_attempt !== false && "1 lần",
+          ac.block_tab !== false && (`Rời tab${(Number(ac.max_tab_switches) || 0) > 0 ? " ≤" + ac.max_tab_switches : ""}`),
+          ac.block_copy !== false && "Khóa copy",
+          ac.fullscreen && "Toàn màn hình"
+        ].filter(Boolean).join(" • ") : "";
+        const modeBarHtml = `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;">
+          <span style="color:#475569;font-weight:600;">Chế độ:</span>
+          <button type="button" onclick="capNhatCheDoDe(${d.id}, 'ontap')" style="padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;border:1.5px solid ${!isKT ? "#16a34a" : "#cbd5e1"};background:${!isKT ? "#dcfce7" : "#fff"};color:${!isKT ? "#166534" : "#475569"};">🟢 Ôn tập</button>
+          <button type="button" onclick="capNhatCheDoDe(${d.id}, 'kiemtra')" style="padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;border:1.5px solid ${isKT ? "#dc2626" : "#cbd5e1"};background:${isKT ? "#fee2e2" : "#fff"};color:${isKT ? "#b91c1c" : "#475569"};">🔴 Kiểm tra</button>
+          ${acTags ? `<span class="badge vp" style="font-size:11px;">🛡️ ${esc(acTags)}</span>` : ""}
+          <span id="cm-st-${d.id}" style="font-size:11.5px;font-weight:600;"></span>
+        </div>`;
         return `<div class="de-item"><div><strong>${esc(d.tieu_de)}</strong>
-          <div style="margin-top:4px;"><span class="badge ${showAns ? "show" : "hide"}">${showAns ? "Hiện đáp án & lời giải" : "Ẩn đáp án"}</span>
+          <div style="margin-top:4px;"><span class="badge ${isKT ? "kiemtra" : "ontap"}">${isKT ? "Kiểm tra" : "Ôn tập"}</span>
+          <span class="badge ${showAns ? "show" : "hide"}">${showAns ? "Hiện đáp án & lời giải" : "Ẩn đáp án"}</span>
           ${daoText ? `<span class="badge">Đảo phần: ${daoText}</span>` : `<span class="badge">Không đảo</span>`}
           ${s.hdc_url ? `<a class="badge" style="text-decoration:none;background:#ede9fe;color:#5b21b6;" href="${esc(s.hdc_url)}" target="_blank">HDC Tự luận</a>` : ""}</div>
-          <div style="font-size:12.5px;color:#475569;margin-top:4px;">${esc(d.lop)} • ${d.thoi_gian_phut} phút${s.ten_file ? " • " + esc(s.ten_file) : ""}</div>${essayToggleHtml}</div>
+          <div style="font-size:12.5px;color:#475569;margin-top:4px;">${esc(d.lop)} • ${d.thoi_gian_phut} phút${s.ten_file ? " • " + esc(s.ten_file) : ""}</div>${modeBarHtml}${essayToggleHtml}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <a class="btn-link btn-blue" style="padding:7px 12px;font-size:13px;" href="lam-bai.html?id=${d.id}" target="_blank">Mở làm bài</a>
             <button class="btn-gray" style="padding:7px 12px;font-size:13px;" onclick="copyLink(${d.id})">Copy link</button>
@@ -1483,12 +1588,15 @@
     const ESSAY_KEY = "diem_tu_luan_v1";
 
     function tachLopVaMa(row) {
-      const raw = String(row.lop_hoc || "").trim();
+      let raw = String(row.lop_hoc || "").trim();
+      let vp = "";
+      const mVp = raw.match(/\s*\[((?:VP|Tự nộp|Tu nop):[^\]]+)\]\s*$/i);
+      if (mVp) { vp = mVp[1].trim(); raw = raw.slice(0, mVp.index).trim(); }
       const m = raw.match(/^(.*?)\s*\(Mã\s*([^)]+)\)$/i);
-      if (m) return { lop: m[1].trim() || "-", ma: row.ma_de || m[2].trim() };
+      if (m) return { lop: m[1].trim() || "-", ma: row.ma_de || m[2].trim(), vp };
       const m2 = raw.match(/^Mã\s*(.+)$/i);
-      if (m2) return { lop: "-", ma: row.ma_de || m2[1].trim() };
-      return { lop: raw || "-", ma: row.ma_de || "-" };
+      if (m2) return { lop: "-", ma: row.ma_de || m2[1].trim(), vp };
+      return { lop: raw || "-", ma: row.ma_de || "-", vp };
     }
     function docDiemTLMap() {
       try { return JSON.parse(localStorage.getItem(ESSAY_KEY) || "{}"); } catch { return {}; }
@@ -1598,7 +1706,7 @@
             <td>${i + 1}</td>
             <td><strong>${esc(r.ho_ten)}</strong></td>
             <td>${esc(tachLopVaMa(r).lop)}</td>
-            <td>${esc(tachLopVaMa(r).ma)}</td>
+            <td>${esc(tachLopVaMa(r).ma)}${tachLopVaMa(r).vp ? `<div style="margin-top:3px;"><span class="badge vp" style="font-size:10.5px;padding:1px 6px;">⚠️ ${esc(tachLopVaMa(r).vp)}</span></div>` : ""}</td>
             <td>${r.so_dung}/${r.tong_cau}</td>
             <td>${r.diem}</td>
             <td><input type="text" inputmode="decimal" value="${tlVal}" placeholder="0" onchange="luuDiemTL(${r.id}, this.value)" style="width:54px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px;text-align:center;"></td>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Làm Bài Trực Tuyến (v11.8)</title>
+  <title>Làm Bài Trực Tuyến (v11.9)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -146,6 +146,17 @@
     .warn-box { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; padding: 14px; border-radius: 12px; font-size: 14px; }
     .inline-media { max-width: 100%; max-height: 280px; vertical-align: middle; margin: 4px 2px; border-radius: 6px; }
     .katex { font-size: 1.06em; }
+    .mode-banner { padding: 11px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 13.5px; line-height: 1.5; }
+    .mode-banner.ontap { background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; }
+    .mode-banner.kiemtra { background: #fef2f2; border: 1.5px solid #fca5a5; color: #7f1d1d; }
+    .mode-banner ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; }
+    .anti-copy { user-select: none; -webkit-user-select: none; -ms-user-select: none; }
+    .anti-copy input, .anti-copy textarea { user-select: text; -webkit-user-select: text; }
+    .vp-badge { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .vp-badge.danger { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+    .cheat-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, .78); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .cheat-card { max-width: 440px; width: 100%; background: #fff; border-radius: 16px; padding: 24px 22px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.35); border-top: 6px solid #dc2626; }
+    .btn-retry { margin-top: 10px; background: #16a34a; color: #fff; border: none; border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 700; cursor: pointer; }
     .hidden { display: none; }
   </style>
 </head>
@@ -155,11 +166,13 @@
   <div id="start-box" class="start-box hidden">
     <h2 id="de-title" style="margin-top:0;"></h2>
     <p id="de-meta" style="color:#475569;font-size:14px;"></p>
+    <div id="mode-banner" class="mode-banner ontap hidden"></div>
+    <div id="lock-notice" class="warn-box hidden" style="margin-bottom:12px;"></div>
     <label><strong>Họ và tên học sinh</strong></label>
     <input type="text" id="ho-ten" placeholder="Nhập họ tên đầy đủ">
     <label><strong>Lớp</strong></label>
     <input type="text" id="lop-hoc" placeholder="Ví dụ: 11A1">
-    <button class="btn-main" onclick="batDau()">Bắt đầu làm bài (tạo mã đề riêng)</button>
+    <button id="btn-start" class="btn-main" onclick="batDau()">Bắt đầu làm bài (tạo mã đề riêng)</button>
   </div>
 
   <div id="quiz-box" class="hidden">
@@ -167,6 +180,7 @@
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <span id="hs-info"></span>
         <span id="ma-de-badge" class="ma-de-badge"></span>
+        <span id="vp-badge" class="vp-badge hidden"></span>
       </div>
       <span id="dong-ho">00:00</span>
     </div>
@@ -180,6 +194,14 @@
         <div id="phieu-hs"></div>
         <button id="btn-nop" class="btn-main" onclick="nopBai()">Nộp bài &amp; Chấm điểm</button>
       </div>
+    </div>
+  </div>
+
+  <div id="cheat-overlay" class="cheat-overlay hidden">
+    <div class="cheat-card">
+      <h3 style="margin:0 0 8px;color:#b91c1c;font-size:19px;">⚠️ CẢNH BÁO VI PHẠM</h3>
+      <p id="cheat-msg" style="margin:0 0 16px;font-size:14.5px;color:#334155;line-height:1.55;"></p>
+      <button type="button" id="btn-cheat-resume" class="btn-main" onclick="dongCanhBaoViPham()">Quay lại làm bài</button>
     </div>
   </div>
 
@@ -251,7 +273,7 @@
     }
     function chuanHoa(s) { return String(s || "").trim().toLowerCase().replace(/\s+/g, "").replace(/,/g, "."); }
 
-    // Chấm Phần III (trả lời ngắn) linh hoạt & công bằng cho học sinh (v11.8)
+    // Chấm Phần III (trả lời ngắn) linh hoạt & công bằng cho học sinh (v11.9)
     function lamSachSoVaBieuThuc(raw) {
       let s = String(raw ?? "").trim().toLowerCase();
       if (!s) return "";
@@ -451,12 +473,188 @@
       const tong = sheet.mcq.length + sheet.tf.length + sheet.short.length + (sheet.essay || 0);
       const modeText = sheet.display_mode === "cards" ? "Từng câu cỡ chữ lớn" : "Hiển thị cả đề đã đảo";
       document.getElementById("de-meta").textContent = `${data.lop} • ${tong} câu • ${data.thoi_gian_phut} phút • ${modeText}`;
+
+      const isKT = sheet.che_do === "kiemtra";
+      const ac = layCauHinhChongGianLan();
+      const mb = document.getElementById("mode-banner");
+      const btnStart = document.getElementById("btn-start");
+      mb.classList.remove("hidden");
+      if (!isKT) {
+        mb.className = "mode-banner ontap";
+        mb.innerHTML = "<strong>🟢 CHẾ ĐỘ ÔN TẬP</strong> — Em có thể làm lại nhiều lần, tự do chuyển tab để ôn kiến thức.";
+        btnStart.textContent = "Bắt đầu ôn tập (tạo mã đề riêng)";
+      } else {
+        const rules = [];
+        if (ac.one_attempt) rules.push("Chỉ được làm bài <b>1 lần duy nhất</b>.");
+        if (ac.block_tab) rules.push(ac.max_tab_switches > 0 ? `Không mở tab khác / rời màn hình (vượt quá <b>${ac.max_tab_switches} lần</b> máy sẽ tự động nộp bài).` : "Hệ thống ghi lại số lần rời khỏi màn hình gửi về giáo viên.");
+        if (ac.block_copy) rules.push("Khóa chuột phải, bôi đen và sao chép đề.");
+        if (ac.fullscreen) rules.push("Nên làm ở chế độ <b>Toàn màn hình</b>.");
+        mb.className = "mode-banner kiemtra";
+        mb.innerHTML = `<strong>🔴 CHẾ ĐỘ KIỂM TRA (CHỐNG GIAN LẬN)</strong><ul>${rules.map(r => `<li>${r}</li>`).join("")}</ul>`;
+        btnStart.textContent = "Bắt đầu kiểm tra (tạo mã đề riêng)";
+        if (ac.one_attempt) {
+          const doneRaw = docTrangThaiDaNop(de.id);
+          if (doneRaw) {
+            const ln = document.getElementById("lock-notice");
+            ln.classList.remove("hidden");
+            ln.style.background = "#fee2e2"; ln.style.borderColor = "#fca5a5"; ln.style.color = "#991b1b";
+            ln.innerHTML = `<strong>Thiết bị này đã nộp bài kiểm tra này!</strong><br>Học sinh: <b>${esc(doneRaw.ho_ten || "")}</b>${doneRaw.diem !== undefined ? ` • Điểm TN: <b>${doneRaw.diem}</b>` : ""}<br>Nếu cần làm lại, vui lòng báo giáo viên mở quyền.`;
+            btnStart.disabled = true;
+            btnStart.textContent = "Đã hoàn thành bài kiểm tra (chỉ làm 1 lần)";
+          }
+        }
+      }
     }
 
-    function batDau() {
+    // ---- Hệ thống chế độ Ôn tập / Kiểm tra & Chống gian lận (v11.9) ----
+    let tabSwitches = 0;
+    let lastLeaveTs = 0;
+    let suppressLeaveUntil = 0;
+    let antiActive = false;
+
+    function layCauHinhChongGianLan() {
+      const ac = (sheet && sheet.anti_cheat && typeof sheet.anti_cheat === "object") ? sheet.anti_cheat : {};
+      const isKT = sheet && sheet.che_do === "kiemtra";
+      return {
+        isKT,
+        one_attempt: isKT && (ac.one_attempt !== false),
+        block_tab: isKT && (ac.block_tab !== false),
+        max_tab_switches: isKT ? Math.max(0, Math.min(10, Number(ac.max_tab_switches ?? 3))) : 0,
+        block_copy: isKT && (ac.block_copy !== false),
+        fullscreen: isKT && !!ac.fullscreen
+      };
+    }
+
+    function docTrangThaiDaNop(id) {
+      try { const v = localStorage.getItem("done_exam_" + id); return v ? JSON.parse(v) : null; } catch { return null; }
+    }
+    function luuTrangThaiDaNop(id, info) {
+      try { localStorage.setItem("done_exam_" + id, JSON.stringify({ ...info, ts: Date.now() })); } catch {}
+    }
+
+    function tamNgungGiamSat(ms = 25000) {
+      suppressLeaveUntil = Math.max(suppressLeaveUntil, Date.now() + ms);
+    }
+
+    function capNhatBadgeViPham() {
+      const ac = layCauHinhChongGianLan();
+      const b = document.getElementById("vp-badge");
+      if (!b || !ac.block_tab) return;
+      b.classList.remove("hidden");
+      b.classList.toggle("danger", tabSwitches > 0);
+      b.textContent = ac.max_tab_switches > 0
+        ? `⚠️ Rời tab: ${tabSwitches}/${ac.max_tab_switches}`
+        : `⚠️ Rời tab: ${tabSwitches}`;
+    }
+
+    function ghiNhanRoiManHinh(lyDo) {
+      if (!antiActive || daNop) return;
+      if (Date.now() < suppressLeaveUntil) return;
+      if (Date.now() - lastLeaveTs < 1500) return;
+      lastLeaveTs = Date.now();
+      tabSwitches++;
+      capNhatBadgeViPham();
+      const ac = layCauHinhChongGianLan();
+      if (ac.max_tab_switches > 0 && tabSwitches >= ac.max_tab_switches) {
+        document.getElementById("cheat-overlay").classList.add("hidden");
+        nopBai(true, `Tự nộp do rời màn hình ${tabSwitches} lần`);
+        return;
+      }
+      const conLai = ac.max_tab_switches > 0 ? ` Còn <b>${ac.max_tab_switches - tabSwitches}</b> lần nữa máy sẽ tự động nộp bài.` : " Số lần rời màn hình đã được ghi lại gửi giáo viên.";
+      document.getElementById("cheat-msg").innerHTML = `Em vừa <b>${esc(lyDo)}</b> (Lần <b>${tabSwitches}</b>${ac.max_tab_switches > 0 ? "/" + ac.max_tab_switches : ""}).${conLai}`;
+      document.getElementById("cheat-overlay").classList.remove("hidden");
+    }
+
+    function dongCanhBaoViPham() {
+      document.getElementById("cheat-overlay").classList.add("hidden");
+      const ac = layCauHinhChongGianLan();
+      if (ac.fullscreen && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    }
+
+    const onVisChange = () => { if (document.hidden) ghiNhanRoiManHinh("chuyển sang tab/ứng dụng khác"); };
+    const onWinBlur = () => { ghiNhanRoiManHinh("rời khỏi cửa sổ làm bài"); };
+    const onFullChange = () => {
+      const ac = layCauHinhChongGianLan();
+      if (antiActive && !daNop && ac.fullscreen && !document.fullscreenElement && Date.now() >= suppressLeaveUntil) {
+        ghiNhanRoiManHinh("thoát chế độ Toàn màn hình");
+      }
+    };
+    const onBlockCtx = (e) => { if (antiActive && !daNop) e.preventDefault(); };
+    const onBlockCopy = (e) => {
+      if (!antiActive || daNop) return;
+      const t = (e.target?.tagName || "").toUpperCase();
+      if (t !== "INPUT" && t !== "TEXTAREA") e.preventDefault();
+    };
+
+    function batGiamSatKiemTra() {
+      const ac = layCauHinhChongGianLan();
+      if (!ac.isKT) return;
+      antiActive = true;
+      tabSwitches = 0;
+      if (ac.block_tab) {
+        capNhatBadgeViPham();
+        document.addEventListener("visibilitychange", onVisChange);
+        window.addEventListener("blur", onWinBlur);
+      }
+      if (ac.block_copy) {
+        document.getElementById("layout-root").classList.add("anti-copy");
+        document.addEventListener("contextmenu", onBlockCtx);
+        document.addEventListener("copy", onBlockCopy);
+        document.addEventListener("cut", onBlockCopy);
+      }
+      if (ac.fullscreen) {
+        document.addEventListener("fullscreenchange", onFullChange);
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      }
+    }
+
+    function tatGiamSatKiemTra() {
+      antiActive = false;
+      document.removeEventListener("visibilitychange", onVisChange);
+      window.removeEventListener("blur", onWinBlur);
+      document.removeEventListener("fullscreenchange", onFullChange);
+      document.removeEventListener("contextmenu", onBlockCtx);
+      document.removeEventListener("copy", onBlockCopy);
+      document.removeEventListener("cut", onBlockCopy);
+      document.getElementById("layout-root")?.classList.remove("anti-copy");
+      document.getElementById("cheat-overlay")?.classList.add("hidden");
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    async function batDau() {
       const hoTen = document.getElementById("ho-ten").value.trim();
       if (!hoTen) { alert("Vui lòng nhập họ và tên!"); return; }
       const lopHoc = document.getElementById("lop-hoc").value.trim();
+      const ac = layCauHinhChongGianLan();
+      if (ac.one_attempt) {
+        const doneLocal = docTrangThaiDaNop(de.id);
+        if (doneLocal) {
+          alert("Thiết bị này đã hoàn thành bài kiểm tra này (chỉ được làm 1 lần)!");
+          return;
+        }
+        try {
+          const { data: rows } = await sb.from("bai_lam").select("ho_ten, lop_hoc").eq("de_thi_id", de.id);
+          if (Array.isArray(rows) && rows.length) {
+            const normName = boDauTiengViet(hoTen).toLowerCase().replace(/\s+/g, " ").trim();
+            const normLop = boDauTiengViet(lopHoc).toLowerCase().replace(/\s+/g, "").trim();
+            const trung = rows.some(r => {
+              const rn = boDauTiengViet(String(r.ho_ten || "")).toLowerCase().replace(/\s+/g, " ").trim();
+              const rl = boDauTiengViet(String(r.lop_hoc || "").replace(/\s*\[.*\]$/, "").replace(/\s*\(Mã.*\)$/i, "")).toLowerCase().replace(/\s+/g, "").trim();
+              return rn === normName && (!normLop || !rl || rl === normLop);
+            });
+            if (trung) {
+              alert(`Học sinh "${hoTen}"${lopHoc ? " (lớp " + lopHoc + ")" : ""} đã nộp bài kiểm tra này trước đó! Chế độ Kiểm tra chỉ cho phép làm 1 lần.`);
+              return;
+            }
+          }
+        } catch {}
+      }
       document.getElementById("start-box").classList.add("hidden");
       document.getElementById("quiz-box").classList.remove("hidden");
       document.getElementById("hs-info").textContent = `${hoTen}${lopHoc ? " • " + lopHoc : ""}`;
@@ -496,6 +694,7 @@
         giay--;
       };
       tick(); timerId = setInterval(tick, 1000);
+      batGiamSatKiemTra();
     }
 
     /* Chế độ 1: Render TOÀN BỘ ĐỀ ĐÃ ĐẢO (không hiển thị đề gốc) */
@@ -809,7 +1008,7 @@
           : { photo: true, file: false, paste: false };
         const _onlyPhoto = _em.photo && !_em.file && !_em.paste;
         if (!_em.photo && !_em.file && !_em.paste) {
-          html += `<div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;text-align:center;font-size:13px;color:#475569;">Giáo viên không yêu cầu nộp ảnh/file tự luận online — em làm phần Tự luận ra giấy nhé. <span style="font-size:10.5px;background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;font-weight:700;">v11.8</span></div>`;
+          html += `<div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;text-align:center;font-size:13px;color:#475569;">Giáo viên không yêu cầu nộp ảnh/file tự luận online — em làm phần Tự luận ra giấy nhé. <span style="font-size:10.5px;background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;font-weight:700;">v11.9</span></div>`;
         } else html += `<div class="essay-upload" id="essay-dropzone"${(_em.file || _em.paste) ? ` ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="onDropTuLuan(event)"` : ""}>
           <p style="margin:0 0 4px;"><strong>${_onlyPhoto ? "Chụp ảnh bài làm Tự luận để nộp" : "Nộp bài Tự luận (1 hoặc nhiều file / ảnh tùy ý)"}</strong> <span style="font-size:10.5px;background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;vertical-align:middle;font-weight:700;">v11.4</span></p>
           <p style="margin:0;font-size:12px;color:#6b7280;">${_onlyPhoto ? "Chụp 1 ảnh hết bài hoặc nhiều ảnh tùy ý — ảnh mới sẽ <strong>tự cộng thêm</strong>, không mất ảnh cũ." : "1 file/ảnh có thể chứa <strong>tất cả các câu</strong>, <strong>vài câu</strong> hoặc tách ra nhiều file/ảnh — miễn gửi đủ bài làm. Thêm mục mới sẽ <strong>tự cộng dồn</strong>."}</p>
@@ -817,9 +1016,9 @@
           ${_em.photo ? `<input type="file" id="essay-camera" accept="image/*" capture="environment" multiple class="hidden" onchange="chonFileTuLuan('essay-camera')">
           <input type="file" id="essay-gallery" accept="image/*" multiple class="hidden" onchange="chonFileTuLuan('essay-gallery')">` : ""}
           <div class="essay-actions">
-            ${_em.photo ? `<button type="button" class="btn-sub" id="btn-essay-cam" onclick="document.getElementById('essay-camera').click()">📷 Chụp ảnh (1 hoặc nhiều)</button>
-            <button type="button" class="btn-sub" id="btn-essay-gal" onclick="document.getElementById('essay-gallery').click()">🖼️ Chọn ảnh từ máy (1 hoặc nhiều)</button>` : ""}
-            ${_em.file ? `<button type="button" class="btn-sub" id="btn-essay-file" onclick="document.getElementById('essay-files').click()">📁 Chọn file (1 hoặc nhiều)</button>` : ""}
+            ${_em.photo ? `<button type="button" class="btn-sub" id="btn-essay-cam" onclick="tamNgungGiamSat(35000);document.getElementById('essay-camera').click()">📷 Chụp ảnh (1 hoặc nhiều)</button>
+            <button type="button" class="btn-sub" id="btn-essay-gal" onclick="tamNgungGiamSat(30000);document.getElementById('essay-gallery').click()">🖼️ Chọn ảnh từ máy (1 hoặc nhiều)</button>` : ""}
+            ${_em.file ? `<button type="button" class="btn-sub" id="btn-essay-file" onclick="tamNgungGiamSat(30000);document.getElementById('essay-files').click()">📁 Chọn file (1 hoặc nhiều)</button>` : ""}
             ${_em.paste ? `<button type="button" class="btn-sub" id="btn-essay-paste" onclick="bamNutDanAnhTuLuan()">📋 Dán ảnh cắt (1 hoặc nhiều)</button>` : ""}
           </div>
           ${_em.paste ? `<div id="essay-paste-box" class="essay-paste-box" tabindex="0" onclick="this.focus()" onpaste="if(xuLyDanAnhTuLuan(event.clipboardData))event.preventDefault()">Cắt ảnh màn hình (<strong>Win + Shift + S</strong>) rồi bấm vào đây &amp; nhấn <strong>Ctrl + V</strong> (dán nhiều ảnh liên tiếp) hoặc kéo thả file/ảnh vào khung này.</div>
@@ -834,9 +1033,10 @@
       veCongThuc(phieuEl);
     }
 
-    async function nopBai() {
+    async function nopBai(autoSubmit = false, autoReason = "") {
       if (daNop) return;
       daNop = true; clearInterval(timerId);
+      tatGiamSatKiemTra();
       const btnNop = document.getElementById("btn-nop");
       btnNop.disabled = true; btnNop.textContent = "Đang nộp bài...";
 
@@ -932,9 +1132,16 @@
       ["essay-files","essay-camera","essay-gallery","btn-essay-file","btn-essay-cam","btn-essay-gal","btn-essay-paste"].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = true; });
       veDanhSachFileTuLuan();
       diem = Math.round(diem * 100) / 100; maxTN = Math.round(maxTN * 100) / 100;
+      const acInfo = layCauHinhChongGianLan();
+      const vpTag = acInfo.isKT && (autoSubmit || tabSwitches > 0)
+        ? (autoSubmit ? ` [Tự nộp: ${autoReason || (tabSwitches + " lần rời tab")}]` : ` [VP: ${tabSwitches} lần rời tab]`)
+        : "";
       const kqBox = document.getElementById("ket-qua");
-      kqBox.innerHTML = `<h2 style="margin:0 0 4px;color:#1d4ed8;">Đã nộp bài (Mã đề ${maDe})! Điểm trắc nghiệm: ${diem} / ${maxTN}</h2>
-        <p style="margin:0;font-size:13.5px;">${showAns ? `Đạt trọn câu: ${soDung}/${tongTN}` : "Giáo viên đang ẩn đáp án chi tiết."}${uploadedFiles.length ? ` • Đã gửi ${uploadedFiles.length} file tự luận.` : ""}</p>`;
+      kqBox.innerHTML = `<h2 style="margin:0 0 4px;color:${autoSubmit ? "#b91c1c" : "#1d4ed8"};">${autoSubmit ? "Đã tự động nộp bài" : "Đã nộp bài"} (Mã đề ${maDe})! Điểm trắc nghiệm: ${diem} / ${maxTN}</h2>
+        ${autoSubmit ? `<p style="margin:4px 0;color:#b91c1c;font-weight:700;font-size:13.5px;">Lý do: ${esc(autoReason || ("Vượt quá số lần rời màn hình (" + tabSwitches + ")"))}</p>` : ""}
+        ${(!autoSubmit && acInfo.isKT && tabSwitches > 0) ? `<p style="margin:4px 0;color:#9a3412;font-size:13px;font-weight:600;">⚠️ Đã ghi nhận ${tabSwitches} lần rời màn hình gửi về giáo viên.</p>` : ""}
+        <p style="margin:0;font-size:13.5px;">${showAns ? `Đạt trọn câu: ${soDung}/${tongTN}` : "Giáo viên đang ẩn đáp án chi tiết."}${uploadedFiles.length ? ` • Đã gửi ${uploadedFiles.length} file tự luận.` : ""}</p>
+        ${!acInfo.isKT ? `<button type="button" class="btn-retry" onclick="location.reload()">🔄 Làm lại bài ôn tập</button>` : ""}`;
       kqBox.classList.remove("hidden"); btnNop.classList.add("hidden");
       veCongThuc(document.getElementById("phieu-hs"));
 
@@ -942,7 +1149,7 @@
       const rowData = {
         de_thi_id: de.id,
         ho_ten: document.getElementById("ho-ten").value.trim(),
-        lop_hoc: lopGhi ? `${lopGhi} (Mã ${maDe})` : `Mã ${maDe}`,
+        lop_hoc: (lopGhi ? `${lopGhi} (Mã ${maDe})` : `Mã ${maDe}`) + vpTag,
         so_dung: soDung, tong_cau: tongTN, diem, file_tu_luan: uploadedFiles
       };
       let { error: insErr } = await sb.from("bai_lam").insert(rowData);
@@ -957,6 +1164,9 @@
       if (insErr) {
         kqBox.innerHTML += `<p style="margin:6px 0 0;color:#b91c1c;font-weight:700;">⚠️ Chưa lưu được điểm lên máy chủ: ${esc(insErr.message)}</p>`;
       } else {
+        if (acInfo.one_attempt) {
+          luuTrangThaiDaNop(de.id, { ho_ten: rowData.ho_ten, lop: lopGhi, diem, ma: maDe });
+        }
         kqBox.innerHTML += `<p style="margin:6px 0 0;color:#15803d;font-weight:600;">✓ Đã lưu bài làm &amp; điểm lên hệ thống giáo viên${uploadedFiles.length ? ` (kèm ${uploadedFiles.length} file tự luận)` : ""}.</p>`;
       }
     }
