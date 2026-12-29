@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v11.6)</title>
+  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v11.7)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -210,7 +210,7 @@
 
     <div id="app-box" class="hidden">
       <div class="top">
-        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v11.6</span></h2>
+        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v11.7</span></h2>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
           <a class="link-nav" href="index.html">← Trang chủ</a>
           <a class="link-nav" href="admin.html">Đăng tài liệu</a>
@@ -1287,7 +1287,7 @@
           ${tfAns.map((arr, i) => `<div class="tf-row"><strong style="min-width:46px;">Câu ${i + 1}:</strong>${arr.map((b, j) => `<button type="button" class="tf-pill ${b ? "d" : "s"}" onclick="doiTf(${i},${j})">${CH[j]}: ${b ? "Đ" : "S"}</button>`).join("")}${taoSelectMucDo("tfLvl", i, tfLvl[i])}</div>`).join("")}</div>`;
       }
       if (shortAns.length) {
-        html += `<div class="part-box"><div class="part-title">Phần III — ${shortAns.length} câu Trả lời ngắn</div>
+        html += `<div class="part-box"><div class="part-title">Phần III — ${shortAns.length} câu Trả lời ngắn <span style="font-weight:400;font-size:11.5px;color:#475569;">(Chấm linh hoạt: 0,5 = 0.5 = 1/2, bỏ qua x=/đơn vị, hỗ trợ nhiều ĐA cách bởi |)</span></div>
           <input type="text" placeholder="Dán nhanh: 2,1; 5; -3" oninput="nhapNhanhShort(this.value)">
           <div class="ans-grid" style="grid-template-columns:repeat(auto-fill, minmax(175px, 1fr));">${shortAns.map((v, i) => `<div class="ans-cell"><span>${i + 1}.</span><input type="text" value="${esc(v)}" placeholder="Đáp số" oninput="shortAns[${i}]=this.value" style="padding:4px 6px;font-size:12.5px;">${taoSelectMucDo("shortLvl", i, shortLvl[i])}</div>`).join("")}</div></div>`;
       }
