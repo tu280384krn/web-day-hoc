@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Làm Bài Trực Tuyến (v11.7)</title>
+  <title>Làm Bài Trực Tuyến (v11.8)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -251,20 +251,33 @@
     }
     function chuanHoa(s) { return String(s || "").trim().toLowerCase().replace(/\s+/g, "").replace(/,/g, "."); }
 
-    // Chấm Phần III (trả lời ngắn) linh hoạt & công bằng cho học sinh (v11.7)
+    // Chấm Phần III (trả lời ngắn) linh hoạt & công bằng cho học sinh (v11.8)
     function lamSachSoVaBieuThuc(raw) {
       let s = String(raw ?? "").trim().toLowerCase();
       if (!s) return "";
+      // Bỏ dấu $ bao quanh nếu giáo viên/học sinh dán công thức LaTeX (VD: $4\pi$)
+      s = s.replace(/^\$+|\$+$/g, "").trim();
       // Bỏ tiền tố kiểu "x =", "đáp số:", "kq:" TRƯỚC khi đổi dấu ':' thành '/'
       s = s.replace(/^(?:đáp\s*án|dap\s*an|đáp\s*số|dap\s*so|kq|key|[a-z])\s*[:=≈]\s*/i, "");
-      // Chuẩn hóa dấu trừ Unicode, dấu nhân, dấu chia, ngoặc
+      // Chuyển một số lệnh LaTeX phổ biến sang dạng biểu thức chuẩn
+      s = s.replace(/\\left|\\right/g, "")
+           .replace(/\\(?:cdot|times)/g, "*")
+           .replace(/\\div/g, "/")
+           .replace(/\\pi\b/g, "pi");
+      let prevFrac;
+      do {
+        prevFrac = s;
+        s = s.replace(/\\d?frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, "(($1)/($2))");
+        s = s.replace(/\\sqrt\s*\{([^{}]+)\}/g, "sqrt($1)");
+      } while (s !== prevFrac);
+      // Chuẩn hóa dấu trừ Unicode, dấu nhân, dấu chia, căn thức, số pi
       s = s.replace(/[−–—]/g, "-")
            .replace(/[×·]/g, "*")
            .replace(/[÷:]/g, "/")
            .replace(/√\s*([0-9.,]+)/g, "sqrt($1)")
            .replace(/√\s*\(/g, "sqrt(")
            .replace(/π/g, "pi");
-      // Bỏ khoảng trắng quanh dấu phẩy/chấm/gạch chéo
+      // Bỏ khoảng trắng dư
       s = s.replace(/\s+/g, " ").trim();
       // Nếu là số có khoảng trắng phân tách hàng nghìn (VD: "18 000") -> "18000"
       if (/^[-+]?\d{1,3}(?:\s\d{3})+(?:[.,]\d+)?$/.test(s)) {
@@ -283,13 +296,17 @@
 
     function tinhGiaTriSoAnToan(s) {
       if (!s) return NaN;
-      // Hỗ trợ dạng hỗn số? Không cần phức tạp; hỗ trợ số thập phân, phân số, sqrt, pi, ^
+      // Hỗ trợ số thập phân, phân số, sqrt, pi, ^ và phép nhân ngầm (4π, 2√3, 2(3+1), π√2)
       let js = s.replace(/pi/g, "(Math.PI)")
                 .replace(/sqrt\(/g, "Math.sqrt(")
                 .replace(/\^/g, "**");
+      // Tự chèn dấu * cho phép nhân ngầm: 4(Math.PI) -> 4*(Math.PI), 2Math.sqrt(3) -> 2*Math.sqrt(3)
+      js = js.replace(/(\d)(?=\(|Math\.)/g, "$1*")
+             .replace(/(\))(?=\(|\d|Math\.)/g, "$1*");
+      const hasPi = /Math\.PI/.test(js);
       const check = js.replace(/Math\.(PI|sqrt)/g, "");
       if (!/^[0-9+\-*/().]+$/.test(check)) return NaN;
-      if (!/[0-9]/.test(check)) return NaN;
+      if (!hasPi && !/[0-9]/.test(check)) return NaN;
       try {
         const v = Function(`"use strict"; return (${js});`)();
         return (typeof v === "number" && isFinite(v)) ? v : NaN;
@@ -792,7 +809,7 @@
           : { photo: true, file: false, paste: false };
         const _onlyPhoto = _em.photo && !_em.file && !_em.paste;
         if (!_em.photo && !_em.file && !_em.paste) {
-          html += `<div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;text-align:center;font-size:13px;color:#475569;">Giáo viên không yêu cầu nộp ảnh/file tự luận online — em làm phần Tự luận ra giấy nhé. <span style="font-size:10.5px;background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;font-weight:700;">v11.7</span></div>`;
+          html += `<div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;text-align:center;font-size:13px;color:#475569;">Giáo viên không yêu cầu nộp ảnh/file tự luận online — em làm phần Tự luận ra giấy nhé. <span style="font-size:10.5px;background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;font-weight:700;">v11.8</span></div>`;
         } else html += `<div class="essay-upload" id="essay-dropzone"${(_em.file || _em.paste) ? ` ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="onDropTuLuan(event)"` : ""}>
           <p style="margin:0 0 4px;"><strong>${_onlyPhoto ? "Chụp ảnh bài làm Tự luận để nộp" : "Nộp bài Tự luận (1 hoặc nhiều file / ảnh tùy ý)"}</strong> <span style="font-size:10.5px;background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;vertical-align:middle;font-weight:700;">v11.4</span></p>
           <p style="margin:0;font-size:12px;color:#6b7280;">${_onlyPhoto ? "Chụp 1 ảnh hết bài hoặc nhiều ảnh tùy ý — ảnh mới sẽ <strong>tự cộng thêm</strong>, không mất ảnh cũ." : "1 file/ảnh có thể chứa <strong>tất cả các câu</strong>, <strong>vài câu</strong> hoặc tách ra nhiều file/ảnh — miễn gửi đủ bài làm. Thêm mục mới sẽ <strong>tự cộng dồn</strong>."}</p>
