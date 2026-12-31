@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Làm Bài Trực Tuyến (v12.0)</title>
+  <title>Làm Bài Trực Tuyến (v12.2)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -175,6 +175,17 @@
     <button id="btn-start" class="btn-main" onclick="batDau()">Bắt đầu làm bài (tạo mã đề riêng)</button>
   </div>
 
+  <div id="waiting-room" class="start-box hidden" style="text-align:center;">
+    <h2 id="wait-title" style="margin-top:0;color:#1e3a8a;"></h2>
+    <div style="font-size:38px;margin:10px 0;">⏳</div>
+    <p style="font-size:15.5px;font-weight:700;color:#854d0e;margin:6px 0;">Đang chờ giáo viên bấm "Bắt đầu làm bài"...</p>
+    <p id="wait-meta" style="font-size:13.5px;color:#475569;margin:6px 0 6px;"></p>
+    <p id="wait-peers" style="font-size:13px;font-weight:700;color:#1d4ed8;margin:0 0 12px;"></p>
+    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;font-size:13px;color:#1e40af;">
+      Hệ thống tự kiểm tra mỗi 3 giây. Ngay khi thầy/cô bấm bắt đầu, đề sẽ <b>tự động mở</b> và cả lớp cùng chạy chung 1 mốc thời gian!
+    </div>
+  </div>
+
   <div id="quiz-box" class="hidden">
     <div class="timer">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -273,7 +284,7 @@
     }
     function chuanHoa(s) { return String(s || "").trim().toLowerCase().replace(/\s+/g, "").replace(/,/g, "."); }
 
-    // Chấm Phần III (trả lời ngắn) linh hoạt & công bằng cho học sinh (v12.0)
+    // Chấm Phần III (trả lời ngắn) linh hoạt & công bằng cho học sinh (v12.2)
     function lamSachSoVaBieuThuc(raw) {
       let s = String(raw ?? "").trim().toLowerCase();
       if (!s) return "";
@@ -487,7 +498,8 @@
         short_pts: _base0.short_pts,
         essay_pts_list: _base0.essay_pts_list,
         hdc_url: _base0.hdc_url,
-        hdc_name: _base0.hdc_name
+        hdc_name: _base0.hdc_name,
+        sync_timer: _base0.sync_timer || null
       };
       document.getElementById("loading").classList.add("hidden");
       document.getElementById("start-box").classList.remove("hidden");
@@ -495,6 +507,27 @@
       const tong = sheet.mcq.length + sheet.tf.length + sheet.short.length + (sheet.essay || 0);
       const modeText = sheet.display_mode === "cards" ? "Từng câu cỡ chữ lớn" : "Hiển thị cả đề đã đảo";
       document.getElementById("de-meta").textContent = `${data.lop} • ${tong} câu • ${data.thoi_gian_phut} phút • ${modeText}`;
+
+      const _stSync = (sheet.sync_timer && typeof sheet.sync_timer === "object") ? sheet.sync_timer : { enabled: false };
+      if (_stSync.enabled) {
+        const ln0 = document.getElementById("lock-notice");
+        if (_stSync.status === "ended" || (_stSync.status === "running" && _stSync.ends_at && Date.now() >= Number(_stSync.ends_at))) {
+          ln0.classList.remove("hidden");
+          ln0.style.background = "#fee2e2"; ln0.style.borderColor = "#fca5a5"; ln0.style.color = "#991b1b";
+          ln0.innerHTML = "<strong>⏹ Bài làm này đã hết giờ chung của lớp!</strong><br>Không thể bắt đầu làm bài mới.";
+          document.getElementById("btn-start").disabled = true;
+          document.getElementById("btn-start").textContent = "Đã hết giờ làm bài";
+        } else if (_stSync.status === "waiting") {
+          ln0.classList.remove("hidden");
+          ln0.style.background = "#fefce8"; ln0.style.borderColor = "#fde047"; ln0.style.color = "#854d0e";
+          ln0.innerHTML = "<strong>⏱️ Lớp dùng đồng hồ chung.</strong> Nhập họ tên &amp; lớp rồi bấm nút bên dưới để vào phòng chờ giáo viên phát lệnh bắt đầu.";
+        } else if (_stSync.status === "running" && _stSync.ends_at) {
+          const leftMin = Math.max(1, Math.ceil((Number(_stSync.ends_at) - Date.now()) / 60000));
+          ln0.classList.remove("hidden");
+          ln0.style.background = "#f0fdf4"; ln0.style.borderColor = "#86efac"; ln0.style.color = "#166534";
+          ln0.innerHTML = `<strong>🟢 Bài đang diễn ra!</strong> Thời gian còn lại của cả lớp khoảng <b>${leftMin} phút</b> (vào muộn vẫn hết giờ đúng lúc với cả lớp).`;
+        }
+      }
 
       const isKT = sheet.che_do === "kiemtra";
       const ac = layCauHinhChongGianLan();
@@ -528,7 +561,7 @@
       }
     }
 
-    // ---- Hệ thống chế độ Ôn tập / Kiểm tra & Chống gian lận (v12.0) ----
+    // ---- Hệ thống chế độ Ôn tập / Kiểm tra & Chống gian lận (v12.2) ----
     let tabSwitches = 0;
     let lastLeaveTs = 0;
     let suppressLeaveUntil = 0;
@@ -677,7 +710,98 @@
           }
         } catch {}
       }
+      // Kiểm tra trạng thái đồng hồ chung mới nhất trên Supabase
+      let activeSync = (sheet.sync_timer && typeof sheet.sync_timer === "object") ? sheet.sync_timer : { enabled: false };
+      if (activeSync.enabled) {
+        try {
+          const { data: latest } = await sb.from("de_thi").select("cau_hoi").eq("id", de.id).single();
+          const s0 = latest?.cau_hoi?.[0];
+          if (s0 && s0.sync_timer) { activeSync = s0.sync_timer; sheet.sync_timer = s0.sync_timer; }
+        } catch {}
+        if (activeSync.status === "ended" || (activeSync.status === "running" && activeSync.ends_at && Date.now() >= Number(activeSync.ends_at))) {
+          alert("Đã hết giờ làm bài chung của lớp!");
+          return;
+        }
+        if (activeSync.status === "waiting") {
+          document.getElementById("start-box").classList.add("hidden");
+          document.getElementById("waiting-room").classList.remove("hidden");
+          document.getElementById("wait-title").textContent = de.tieu_de;
+          document.getElementById("wait-meta").textContent = `${hoTen}${lopHoc ? " • " + lopHoc : ""} • Thời gian làm bài: ${de.thoi_gian_phut} phút`;
+          window._hsWaitKey = "hs-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+          const _leaveWaitCh = () => {
+            if (window._hsWaitCh) {
+              try { window._hsWaitCh.untrack(); sb.removeChannel(window._hsWaitCh); } catch {}
+              window._hsWaitCh = null;
+            }
+          };
+          _leaveWaitCh();
+          const _triggerStartFromWait = async () => {
+            if (window._waitPollId) { clearInterval(window._waitPollId); window._waitPollId = null; }
+            _leaveWaitCh();
+            let _st = { enabled: true, status: "running" };
+            try {
+              const { data: latest } = await sb.from("de_thi").select("cau_hoi").eq("id", de.id).single();
+              if (latest?.cau_hoi?.[0]?.sync_timer) _st = latest.cau_hoi[0].sync_timer;
+            } catch {}
+            sheet.sync_timer = _st;
+            document.getElementById("waiting-room").classList.add("hidden");
+            khoiDongBaiLam(hoTen, lopHoc, _st);
+          };
+          try {
+            window._hsWaitCh = sb.channel("phong-cho-de-" + de.id, { config: { presence: { key: window._hsWaitKey } } });
+            window._hsWaitCh.on("presence", { event: "sync" }, () => {
+              const state = window._hsWaitCh.presenceState();
+              let nHs = 0;
+              Object.values(state).forEach(arr => (arr || []).forEach(it => { if (it && it.role === "hs") nHs++; }));
+              const pe = document.getElementById("wait-peers");
+              if (pe) pe.textContent = nHs > 0 ? `👥 Hiện có ${nHs} học sinh đang trong phòng chờ` : "";
+            });
+            window._hsWaitCh.on("broadcast", { event: "kick" }, ({ payload }) => {
+              if (payload && payload.key === window._hsWaitKey) {
+                if (window._waitPollId) { clearInterval(window._waitPollId); window._waitPollId = null; }
+                _leaveWaitCh();
+                document.getElementById("waiting-room").innerHTML = `<div style="padding:10px 0;">
+                  <div style="font-size:36px;margin-bottom:8px;">🚫</div>
+                  <h3 style="color:#b91c1c;margin:0 0 8px;">Em đã bị mời ra khỏi phòng chờ</h3>
+                  <p style="font-size:14px;color:#475569;margin:0 0 14px;">Vui lòng kiểm tra lại đúng <b>Họ và tên</b> &amp; <b>Lớp</b> rồi vào lại nhé.</p>
+                  <button type="button" class="btn-main" onclick="location.reload()">Nhập lại thông tin</button>
+                </div>`;
+              }
+            });
+            window._hsWaitCh.on("broadcast", { event: "start" }, () => { _triggerStartFromWait(); });
+            window._hsWaitCh.subscribe(async (status) => {
+              if (status === "SUBSCRIBED" && window._hsWaitCh) {
+                await window._hsWaitCh.track({ role: "hs", key: window._hsWaitKey, ho_ten: hoTen, lop: lopHoc, joined_at: Date.now() });
+              }
+            });
+          } catch {}
+          if (window._waitPollId) clearInterval(window._waitPollId);
+          window._waitPollId = setInterval(async () => {
+            try {
+              const { data: latest } = await sb.from("de_thi").select("cau_hoi").eq("id", de.id).single();
+              const st = latest?.cau_hoi?.[0]?.sync_timer;
+              if (!st || !st.enabled || st.status === "running") {
+                clearInterval(window._waitPollId); window._waitPollId = null;
+                if (window._hsWaitCh) { try { window._hsWaitCh.untrack(); sb.removeChannel(window._hsWaitCh); } catch {} window._hsWaitCh = null; }
+                sheet.sync_timer = st || { enabled: false };
+                document.getElementById("waiting-room").classList.add("hidden");
+                khoiDongBaiLam(hoTen, lopHoc, st);
+              } else if (st.status === "ended") {
+                clearInterval(window._waitPollId); window._waitPollId = null;
+                alert("Giáo viên đã kết thúc bài kiểm tra!");
+                location.reload();
+              }
+            } catch {}
+          }, 3000);
+          return;
+        }
+      }
+      khoiDongBaiLam(hoTen, lopHoc, activeSync);
+    }
+
+    function khoiDongBaiLam(hoTen, lopHoc, activeSync) {
       document.getElementById("start-box").classList.add("hidden");
+      document.getElementById("waiting-room").classList.add("hidden");
       document.getElementById("quiz-box").classList.remove("hidden");
       document.getElementById("hs-info").textContent = `${hoTen}${lopHoc ? " • " + lopHoc : ""}`;
 
@@ -708,14 +832,34 @@
       }
       vePhieu();
 
-      let giay = de.thoi_gian_phut * 60;
+      const isSynced = activeSync && activeSync.enabled && activeSync.status === "running" && activeSync.ends_at;
+      const targetEndMs = isSynced ? Number(activeSync.ends_at) : (Date.now() + de.thoi_gian_phut * 60 * 1000);
       const dh = document.getElementById("dong-ho");
       const tick = () => {
+        const giay = Math.max(0, Math.ceil((targetEndMs - Date.now()) / 1000));
         dh.textContent = `${String(Math.floor(giay / 60)).padStart(2, "0")}:${String(giay % 60).padStart(2, "0")}`;
-        if (giay <= 0) { clearInterval(timerId); nopBai(); }
-        giay--;
+        if (giay <= 0) {
+          clearInterval(timerId);
+          if (window._syncEndPollId) { clearInterval(window._syncEndPollId); window._syncEndPollId = null; }
+          nopBai(true, isSynced ? "Hết giờ làm bài chung của lớp" : "Hết giờ làm bài");
+        }
       };
       tick(); timerId = setInterval(tick, 1000);
+      if (isSynced) {
+        if (window._syncEndPollId) clearInterval(window._syncEndPollId);
+        window._syncEndPollId = setInterval(async () => {
+          if (daNop) { clearInterval(window._syncEndPollId); return; }
+          try {
+            const { data: latest } = await sb.from("de_thi").select("cau_hoi").eq("id", de.id).single();
+            const st = latest?.cau_hoi?.[0]?.sync_timer;
+            if (st && st.enabled && st.status === "ended") {
+              clearInterval(window._syncEndPollId); window._syncEndPollId = null;
+              clearInterval(timerId);
+              nopBai(true, "Giáo viên đã kết thúc & thu bài");
+            }
+          } catch {}
+        }, 10000);
+      }
       batGiamSatKiemTra();
     }
 
@@ -1030,7 +1174,7 @@
           : { photo: true, file: false, paste: false };
         const _onlyPhoto = _em.photo && !_em.file && !_em.paste;
         if (!_em.photo && !_em.file && !_em.paste) {
-          html += `<div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;text-align:center;font-size:13px;color:#475569;">Giáo viên không yêu cầu nộp ảnh/file tự luận online — em làm phần Tự luận ra giấy nhé. <span style="font-size:10.5px;background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;font-weight:700;">v12.0</span></div>`;
+          html += `<div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;text-align:center;font-size:13px;color:#475569;">Giáo viên không yêu cầu nộp ảnh/file tự luận online — em làm phần Tự luận ra giấy nhé. <span style="font-size:10.5px;background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;font-weight:700;">v12.2</span></div>`;
         } else html += `<div class="essay-upload" id="essay-dropzone"${(_em.file || _em.paste) ? ` ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="onDropTuLuan(event)"` : ""}>
           <p style="margin:0 0 4px;"><strong>${_onlyPhoto ? "Chụp ảnh bài làm Tự luận để nộp" : "Nộp bài Tự luận (1 hoặc nhiều file / ảnh tùy ý)"}</strong> <span style="font-size:10.5px;background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;vertical-align:middle;font-weight:700;">v11.4</span></p>
           <p style="margin:0;font-size:12px;color:#6b7280;">${_onlyPhoto ? "Chụp 1 ảnh hết bài hoặc nhiều ảnh tùy ý — ảnh mới sẽ <strong>tự cộng thêm</strong>, không mất ảnh cũ." : "1 file/ảnh có thể chứa <strong>tất cả các câu</strong>, <strong>vài câu</strong> hoặc tách ra nhiều file/ảnh — miễn gửi đủ bài làm. Thêm mục mới sẽ <strong>tự cộng dồn</strong>."}</p>
@@ -1058,6 +1202,7 @@
     async function nopBai(autoSubmit = false, autoReason = "") {
       if (daNop) return;
       daNop = true; clearInterval(timerId);
+      if (window._syncEndPollId) { clearInterval(window._syncEndPollId); window._syncEndPollId = null; }
       tatGiamSatKiemTra();
       const btnNop = document.getElementById("btn-nop");
       btnNop.disabled = true; btnNop.textContent = "Đang nộp bài...";

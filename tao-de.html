@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v12.0)</title>
+  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v12.2)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -221,7 +221,7 @@
 
     <div id="app-box" class="hidden">
       <div class="top">
-        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v12.0</span></h2>
+        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v12.2</span></h2>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
           <a class="link-nav" href="index.html">← Trang chủ</a>
           <a class="link-nav" href="admin.html">Đăng tài liệu</a>
@@ -327,6 +327,14 @@
             <div style="font-size:11.5px;color:#64748b;margin-top:6px;line-height:1.45;">
               Lưu ý: trên trình duyệt web không thể khóa cứng hoàn toàn hệ điều hành như phần mềm riêng, nhưng hệ thống sẽ phát hiện chuyển tab, khóa sao chép và gửi số lần vi phạm về Bảng điểm. Khi học sinh chụp ảnh Tự luận bằng điện thoại, máy tự tạm ngừng đếm rời tab để tránh báo nhầm.
             </div>
+          </div>
+        </div>
+        <div style="margin-top:10px;padding:10px 12px;border-radius:10px;border:1.5px solid #bfdbfe;background:#eff6ff;">
+          <label class="check-label" style="color:#1e3a8a;font-weight:700;font-size:13px;">
+            <input type="checkbox" id="sync-timer-enabled"> ⏱️ Dùng đồng hồ chung cả lớp (học sinh chờ giáo viên bấm "Bắt đầu làm bài")
+          </label>
+          <div style="font-size:11.5px;color:#475569;margin-top:3px;padding-left:22px;">
+            Khi bật, học sinh vào link sớm sẽ ở phòng chờ; khi thầy bấm <b>Bắt đầu làm bài</b> ở danh sách đề bên dưới, cả lớp chạy chung 1 mốc giờ. Học sinh vào muộn bị trừ phần giờ đã qua và hết giờ sẽ tự động nộp bài.
           </div>
         </div>
         <div class="row-2">
@@ -1529,7 +1537,7 @@
         const payload = [{
           type: "sheet", file_url: deUrl, file_path: dePath, ten_file: fileDe.name,
           hdc_url: hdcUrl, hdc_path: hdcPath, hdc_name: hdcName,
-          che_do: cheDo, anti_cheat: antiCheat, show_answers: showAnswers, shuffle, shuffle_by_level: shuffleByLevel, hide_level_tag: hideLevelTag, display_mode: displayMode, essay_modes: essayModes,
+          che_do: cheDo, anti_cheat: antiCheat, sync_timer: { enabled: !!document.getElementById('sync-timer-enabled')?.checked, status: 'waiting', started_at: null, ends_at: null }, show_answers: showAnswers, shuffle, shuffle_by_level: shuffleByLevel, hide_level_tag: hideLevelTag, display_mode: displayMode, essay_modes: essayModes,
           mcq_lvl: mcqLvl, tf_lvl: tfLvl, short_lvl: shortLvl,
           mcq: mcqAns, tf: tfAns, short: shortAns, essay: nEssay,
           mcq_q: ganAnhCau(mcqQ), tf_q: ganAnhCau(tfQ), short_q: ganAnhCau(shortQ), essay_q: ganAnhCau(essayQ),
@@ -1600,6 +1608,171 @@
       // Gợi ý mặc định: Kiểm tra thì ẩn đáp án, Ôn tập thì hiện đáp án (giáo viên vẫn đổi lại được)
       const radio = document.querySelector(`input[name="show-ans"][value="${isKT ? "false" : "true"}"]`);
       if (radio) radio.checked = true;
+    }
+
+    let syncTickId = null;
+
+    function fmtConLai(ms) {
+      const s = Math.max(0, Math.ceil(ms / 1000));
+      const m = Math.floor(s / 60), r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function capNhatDongHoGv() {
+      const now = Date.now();
+      document.querySelectorAll("[data-sync-ends]").forEach(el => {
+        const ends = Number(el.getAttribute("data-sync-ends")) || 0;
+        const left = ends - now;
+        if (left <= 0) {
+          el.textContent = "Đã hết giờ làm bài chung!";
+          el.style.color = "#b91c1c";
+        } else {
+          el.textContent = `🟢 Đang làm bài • Còn ${fmtConLai(left)}`;
+          el.style.color = left < 60000 ? "#b91c1c" : "#15803d";
+        }
+      });
+    }
+
+    async function luuSyncTimer(deId, nextSync) {
+      const d = dsDeMapCache[deId];
+      if (!d || !Array.isArray(d.cau_hoi) || !d.cau_hoi.length) return;
+      const nextCauHoi = d.cau_hoi.map((item, idx) => idx === 0 ? { ...item, sync_timer: nextSync } : item);
+      const { error } = await sb.from("de_thi").update({ cau_hoi: nextCauHoi }).eq("id", deId);
+      if (error) { alert("Không cập nhật được giờ chung: " + error.message); return; }
+      d.cau_hoi = nextCauHoi;
+      taiDsDe();
+    }
+
+    let gvWaitCh = null, gvWaitDeId = null, gvWaitStudents = [];
+
+    function veDanhSachPhongCho() {
+      const cntEl = document.getElementById("pc-count");
+      const listEl = document.getElementById("pc-list");
+      const btnEl = document.getElementById("pc-btn-start");
+      if (cntEl) cntEl.textContent = String(gvWaitStudents.length);
+      if (btnEl) {
+        const d = dsDeMapCache[gvWaitDeId];
+        const mins = d?.thoi_gian_phut || 45;
+        btnEl.textContent = gvWaitStudents.length
+          ? `▶️ Bắt đầu cho ${gvWaitStudents.length} HS (${mins}p)`
+          : `▶️ Bắt đầu làm bài (${mins}p)`;
+      }
+      if (!listEl) return;
+      if (!gvWaitStudents.length) {
+        listEl.innerHTML = `<p style="color:#64748b;font-size:13px;text-align:center;margin:20px 0;">Chưa có học sinh nào vào phòng chờ.</p>`;
+        return;
+      }
+      listEl.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead><tr style="background:#f1f5f9;">
+          <th style="padding:6px 8px;text-align:left;">STT</th>
+          <th style="padding:6px 8px;text-align:left;">Họ và tên</th>
+          <th style="padding:6px 8px;text-align:left;">Lớp</th>
+          <th style="padding:6px 8px;text-align:left;">Giờ vào</th>
+          <th style="padding:6px 8px;text-align:right;"></th>
+        </tr></thead>
+        <tbody>${gvWaitStudents.map((st, i) => `
+          <tr style="border-bottom:1px solid #f1f5f9;">
+            <td style="padding:6px 8px;">${i + 1}</td>
+            <td style="padding:6px 8px;"><strong>${esc(st.ho_ten || "(Chưa rõ tên)")}</strong></td>
+            <td style="padding:6px 8px;">${esc(st.lop || "-")}</td>
+            <td style="padding:6px 8px;font-size:11.5px;color:#64748b;">${st.joined_at ? new Date(st.joined_at).toLocaleTimeString("vi-VN") : "-"}</td>
+            <td style="padding:6px 8px;text-align:right;"><button type="button" onclick="moiRaKhoiPhongCho('${esc(st.key).replace(/'/g, "\'")}')" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;padding:3px 8px;font-size:11.5px;font-weight:700;cursor:pointer;">Mời ra</button></td>
+          </tr>`).join("")}
+        </tbody></table>`;
+    }
+
+    function moPhongCho(deId) {
+      const d = dsDeMapCache[deId];
+      if (!d) return;
+      dongPhongCho();
+      gvWaitDeId = deId;
+      gvWaitStudents = [];
+      document.getElementById("pc-title").textContent = "Phòng chờ: " + (d.tieu_de || "");
+      document.getElementById("pc-status").textContent = "Đang kết nối kênh trực tiếp...";
+      document.getElementById("modal-phong-cho").classList.remove("hidden");
+      veDanhSachPhongCho();
+
+      gvWaitCh = sb.channel("phong-cho-de-" + deId, { config: { presence: { key: "gv-" + Date.now() } } });
+      gvWaitCh.on("presence", { event: "sync" }, () => {
+        const state = gvWaitCh.presenceState();
+        const list = [];
+        Object.values(state).forEach(arr => {
+          (arr || []).forEach(item => {
+            if (item && item.role === "hs" && item.key) list.push(item);
+          });
+        });
+        list.sort((a, b) => (a.joined_at || 0) - (b.joined_at || 0));
+        gvWaitStudents = list;
+        veDanhSachPhongCho();
+      });
+      gvWaitCh.subscribe((status) => {
+        const stEl = document.getElementById("pc-status");
+        if (!stEl) return;
+        if (status === "SUBSCRIBED") {
+          stEl.style.color = "#15803d";
+          stEl.textContent = "🟢 Đang trực tuyến (tự động cập nhật khi có học sinh vào/ra)";
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          stEl.style.color = "#b91c1c";
+          stEl.textContent = "Không kết nối được kênh Realtime. Vui lòng thử đóng mở lại.";
+        }
+      });
+    }
+
+    function moiRaKhoiPhongCho(studentKey) {
+      if (!gvWaitCh || !studentKey) return;
+      if (!confirm("Mời học sinh này ra khỏi phòng chờ?")) return;
+      gvWaitCh.send({ type: "broadcast", event: "kick", payload: { key: studentKey } });
+      gvWaitStudents = gvWaitStudents.filter(s => s.key !== studentKey);
+      veDanhSachPhongCho();
+    }
+
+    async function batDauTuPhongCho() {
+      const id = gvWaitDeId;
+      if (!id) return;
+      if (gvWaitCh) {
+        try { await gvWaitCh.send({ type: "broadcast", event: "start", payload: { ts: Date.now() } }); } catch {}
+      }
+      dongPhongCho();
+      await batDauGioChung(id);
+    }
+
+    function dongPhongCho() {
+      document.getElementById("modal-phong-cho")?.classList.add("hidden");
+      if (gvWaitCh) {
+        try { sb.removeChannel(gvWaitCh); } catch {}
+        gvWaitCh = null;
+      }
+      gvWaitDeId = null;
+      gvWaitStudents = [];
+    }
+
+    async function batDauGioChung(deId) {
+      const d = dsDeMapCache[deId];
+      if (!d) return;
+      const mins = Math.max(1, Number(d.thoi_gian_phut) || 45);
+      const now = Date.now();
+      await luuSyncTimer(deId, { enabled: true, status: "running", started_at: now, ends_at: now + mins * 60 * 1000 });
+      try { const _tmp = sb.channel("phong-cho-de-" + deId); _tmp.subscribe((s) => { if (s === "SUBSCRIBED") { _tmp.send({ type: "broadcast", event: "start", payload: { ts: now } }); setTimeout(() => sb.removeChannel(_tmp), 1200); } }); } catch {}
+    }
+
+    async function ketThucGioChung(deId) {
+      if (!confirm("Kết thúc ngay và tự động thu bài của toàn bộ học sinh đang làm?")) return;
+      const d = dsDeMapCache[deId];
+      const cur = d?.cau_hoi?.[0]?.sync_timer || {};
+      await luuSyncTimer(deId, { enabled: true, status: "ended", started_at: cur.started_at || Date.now(), ends_at: Date.now() });
+    }
+
+    async function datLaiGioChung(deId) {
+      if (!confirm("Đặt lại đồng hồ chung về trạng thái Chờ bắt đầu (để dùng cho lớp khác)?")) return;
+      await luuSyncTimer(deId, { enabled: true, status: "waiting", started_at: null, ends_at: null });
+    }
+
+    async function batTatGioChung(deId, enable) {
+      if (!enable) {
+        await luuSyncTimer(deId, { enabled: false, status: "waiting", started_at: null, ends_at: null });
+      } else {
+        await luuSyncTimer(deId, { enabled: true, status: "waiting", started_at: null, ends_at: null });
+      }
     }
 
     async function capNhatCheDoDe(deId, newMode) {
@@ -1689,13 +1862,40 @@
           ${acTags ? `<span class="badge vp" style="font-size:11px;">🛡️ ${esc(acTags)}</span>` : ""}
           <span id="cm-st-${d.id}" style="font-size:11.5px;font-weight:600;"></span>
         </div>`;
+        const stSync = (s.sync_timer && typeof s.sync_timer === "object") ? s.sync_timer : { enabled: false, status: "waiting" };
+        const syncExpired = stSync.enabled && stSync.status === "running" && stSync.ends_at && Date.now() >= Number(stSync.ends_at);
+        let syncBarHtml = "";
+        if (!stSync.enabled) {
+          syncBarHtml = `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;">
+            <button type="button" onclick="batTatGioChung(${d.id}, true)" style="padding:3px 9px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;">⏱️ Bật đồng hồ chung cả lớp</button>
+          </div>`;
+        } else if (stSync.status === "waiting") {
+          syncBarHtml = `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;background:#fefce8;border:1px solid #fde047;border-radius:8px;padding:6px 8px;">
+            <span style="color:#854d0e;font-weight:700;">⏳ Đang chờ thầy bấm Bắt đầu</span>
+            <button type="button" onclick="moPhongCho(${d.id})" style="padding:4px 10px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;">👥 Quản lý phòng chờ</button>
+            <button type="button" onclick="batDauGioChung(${d.id})" style="padding:4px 10px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;border:none;background:#16a34a;color:#fff;">▶️ Bắt đầu làm bài (${d.thoi_gian_phut} phút)</button>
+            <button type="button" onclick="batTatGioChung(${d.id}, false)" style="padding:3px 8px;border-radius:6px;font-size:11px;cursor:pointer;border:1px solid #cbd5e1;background:#fff;color:#475569;">Tắt giờ chung</button>
+          </div>`;
+        } else if (stSync.status === "running" && !syncExpired) {
+          syncBarHtml = `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:6px 8px;">
+            <span data-sync-ends="${stSync.ends_at}" style="font-weight:700;color:#15803d;">🟢 Đang làm bài • Còn ${fmtConLai(Number(stSync.ends_at) - Date.now())}</span>
+            <button type="button" onclick="ketThucGioChung(${d.id})" style="padding:3px 9px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;border:none;background:#dc2626;color:#fff;">⏹ Kết thúc &amp; thu bài</button>
+            <button type="button" onclick="datLaiGioChung(${d.id})" style="padding:3px 8px;border-radius:6px;font-size:11px;cursor:pointer;border:1px solid #cbd5e1;background:#fff;color:#475569;">Đặt lại</button>
+          </div>`;
+        } else {
+          syncBarHtml = `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:6px 8px;">
+            <span style="color:#b91c1c;font-weight:700;">⏹ Đã hết giờ / Đã thu bài</span>
+            <button type="button" onclick="datLaiGioChung(${d.id})" style="padding:3px 9px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;border:1px solid #93c5fd;background:#fff;color:#1d4ed8;">🔄 Mở lại (chờ lớp mới)</button>
+            <button type="button" onclick="batTatGioChung(${d.id}, false)" style="padding:3px 8px;border-radius:6px;font-size:11px;cursor:pointer;border:1px solid #cbd5e1;background:#fff;color:#475569;">Tắt giờ chung</button>
+          </div>`;
+        }
         return `<div class="de-item"><div><strong>${esc(d.tieu_de)}</strong>
           <div style="margin-top:4px;"><span class="badge ${isKT ? "kiemtra" : "ontap"}">${isKT ? "Kiểm tra" : "Ôn tập"}</span>
           <span class="badge ${showAns ? "show" : "hide"}">${showAns ? "Hiện đáp án & lời giải" : "Ẩn đáp án"}</span>
           ${(() => { const nG = Array.isArray(d.cau_hoi) ? d.cau_hoi.filter(x => x && x.type === "sheet").length : 1; return nG > 1 ? `<span class="badge" style="background:#dbeafe;color:#1e40af;">${nG} đề gốc</span>` : ""; })()}
           ${daoText ? `<span class="badge">Đảo phần: ${daoText}</span>` : `<span class="badge">Không đảo</span>`}
           ${s.hdc_url ? `<a class="badge" style="text-decoration:none;background:#ede9fe;color:#5b21b6;" href="${esc(s.hdc_url)}" target="_blank">HDC Tự luận</a>` : ""}</div>
-          <div style="font-size:12.5px;color:#475569;margin-top:4px;">${esc(d.lop)} • ${d.thoi_gian_phut} phút${s.ten_file ? " • " + esc(s.ten_file) : ""}</div>${modeBarHtml}${essayToggleHtml}</div>
+          <div style="font-size:12.5px;color:#475569;margin-top:4px;">${esc(d.lop)} • ${d.thoi_gian_phut} phút${s.ten_file ? " • " + esc(s.ten_file) : ""}</div>${modeBarHtml}${syncBarHtml}${essayToggleHtml}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <a class="btn-link btn-blue" style="padding:7px 12px;font-size:13px;" href="lam-bai.html?id=${d.id}" target="_blank">Mở làm bài</a>
             <button class="btn-gray" style="padding:7px 12px;font-size:13px;" onclick="copyLink(${d.id})">Copy link</button>
@@ -1703,6 +1903,9 @@
             <button class="btn-red" onclick="xoaDe(${d.id})">Xóa</button>
           </div></div>`;
       }).join("");
+      if (syncTickId) clearInterval(syncTickId);
+      capNhatDongHoGv();
+      syncTickId = setInterval(capNhatDongHoGv, 1000);
     }
 
     let curDiemRows = [], curDeId = null, curTenDe = "";
@@ -2504,5 +2707,27 @@ CHỈ trả về JSON đúng định dạng (không thêm chữ ngoài JSON, gi�
 
     kiemTra();
   </script>
+
+  <div id="modal-phong-cho" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:560px;max-height:86vh;background:#fff;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3);">
+      <div style="padding:14px 18px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#eff6ff;">
+        <div>
+          <strong id="pc-title" style="font-size:15.5px;color:#1e3a8a;">Phòng chờ trực tiếp</strong>
+          <div id="pc-status" style="font-size:12px;color:#475569;margin-top:2px;">Đang kết nối...</div>
+        </div>
+        <button type="button" onclick="dongPhongCho()" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:5px 10px;font-weight:700;cursor:pointer;color:#334155;">Đóng</button>
+      </div>
+      <div style="padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid #f1f5f9;">
+        <div style="font-size:13.5px;">Sĩ số đang chờ: <strong id="pc-count" style="color:#1d4ed8;font-size:16px;">0</strong> học sinh</div>
+        <button type="button" id="pc-btn-start" onclick="batDauTuPhongCho()" style="background:#16a34a;color:#fff;border:none;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;">▶️ Bắt đầu làm bài ngay</button>
+      </div>
+      <div id="pc-list" style="padding:12px 18px;overflow-y:auto;flex:1;">
+        <p style="color:#64748b;font-size:13px;text-align:center;margin:20px 0;">Chưa có học sinh nào vào phòng chờ.</p>
+      </div>
+      <div style="padding:9px 18px;background:#f8fafc;border-top:1px solid #e2e8f0;font-size:11.5px;color:#64748b;">
+        Mẹo: học sinh vào link và nhập Họ tên + Lớp sẽ tự động hiện tại đây theo thời gian thực. Bấm <b>Mời ra</b> nếu có tên không hợp lệ.
+      </div>
+    </div>
+  </div>
 </body>
 </html>
