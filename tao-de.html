@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v11.9)</title>
+  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v12.0)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -221,7 +221,7 @@
 
     <div id="app-box" class="hidden">
       <div class="top">
-        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v11.9</span></h2>
+        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v12.0</span></h2>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
           <a class="link-nav" href="index.html">← Trang chủ</a>
           <a class="link-nav" href="admin.html">Đăng tài liệu</a>
@@ -234,8 +234,13 @@
           <strong>1. File đề thi (.docx / .pdf / .doc)</strong>
           <p>Hỗ trợ mẫu đầu file <code>&lt;g&gt;</code>, mỗi phần ngăn cách bởi <code>&lt;g&gt;</code>, gạch chân đáp án P1/P2, P3 dòng <code>A. 2,1</code> &amp; dòng <code>Lời giải:</code></p>
           <input type="file" id="file-de" accept=".pdf,.doc,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" class="hidden" onchange="chonFileDe()">
-          <button class="btn-blue" onclick="document.getElementById('file-de').click()">Chọn file đề (.docx / .pdf)</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+            <button type="button" class="btn-blue" onclick="document.getElementById('file-de').click()">Chọn Đề gốc 1 (.docx / .pdf)</button>
+            <input type="file" id="file-de-extra" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple class="hidden" onchange="themDeGocPhu()">
+            <button type="button" class="btn-gray" style="background:#eff6ff;color:#1d4ed8;border:1.5px solid #93c5fd;" onclick="document.getElementById('file-de-extra').click()">+ Thêm đề gốc (2, 3...)</button>
+          </div>
           <div id="file-name-label" class="hint" style="font-weight:600;color:#1e3a8a;"></div>
+          <div id="extra-de-list" style="margin-top:8px;text-align:left;"></div>
         </div>
 
         <div class="upload-zone sub">
@@ -1018,7 +1023,7 @@
     }
 
     /* Đọc mẫu file Word dùng kí hiệu <g> ngăn cách các phần (kèm hỗ trợ Lời giải:) */
-    async function tuDongDocDapAnWord(file) {
+    async function tuDongDocDapAnWord(file, silent = false) {
       const paras = await docParagraphsTuDocx(file);
       const gRegex = /<\s*g\s*\/?>/i;
       const coKyHieuG = paras.some(p => gRegex.test(p.text));
@@ -1149,15 +1154,15 @@
       if (fTf.length) {
         tfAns = fTf.map(row => [...row]);
         tfExp = fTfExp;
-        document.getElementById("n-tf").value = fTf.length;
+        if (!silent) document.getElementById("n-tf").value = fTf.length;
         const _tfSum = fTf.map((r, i) => `C${i + 1}: ${r.map(b => b ? "Đ" : "S").join("")}`).join(", ");
         notes.push(`P2: ${fTf.length} câu (${_tfSum})`);
       }
-      if (fShort.length) { shortAns = fShort; shortExp = fShortExp; document.getElementById("n-short").value = fShort.length; notes.push(`P3: ${fShort.length} câu`); }
+      if (fShort.length) { shortAns = fShort; shortExp = fShortExp; if (!silent) document.getElementById("n-short").value = fShort.length; notes.push(`P3: ${fShort.length} câu`); }
       const nE = Math.max(fEssayCount, essayQ.length);
       if (nE) {
         essayExp = fEssayExp;
-        document.getElementById("n-essay").value = nE;
+        if (!silent) document.getElementById("n-essay").value = nE;
         const _ePts = [];
         for (const q of essayQ) {
           const _mPt = String(q.stem || "").match(/[\(\[]\s*(\d+(?:[.,]\d+)?)\s*(?:điểm|diem|đ|pts?)\s*[\)\]]/i);
@@ -1168,12 +1173,13 @@
         }
         if (_ePts.length) {
           const _elPts = document.getElementById("pts-essay-list");
-          if (_elPts) _elPts.value = _ePts.join("; ");
+          if (!silent && _elPts) _elPts.value = _ePts.join("; ");
           notes.push(`P4: ${nE} câu (${_ePts.join("; ")} đ)`);
         } else {
           notes.push(`P4: ${nE} câu`);
         }
       }
+      if (silent) return { notes, omath: lastOmathCount, wmf: lastWmfCount, img: lastImgCount, nEssay: nE };
       vePhieuDapAn();
       tinhTongDiem();
 
@@ -1191,6 +1197,90 @@
         }
       } else {
         tb("msg-auto", `Đã mở file Word (${paras.length} dòng${coKyHieuG ? `, thấy ${soDauG} dấu <g>` : ", chưa thấy dấu <g>"}) nhưng chưa nhận diện được đáp án gạch chân (lưu ý: cần gạch chân chữ cái A./B./C./D. hoặc a)/b)/c)/d), file phải là .docx). Bạn vẫn có thể tải đề lên và nhập đáp án từ Excel/gõ tay bên phải.`, true);
+      }
+    }
+
+    let extraBaseExams = [];
+
+    function chupSnapshotDeChinh() {
+      return {
+        mcqAns: [...mcqAns], tfAns: tfAns.map(r => [...r]), shortAns: [...shortAns],
+        mcqQ: [...mcqQ], tfQ: [...tfQ], shortQ: [...shortQ], essayQ: [...essayQ],
+        mcqExp: [...mcqExp], tfExp: [...tfExp], shortExp: [...shortExp], essayExp: [...essayExp],
+        mcqLvl: [...mcqLvl], tfLvl: [...tfLvl], shortLvl: [...shortLvl],
+        docxMediaMap: { ...(docxMediaMap || {}) },
+        lastOmathCount, lastWmfCount, lastImgCount
+      };
+    }
+
+    function khoiPhucSnapshotDeChinh(sn) {
+      mcqAns = sn.mcqAns; tfAns = sn.tfAns; shortAns = sn.shortAns;
+      mcqQ = sn.mcqQ; tfQ = sn.tfQ; shortQ = sn.shortQ; essayQ = sn.essayQ;
+      mcqExp = sn.mcqExp; tfExp = sn.tfExp; shortExp = sn.shortExp; essayExp = sn.essayExp;
+      mcqLvl = sn.mcqLvl; tfLvl = sn.tfLvl; shortLvl = sn.shortLvl;
+      docxMediaMap = sn.docxMediaMap;
+      lastOmathCount = sn.lastOmathCount; lastWmfCount = sn.lastWmfCount; lastImgCount = sn.lastImgCount;
+    }
+
+    function veDsDeGocPhu() {
+      const box = document.getElementById("extra-de-list");
+      if (!box) return;
+      if (!extraBaseExams.length) { box.innerHTML = ""; return; }
+      box.innerHTML = extraBaseExams.map((ex, idx) => {
+        const sum = `P1:${ex.mcq.length} • P2:${ex.tf.length} • P3:${ex.short.length}${ex.essay ? " • P4:" + ex.essay : ""}`;
+        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:6px 10px;margin-top:5px;font-size:12px;">
+          <div style="min-width:0;">
+            <strong style="color:#1e3a8a;">Đề gốc ${idx + 2}:</strong> ${esc(ex.file.name)}
+            <div style="color:#475569;font-size:11px;">${sum}${ex.wmf > 0 ? ` • <span style="color:#b91c1c;">⚠️ ${ex.wmf} công thức MathType cũ</span>` : ""}</div>
+          </div>
+          <button type="button" onclick="xoaDeGocPhu(${idx})" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;padding:3px 7px;cursor:pointer;font-weight:700;font-size:12px;">×</button>
+        </div>`;
+      }).join("");
+    }
+
+    function xoaDeGocPhu(idx) {
+      extraBaseExams.splice(idx, 1);
+      veDsDeGocPhu();
+    }
+
+    async function themDeGocPhu() {
+      const inp = document.getElementById("file-de-extra");
+      const files = Array.from(inp.files || []);
+      inp.value = "";
+      if (!files.length) return;
+      if (!fileDe) {
+        tb("msg-auto", "Vui lòng chọn Đề gốc 1 trước, sau đó mới thêm Đề gốc 2, 3...", true);
+        return;
+      }
+      const sn = chupSnapshotDeChinh();
+      try {
+        for (const f of files) {
+          if (!/\.docx$/i.test(f.name)) {
+            tb("msg-auto", `Bỏ qua "${f.name}": đề gốc phụ cần ở định dạng Word (.docx).`, true);
+            continue;
+          }
+          mcqAns = []; tfAns = []; shortAns = [];
+          mcqQ = []; tfQ = []; shortQ = []; essayQ = [];
+          mcqExp = []; tfExp = []; shortExp = []; essayExp = [];
+          mcqLvl = []; tfLvl = []; shortLvl = [];
+          docxMediaMap = {};
+          const res = await tuDongDocDapAnWord(f, true);
+          extraBaseExams.push({
+            file: f,
+            mcq: [...mcqAns], tf: tfAns.map(r => [...r]), short: [...shortAns], essay: Math.max(res?.nEssay || 0, essayQ.length),
+            mcq_q: [...mcqQ], tf_q: [...tfQ], short_q: [...shortQ], essay_q: [...essayQ],
+            mcq_exp: [...mcqExp], tf_exp: [...tfExp], short_exp: [...shortExp], essay_exp: [...essayExp],
+            mcq_lvl: [...mcqLvl], tf_lvl: [...tfLvl], short_lvl: [...shortLvl],
+            mediaMap: { ...(docxMediaMap || {}) },
+            wmf: res?.wmf || 0
+          });
+        }
+        veDsDeGocPhu();
+        tb("msg-auto", `Đã nạp tổng cộng ${1 + extraBaseExams.length} đề gốc! Khi phát đề, mỗi học sinh sẽ nhận ngẫu nhiên 1 đề gốc và được đảo tiếp từng phần.`);
+      } catch (e) {
+        tb("msg-auto", "Lỗi đọc đề gốc phụ: " + e.message, true);
+      } finally {
+        khoiPhucSnapshotDeChinh(sn);
       }
     }
 
@@ -1450,11 +1540,42 @@
           essay_pts_list: essayPointsList
         }];
 
+        // Tải lên các Đề gốc phụ (2, 3, ...) nếu giáo viên có thêm
+        if (extraBaseExams.length) {
+          for (let ei = 0; ei < extraBaseExams.length; ei++) {
+            const ex = extraBaseExams[ei];
+            btn.textContent = `Đang tải Đề gốc ${ei + 2}/${1 + extraBaseExams.length}...`;
+            const exPath = `de-thi/${Date.now()}-${ei + 2}-${lamSachTenFile(ex.file.name)}`;
+            const { error: exUpErr } = await sb.storage.from("tai-lieu").upload(exPath, ex.file);
+            if (exUpErr) throw exUpErr;
+            const exUrl = sb.storage.from("tai-lieu").getPublicUrl(exPath).data.publicUrl;
+            const exRIdToUrl = {};
+            const exMediaEntries = Object.entries(ex.mediaMap || {});
+            for (const [rId, mFile] of exMediaEntries) {
+              const mPath = `de-thi-media/${Date.now()}-${ei + 2}-${Math.floor(Math.random()*9999)}-${lamSachTenFile(mFile.name)}`;
+              const { error: mErr } = await sb.storage.from("tai-lieu").upload(mPath, mFile);
+              if (!mErr) exRIdToUrl[rId] = sb.storage.from("tai-lieu").getPublicUrl(mPath).data.publicUrl;
+            }
+            const exThayUrl = (str) => String(str || "").replace(/\[\[IMG:([^\]]+)\]\]/g, (_, id) => exRIdToUrl[id] ? `[[IMGURL:${exRIdToUrl[id]}]]` : "");
+            const exGanAnh = (arr) => (arr || []).map(q => ({
+              stem: exThayUrl(q.stem),
+              ...(Array.isArray(q.opts) ? { opts: q.opts.map(exThayUrl) } : {})
+            }));
+            payload.push({
+              type: "sheet", file_url: exUrl, file_path: exPath, ten_file: ex.file.name,
+              mcq_lvl: ex.mcq_lvl, tf_lvl: ex.tf_lvl, short_lvl: ex.short_lvl,
+              mcq: ex.mcq, tf: ex.tf, short: ex.short, essay: ex.essay,
+              mcq_q: exGanAnh(ex.mcq_q), tf_q: exGanAnh(ex.tf_q), short_q: exGanAnh(ex.short_q), essay_q: exGanAnh(ex.essay_q),
+              mcq_exp: ex.mcq_exp, tf_exp: ex.tf_exp, short_exp: ex.short_exp, essay_exp: ex.essay_exp
+            });
+          }
+        }
+
         const { error: dbErr } = await sb.from("de_thi").insert({ tieu_de, lop, thoi_gian_phut, cau_hoi: payload });
         if (dbErr) throw dbErr;
 
         tb("msg-save", "Phát đề thành công! Bấm Copy link bên dưới để gửi học sinh.");
-        fileDe = null; fileHdc = null;
+        fileDe = null; fileHdc = null; extraBaseExams = []; veDsDeGocPhu();
         document.getElementById("file-de").value = ""; document.getElementById("file-hdc").value = "";
         document.getElementById("file-name-label").textContent = ""; document.getElementById("hdc-name-label").textContent = "";
         taiDsDe();
@@ -1571,6 +1692,7 @@
         return `<div class="de-item"><div><strong>${esc(d.tieu_de)}</strong>
           <div style="margin-top:4px;"><span class="badge ${isKT ? "kiemtra" : "ontap"}">${isKT ? "Kiểm tra" : "Ôn tập"}</span>
           <span class="badge ${showAns ? "show" : "hide"}">${showAns ? "Hiện đáp án & lời giải" : "Ẩn đáp án"}</span>
+          ${(() => { const nG = Array.isArray(d.cau_hoi) ? d.cau_hoi.filter(x => x && x.type === "sheet").length : 1; return nG > 1 ? `<span class="badge" style="background:#dbeafe;color:#1e40af;">${nG} đề gốc</span>` : ""; })()}
           ${daoText ? `<span class="badge">Đảo phần: ${daoText}</span>` : `<span class="badge">Không đảo</span>`}
           ${s.hdc_url ? `<a class="badge" style="text-decoration:none;background:#ede9fe;color:#5b21b6;" href="${esc(s.hdc_url)}" target="_blank">HDC Tự luận</a>` : ""}</div>
           <div style="font-size:12.5px;color:#475569;margin-top:4px;">${esc(d.lop)} • ${d.thoi_gian_phut} phút${s.ten_file ? " • " + esc(s.ten_file) : ""}</div>${modeBarHtml}${essayToggleHtml}</div>

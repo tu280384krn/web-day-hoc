@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Làm Bài Trực Tuyến (v11.9)</title>
+  <title>Làm Bài Trực Tuyến (v12.0)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -273,7 +273,7 @@
     }
     function chuanHoa(s) { return String(s || "").trim().toLowerCase().replace(/\s+/g, "").replace(/,/g, "."); }
 
-    // Chấm Phần III (trả lời ngắn) linh hoạt & công bằng cho học sinh (v11.9)
+    // Chấm Phần III (trả lời ngắn) linh hoạt & công bằng cho học sinh (v12.0)
     function lamSachSoVaBieuThuc(raw) {
       let s = String(raw ?? "").trim().toLowerCase();
       if (!s) return "";
@@ -465,8 +465,30 @@
       if (!deId) { document.getElementById("loading").textContent = "Thiếu mã đề thi!"; return; }
       const { data, error } = await sb.from("de_thi").select("*").eq("id", deId).single();
       if (error || !data) { document.getElementById("loading").textContent = "Không tìm thấy đề thi."; return; }
-      de = data; sheet = data.cau_hoi?.[0];
-      if (!sheet || sheet.type !== "sheet") { document.getElementById("loading").textContent = "Đề này thuộc định dạng cũ."; return; }
+      de = data;
+      const _allSheets = (Array.isArray(data.cau_hoi) ? data.cau_hoi : []).filter(x => x && x.type === "sheet");
+      if (!_allSheets.length) { document.getElementById("loading").textContent = "Đề này thuộc định dạng cũ."; return; }
+      const _base0 = _allSheets[0];
+      window._pickedBaseIdx = _allSheets.length > 1 ? Math.floor(Math.random() * _allSheets.length) : 0;
+      window._totalBaseSheets = _allSheets.length;
+      const _picked = _allSheets[window._pickedBaseIdx];
+      sheet = {
+        ..._picked,
+        che_do: _base0.che_do,
+        anti_cheat: _base0.anti_cheat,
+        show_answers: _base0.show_answers,
+        shuffle: _base0.shuffle,
+        shuffle_by_level: _base0.shuffle_by_level,
+        hide_level_tag: _base0.hide_level_tag,
+        display_mode: _base0.display_mode,
+        essay_modes: _base0.essay_modes,
+        mcq_pts: _base0.mcq_pts,
+        tf_scale: _base0.tf_scale,
+        short_pts: _base0.short_pts,
+        essay_pts_list: _base0.essay_pts_list,
+        hdc_url: _base0.hdc_url,
+        hdc_name: _base0.hdc_name
+      };
       document.getElementById("loading").classList.add("hidden");
       document.getElementById("start-box").classList.remove("hidden");
       document.getElementById("de-title").textContent = data.tieu_de;
@@ -506,7 +528,7 @@
       }
     }
 
-    // ---- Hệ thống chế độ Ôn tập / Kiểm tra & Chống gian lận (v11.9) ----
+    // ---- Hệ thống chế độ Ôn tập / Kiểm tra & Chống gian lận (v12.0) ----
     let tabSwitches = 0;
     let lastLeaveTs = 0;
     let suppressLeaveUntil = 0;
@@ -666,7 +688,7 @@
       orderShort = gen.oShort;
       mcqOptOrder = gen.mOpts;
       tfOptOrder = gen.tOpts;
-      maDe = gen.code;
+      maDe = (window._totalBaseSheets > 1) ? `${window._pickedBaseIdx + 1}${String(gen.code).slice(-3)}` : gen.code;
       document.getElementById("ma-de-badge").textContent = `Mã đề ${maDe}`;
 
       hsMcq = new Array(sheet.mcq.length).fill("");
@@ -1008,7 +1030,7 @@
           : { photo: true, file: false, paste: false };
         const _onlyPhoto = _em.photo && !_em.file && !_em.paste;
         if (!_em.photo && !_em.file && !_em.paste) {
-          html += `<div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;text-align:center;font-size:13px;color:#475569;">Giáo viên không yêu cầu nộp ảnh/file tự luận online — em làm phần Tự luận ra giấy nhé. <span style="font-size:10.5px;background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;font-weight:700;">v11.9</span></div>`;
+          html += `<div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:12px;text-align:center;font-size:13px;color:#475569;">Giáo viên không yêu cầu nộp ảnh/file tự luận online — em làm phần Tự luận ra giấy nhé. <span style="font-size:10.5px;background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;font-weight:700;">v12.0</span></div>`;
         } else html += `<div class="essay-upload" id="essay-dropzone"${(_em.file || _em.paste) ? ` ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="onDropTuLuan(event)"` : ""}>
           <p style="margin:0 0 4px;"><strong>${_onlyPhoto ? "Chụp ảnh bài làm Tự luận để nộp" : "Nộp bài Tự luận (1 hoặc nhiều file / ảnh tùy ý)"}</strong> <span style="font-size:10.5px;background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;vertical-align:middle;font-weight:700;">v11.4</span></p>
           <p style="margin:0;font-size:12px;color:#6b7280;">${_onlyPhoto ? "Chụp 1 ảnh hết bài hoặc nhiều ảnh tùy ý — ảnh mới sẽ <strong>tự cộng thêm</strong>, không mất ảnh cũ." : "1 file/ảnh có thể chứa <strong>tất cả các câu</strong>, <strong>vài câu</strong> hoặc tách ra nhiều file/ảnh — miễn gửi đủ bài làm. Thêm mục mới sẽ <strong>tự cộng dồn</strong>."}</p>
