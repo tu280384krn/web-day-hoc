@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v12.2)</title>
+  <title>Tạo Đề Trực Tuyến (Thang điểm 10 linh hoạt • Kí hiệu &lt;g&gt;) (v12.2.1)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -221,7 +221,7 @@
 
     <div id="app-box" class="hidden">
       <div class="top">
-        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v12.2</span></h2>
+        <h2>Tạo Đề Trực Tuyến (Kí hiệu &lt;g&gt; • Tùy chỉnh điểm = 10) <span style="font-size:12px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;vertical-align:middle;">v12.2.1</span></h2>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
           <a class="link-nav" href="index.html">← Trang chủ</a>
           <a class="link-nav" href="admin.html">Đăng tài liệu</a>
@@ -1689,7 +1689,7 @@
       gvWaitStudents = [];
       document.getElementById("pc-title").textContent = "Phòng chờ: " + (d.tieu_de || "");
       document.getElementById("pc-status").textContent = "Đang kết nối kênh trực tiếp...";
-      document.getElementById("modal-phong-cho").classList.remove("hidden");
+      document.getElementById("modal-phong-cho").style.display = "flex";
       veDanhSachPhongCho();
 
       gvWaitCh = sb.channel("phong-cho-de-" + deId, { config: { presence: { key: "gv-" + Date.now() } } });
@@ -1737,7 +1737,7 @@
     }
 
     function dongPhongCho() {
-      document.getElementById("modal-phong-cho")?.classList.add("hidden");
+      const _mp = document.getElementById("modal-phong-cho"); if (_mp) _mp.style.display = "none";
       if (gvWaitCh) {
         try { sb.removeChannel(gvWaitCh); } catch {}
         gvWaitCh = null;
@@ -2708,7 +2708,7 @@ CHỈ trả về JSON đúng định dạng (không thêm chữ ngoài JSON, gi�
     kiemTra();
   </script>
 
-  <div id="modal-phong-cho" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px;">
+  <div id="modal-phong-cho" style="position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:9998;display:none;align-items:center;justify-content:center;padding:16px;">
     <div style="width:100%;max-width:560px;max-height:86vh;background:#fff;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3);">
       <div style="padding:14px 18px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#eff6ff;">
         <div>
