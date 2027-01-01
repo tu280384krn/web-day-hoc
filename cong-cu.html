@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v8.6)</title>
+  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v8.7)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -463,7 +463,7 @@
       <a href="index.html" class="brand">
         <span class="brand-icon">∑</span>
         <span>Công Cụ Dạy Học</span>
-        <span class="ver-pill-top">v8.6</span>
+        <span class="ver-pill-top">v8.7</span>
       </a>
       <nav class="nav-links">
         <a href="index.html" class="nav-btn">← Thư viện Toán</a>
@@ -482,7 +482,7 @@
       <button type="button" class="tab-btn" onclick="moTab('ocr', this)">📄 PDF / Ảnh → Word</button>
     </div>
 
-    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v8.6 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
+    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v8.7 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
     <div id="pane-calc" class="pane active">
       <div class="calc-subtabs">
         <button type="button" class="calc-subbtn active" data-sub="sci" onclick="moCalcSub('sci', this)">1. Tính toán</button>
@@ -492,7 +492,7 @@
         <button type="button" class="calc-subbtn" data-sub="mat" onclick="moCalcSub('mat', this)">5. Ma trận</button>
         <button type="button" class="calc-subbtn" data-sub="tbl" onclick="moCalcSub('tbl', this)">6. Bảng f(x) / Σ / ∫ / d/dx</button>
         <button type="button" class="calc-subbtn" data-sub="stat" onclick="moCalcSub('stat', this)">7. Thống kê</button>
-        <span class="ver-pill-cc">v8.6</span>
+        <span class="ver-pill-cc">v8.7</span>
       </div>
 
       <!-- 1. TÍNH TOÁN (THÂN MÁY CẦM TAY) -->
@@ -932,7 +932,7 @@ Giám thị 2: .......................................................Ký tên:.
 
       <div class="card" style="margin-bottom:14px;background:#f8fafc;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-          <strong style="font-size:13.5px;color:#0f172a;">Chọn kiểu đề kiểm tra (áp dụng mọi môn) <span class="ver-pill-cc">v8.6</span></strong>
+          <strong style="font-size:13.5px;color:#0f172a;">Chọn kiểu đề kiểm tra (áp dụng mọi môn) <span class="ver-pill-cc">v8.7</span></strong>
           <select id="shuf-preset" onchange="apDungMauDaoDe(this.value)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;color:#1e3a8a;background:#fff;max-width:420px;">
             <option value="cv7991" selected>2. Đề theo Công văn 7991 (4 phần: P1 + P2 + P3 + Tự luận)</option>
             <option value="mc100">1. 100% Trắc nghiệm A/B/C/D (kiểm tra định kì / TX)</option>
@@ -981,7 +981,7 @@ Giám thị 2: .......................................................Ký tên:.
         </div>
       </div>
 
-      <button type="button" class="btn btn-green" onclick="xuatBoMaDe()">Xuất bộ Mã đề Word (.docx) + Excel + Mã QR TNMaker (v8.6)</button>
+      <button type="button" class="btn btn-green" onclick="xuatBoMaDe()">Xuất bộ Mã đề Word (.docx) + Excel + Mã QR TNMaker (v8.7)</button>
       <div id="shuf-msg" class="msg"></div>
       <div id="tnmaker-qr-box" class="card" style="display:none;margin-top:14px;background:#f8fafc;border-color:#93c5fd;text-align:center;">
         <strong style="font-size:14.5px;color:#1e3a8a;display:block;margin-bottom:6px;">📲 Mã QR nhập đáp án trực tiếp vào app TNMaker (tự chọn 3 chữ số: type 7 • 4 chữ số: type 5)</strong>
@@ -1081,7 +1081,7 @@ Giám thị 2: .......................................................Ký tên:.
       btn.classList.add("active");
     }
 
-    /* ============== 1. MÁY TÍNH BỎ TÚI v8.6 ============== */
+    /* ============== 1. MÁY TÍNH BỎ TÚI v8.7 ============== */
     let expr = "", lastAns = 0, angleMode = "DEG", calcHist = [], dangHienPhanSo = false;
     let isShift = false, isAlpha = false;
     try { calcHist = JSON.parse(localStorage.getItem("calc_hist_v1") || "[]"); } catch {}
@@ -1954,7 +1954,7 @@ Giám thị 2: .......................................................Ký tên:.
       const ftChu = g("ft-chutrai").replace(/\{MA\}/gi, firstCode);
       const ckParts = g("ft-chuky").split("|").map(x => x.trim()).filter(Boolean);
       box.innerHTML = `<div style="font-family:'Be Vietnam Pro',sans-serif;font-size:10.5px;color:#64748b;font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:.3px;">Xem trước phần đầu &amp; cuối đề (mã thử: ${_escHtmlPrev(firstCode)})</div>
-        <div style="display:grid;grid-template-columns:40% 60%;gap:6px;text-align:center;border-bottom:1px dashed #cbd5e1;padding-bottom:8px;">
+        <div style="display:grid;grid-template-columns:47% 53%;gap:6px;text-align:center;border-bottom:1px dashed #cbd5e1;padding-bottom:8px;">
           <div>
             <div>${_escHtmlPrev(g("hd-so"))}</div>
             <div style="font-weight:700;">${_escHtmlPrev(g("hd-truong"))}</div>
@@ -2142,7 +2142,7 @@ Giám thị 2: .......................................................Ký tên:.
       tbl.appendChild(tblPr);
 
       const tblGrid = doc.createElementNS(W_NS, "w:tblGrid");
-      for (const gw of [4000, 6000]) {
+      for (const gw of [4700, 5300]) {
         const gc = doc.createElementNS(W_NS, "w:gridCol");
         gc.setAttributeNS(W_NS, "w:w", String(gw));
         tblGrid.appendChild(gc);
@@ -2163,12 +2163,28 @@ Giám thị 2: .......................................................Ký tên:.
       };
 
       const trangClean = (hd.trang || "").replace(/^\(|\)$/g, "").trim();
+      const pTruong = hd.truong ? taoDongText(doc, hd.truong, { center: true, bold: true, sz: 11, after: 45 }) : null;
+      if (pTruong && hd.gachTruong) {
+        let pPrT = pTruong.getElementsByTagName("w:pPr")[0];
+        if (!pPrT) { pPrT = doc.createElementNS(W_NS, "w:pPr"); pTruong.insertBefore(pPrT, pTruong.firstChild); }
+        const pBdr = doc.createElementNS(W_NS, "w:pBdr");
+        const bt = doc.createElementNS(W_NS, "w:bottom");
+        bt.setAttributeNS(W_NS, "w:val", "single");
+        bt.setAttributeNS(W_NS, "w:sz", "6");
+        bt.setAttributeNS(W_NS, "w:space", "2");
+        bt.setAttributeNS(W_NS, "w:color", "000000");
+        pBdr.appendChild(bt);
+        pPrT.appendChild(pBdr);
+        const ind = doc.createElementNS(W_NS, "w:ind");
+        ind.setAttributeNS(W_NS, "w:left", "700");
+        ind.setAttributeNS(W_NS, "w:right", "700");
+        pPrT.appendChild(ind);
+      }
       const leftParas = [
-        ...(hd.so ? [taoDongText(doc, hd.so, { center: true, sz: 11, after: 10 })] : []),
-        ...(hd.truong ? [taoDongText(doc, hd.truong, { center: true, bold: true, sz: 11, after: 15 })] : []),
-        ...(hd.gachTruong ? [taoDongText(doc, hd.gachTruong, { center: true, sz: 11, after: 40 })] : []),
-        ...(hd.loaiDe ? [taoDongText(doc, hd.loaiDe, { center: true, sz: 11, after: 10 })] : []),
-        ...(trangClean ? [taoDongText(doc, `(${trangClean})`, { center: true, italic: true, sz: 11, after: 40 })] : [])
+        ...(hd.so ? [taoDongText(doc, hd.so, { center: true, sz: 10.5, after: 10 })] : []),
+        ...(pTruong ? [pTruong] : []),
+        ...(hd.loaiDe ? [taoDongText(doc, hd.loaiDe, { center: true, sz: 11, before: 40, after: 10 })] : []),
+        ...(trangClean ? [taoDongText(doc, `(${trangClean})`, { center: true, italic: true, sz: 11, after: 30 })] : [])
       ];
       if (!leftParas.length) leftParas.push(taoDongText(doc, "", { center: true, sz: 11 }));
       const tgFull = hd.thoigian
@@ -2178,17 +2194,38 @@ Giám thị 2: .......................................................Ký tên:.
         taoDongText(doc, hd.title, { center: true, bold: true, sz: 12, after: 15 }),
         ...(hd.namhoc ? [taoDongText(doc, hd.namhoc, { center: true, bold: true, sz: 11, after: 15 })] : []),
         ...(hd.mon ? [taoDongText(doc, hd.mon, { center: true, bold: true, sz: 11, after: 20 })] : []),
-        ...(tgFull ? [taoDongText(doc, tgFull, { center: true, italic: true, sz: 11, after: 40 })] : [])
+        ...(tgFull ? [taoDongText(doc, tgFull, { center: true, italic: true, sz: 10.5, after: 30 })] : [])
       ];
-      tr.appendChild(mkCell(2000, leftParas));
-      tr.appendChild(mkCell(3000, rightParas));
+      tr.appendChild(mkCell(2350, leftParas));
+      tr.appendChild(mkCell(2650, rightParas));
       tbl.appendChild(tr);
 
       const infoLine = taoDongText(doc, [
-        { t: "Họ và tên: ........................................................", b: false, sz: 11 },
-        { t: "     Số báo danh: ............     ", b: false, sz: 11 },
-        { t: `Mã đề ${code}`, b: true, sz: 11 }
-      ], { before: 80, after: 120, bottomBorder: true });
+        { t: "Họ và tên: ...........................................................   Số báo danh: .................", b: false, sz: 11 }
+      ], { before: 80, after: 100, bottomBorder: true });
+      {
+        let pPrI = infoLine.getElementsByTagName("w:pPr")[0];
+        if (!pPrI) { pPrI = doc.createElementNS(W_NS, "w:pPr"); infoLine.insertBefore(pPrI, infoLine.firstChild); }
+        const tabsI = doc.createElementNS(W_NS, "w:tabs");
+        const tabR = doc.createElementNS(W_NS, "w:tab");
+        tabR.setAttributeNS(W_NS, "w:val", "right");
+        tabR.setAttributeNS(W_NS, "w:pos", "10205");
+        tabsI.appendChild(tabR);
+        pPrI.appendChild(tabsI);
+        const rTab = doc.createElementNS(W_NS, "w:r");
+        rTab.appendChild(doc.createElementNS(W_NS, "w:tab"));
+        infoLine.appendChild(rTab);
+        const rMa = doc.createElementNS(W_NS, "w:r");
+        const rPrMa = doc.createElementNS(W_NS, "w:rPr");
+        const rfMa = doc.createElementNS(W_NS, "w:rFonts");
+        ["w:ascii","w:hAnsi","w:cs","w:eastAsia"].forEach(a => rfMa.setAttributeNS(W_NS, a, "Times New Roman"));
+        rPrMa.appendChild(rfMa);
+        rPrMa.appendChild(doc.createElementNS(W_NS, "w:b"));
+        const szMa = doc.createElementNS(W_NS, "w:sz"); szMa.setAttributeNS(W_NS, "w:val", "22"); rPrMa.appendChild(szMa);
+        rMa.appendChild(rPrMa);
+        const tMa = doc.createElementNS(W_NS, "w:t"); tMa.textContent = `Mã đề ${code}`; rMa.appendChild(tMa);
+        infoLine.appendChild(rMa);
+      }
 
       return [tbl, infoLine];
     }
@@ -2538,8 +2575,9 @@ Giám thị 2: .......................................................Ký tên:.
             if (_daInPhanI) return;
             _daInPhanI = true;
             append(taoDongText(doc, [
-              { t: `Phần I: Trắc nghiệm${_fmtPt(hd.ptP1All)}`, b: true, i: false, sz: 12 }
-            ], { before: 100, after: 40 }));
+              { t: "Phần I: Trắc nghiệm", b: true, i: false, sz: 12 },
+              ...(hd.ptP1All ? [{ t: _fmtPt(hd.ptP1All), b: true, i: true, sz: 12 }] : [])
+            ], { before: 100, after: 35 }));
           };
 
           // PHẦN I — Nhiều lựa chọn
@@ -2549,9 +2587,11 @@ Giám thị 2: .......................................................Ký tên:.
               if (isMauTruong) {
                 if (!chiCoP1) _inTieuDePhanI();
                 append(taoDongText(doc, [
-                  { t: chiCoP1 ? `Phần I: Trắc nghiệm${_fmtPt(hd.ptP1)}: ` : `1. Trắc nghiệm nhiều lựa chọn${_fmtPt(hd.ptP1)}: `, b: true, i: false, sz: 12 },
+                  { t: chiCoP1 ? "Phần I: Trắc nghiệm" : "1. Trắc nghiệm nhiều lựa chọn", b: true, i: false, sz: 12 },
+                  ...(hd.ptP1 ? [{ t: _fmtPt(hd.ptP1), b: true, i: true, sz: 12 }] : []),
+                  { t: ": ", b: true, i: false, sz: 12 },
                   { t: `Học sinh trả lời từ câu 1 đến câu ${docLive.p1.length}. Mỗi câu hỏi học sinh chỉ ghi một phương án.`, b: false, i: true, sz: 12 }
-                ], { before: 60, after: 40 }));
+                ], { before: 50, after: 35 }));
               } else {
                 append(taoParaHeader(doc, chiCoP1 ? `PHẦN TRẮC NGHIỆM. Thí sinh trả lời từ câu 1 đến câu ${docLive.p1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.` : `PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. Thí sinh trả lời từ câu 1 đến câu ${docLive.p1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.`, true, false, 12));
               }
@@ -2582,9 +2622,15 @@ Giám thị 2: .......................................................Ký tên:.
             if (isMauTruong) {
               _inTieuDePhanI();
               append(taoDongText(doc, [
-                { t: `2. Trắc nghiệm đúng, sai${_fmtPt(hd.ptP2)}: `, b: true, i: false, sz: 12 },
-                { t: `Học sinh trả lời từ câu 1 đến câu ${docLive.p2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, học sinh ghi Đúng (Đ) hoặc Sai (S).`, b: false, i: true, sz: 12 }
-              ], { before: 80, after: 40 }));
+                { t: "2. Trắc nghiệm đúng, sai", b: true, i: false, sz: 12 },
+                ...(hd.ptP2 ? [{ t: _fmtPt(hd.ptP2), b: true, i: true, sz: 12 }] : []),
+                { t: ": ", b: true, i: false, sz: 12 },
+                { t: `Học sinh trả lời từ câu 1 đến câu ${docLive.p2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, học sinh ghi `, b: false, i: true, sz: 12 },
+                { t: "Đúng (Đ)", b: true, i: true, sz: 12 },
+                { t: " hoặc ", b: false, i: true, sz: 12 },
+                { t: "Sai (S)", b: true, i: true, sz: 12 },
+                { t: ".", b: false, i: true, sz: 12 }
+              ], { before: 80, after: 35 }));
             } else {
               append(taoParaHeader(doc, `PHẦN II. Câu trắc nghiệm đúng sai. Thí sinh trả lời từ câu 1 đến câu ${docLive.p2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.`, true, false, 12));
             }
@@ -2613,9 +2659,11 @@ Giám thị 2: .......................................................Ký tên:.
             if (isMauTruong) {
               _inTieuDePhanI();
               append(taoDongText(doc, [
-                { t: `3. Trả lời ngắn${_fmtPt(hd.ptP3)}: `, b: true, i: false, sz: 12 },
+                { t: "3. Trả lời ngắn", b: true, i: false, sz: 12 },
+                ...(hd.ptP3 ? [{ t: _fmtPt(hd.ptP3), b: true, i: true, sz: 12 }] : []),
+                { t: ": ", b: true, i: false, sz: 12 },
                 { t: `Học sinh trả lời từ câu 1 đến câu ${docLive.p3.length}.`, b: false, i: true, sz: 12 }
-              ], { before: 80, after: 40 }));
+              ], { before: 80, after: 35 }));
             } else {
               append(taoParaHeader(doc, `PHẦN III. Câu trắc nghiệm trả lời ngắn. Thí sinh trả lời từ câu 1 đến câu ${docLive.p3.length}.`, true, false, 12));
             }
@@ -2632,8 +2680,9 @@ Giám thị 2: .......................................................Ký tên:.
           if (docLive.p4.length && preset !== "thpt") {
             if (isMauTruong) {
               append(taoDongText(doc, [
-                { t: `Phần II: Tự luận${_fmtPt(hd.ptP4)}`, b: true, i: false, sz: 12 }
-              ], { before: 100, after: 40 }));
+                { t: "Phần II: Tự luận", b: true, i: false, sz: 12 },
+                ...(hd.ptP4 ? [{ t: _fmtPt(hd.ptP4), b: true, i: true, sz: 12 }] : [])
+              ], { before: 100, after: 35 }));
             } else {
               append(taoParaHeader(doc, "PHẦN IV. Tự luận.", true, false, 12));
             }
@@ -2743,19 +2792,45 @@ Giám thị 2: .......................................................Ký tên:.
             body.appendChild(sectPr);
           }
 
-          // Chuẩn hóa giãn dòng gọn gàng cho toàn bộ câu hỏi và phương án (Times New Roman 12pt, 1.15)
+          // Xóa dòng trắng thừa & chuẩn hóa giãn dòng + tab stop căn đều phương án A, B, C, D
           const bodyPs = [...body.childNodes].filter(n => n.nodeType === 1 && (n.localName || "") === "p");
+          const hasMediaOrMath = (el) => {
+            const tags = ["drawing", "pict", "object", "oMath", "oMathPara", "fldSimple", "fldChar", "br"];
+            return tags.some(t => el.getElementsByTagNameNS("*", t).length > 0);
+          };
           for (const pEl of bodyPs) {
+            const pTxt = getParaTextWithTabs(pEl).trim();
+            // Bỏ các dòng trống hoàn toàn (không chữ, không ảnh/hình, không công thức, không có viền dưới)
+            const hasBdr = pEl.getElementsByTagNameNS("*", "pBdr").length > 0;
+            if (!pTxt && !hasMediaOrMath(pEl) && !hasBdr) {
+              pEl.parentNode.removeChild(pEl);
+              continue;
+            }
             let pPr = pEl.getElementsByTagName("w:pPr")[0];
             if (!pPr) { pPr = doc.createElementNS(W_NS, "w:pPr"); pEl.insertBefore(pPr, pEl.firstChild); }
             let sp = pPr.getElementsByTagName("w:spacing")[0];
             if (!sp) { sp = doc.createElementNS(W_NS, "w:spacing"); pPr.appendChild(sp); }
-            const pTxt = getParaTextWithTabs(pEl).trim();
             const isQ = /^Câu\s+\d+[\.\:\)]/i.test(pTxt) || /^PH[ẦA]N\s+/i.test(pTxt);
-            sp.setAttribute("w:before", isQ ? "80" : "30");
+            sp.setAttribute("w:before", isQ ? "80" : "25");
             sp.setAttribute("w:after", "0");
             sp.setAttribute("w:line", "276");
             sp.setAttribute("w:lineRule", "auto");
+
+            // Căn đều tab stop cho dòng có nhiều phương án A. B. C. D.
+            const hasTab = pEl.getElementsByTagNameNS("*", "tab").length > 0;
+            const nOptLbl = (pTxt.match(/(?:^|\s)[ABCD]\./g) || []).length;
+            if (hasTab && nOptLbl >= 2 && !/Họ và tên:/i.test(pTxt)) {
+              [...pPr.getElementsByTagName("w:tabs")].forEach(el => el.parentNode.removeChild(el));
+              const tabsEl = doc.createElementNS(W_NS, "w:tabs");
+              const positions = nOptLbl >= 4 ? [2550, 5100, 7650] : (nOptLbl === 2 ? [5100] : [3400, 6800]);
+              positions.forEach(pos => {
+                const tb = doc.createElementNS(W_NS, "w:tab");
+                tb.setAttributeNS(W_NS, "w:val", "left");
+                tb.setAttributeNS(W_NS, "w:pos", String(pos));
+                tabsEl.appendChild(tb);
+              });
+              pPr.appendChild(tabsEl);
+            }
           }
 
           colData[code] = ansList;
