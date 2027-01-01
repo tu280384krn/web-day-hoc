@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v8.7)</title>
+  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v8.9)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -463,7 +463,7 @@
       <a href="index.html" class="brand">
         <span class="brand-icon">∑</span>
         <span>Công Cụ Dạy Học</span>
-        <span class="ver-pill-top">v8.7</span>
+        <span class="ver-pill-top">v8.9</span>
       </a>
       <nav class="nav-links">
         <a href="index.html" class="nav-btn">← Thư viện Toán</a>
@@ -482,7 +482,7 @@
       <button type="button" class="tab-btn" onclick="moTab('ocr', this)">📄 PDF / Ảnh → Word</button>
     </div>
 
-    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v8.7 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
+    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v8.9 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
     <div id="pane-calc" class="pane active">
       <div class="calc-subtabs">
         <button type="button" class="calc-subbtn active" data-sub="sci" onclick="moCalcSub('sci', this)">1. Tính toán</button>
@@ -492,7 +492,7 @@
         <button type="button" class="calc-subbtn" data-sub="mat" onclick="moCalcSub('mat', this)">5. Ma trận</button>
         <button type="button" class="calc-subbtn" data-sub="tbl" onclick="moCalcSub('tbl', this)">6. Bảng f(x) / Σ / ∫ / d/dx</button>
         <button type="button" class="calc-subbtn" data-sub="stat" onclick="moCalcSub('stat', this)">7. Thống kê</button>
-        <span class="ver-pill-cc">v8.7</span>
+        <span class="ver-pill-cc">v8.9</span>
       </div>
 
       <!-- 1. TÍNH TOÁN (THÂN MÁY CẦM TAY) -->
@@ -932,7 +932,7 @@ Giám thị 2: .......................................................Ký tên:.
 
       <div class="card" style="margin-bottom:14px;background:#f8fafc;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-          <strong style="font-size:13.5px;color:#0f172a;">Chọn kiểu đề kiểm tra (áp dụng mọi môn) <span class="ver-pill-cc">v8.7</span></strong>
+          <strong style="font-size:13.5px;color:#0f172a;">Chọn kiểu đề kiểm tra (áp dụng mọi môn) <span class="ver-pill-cc">v8.9</span></strong>
           <select id="shuf-preset" onchange="apDungMauDaoDe(this.value)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;color:#1e3a8a;background:#fff;max-width:420px;">
             <option value="cv7991" selected>2. Đề theo Công văn 7991 (4 phần: P1 + P2 + P3 + Tự luận)</option>
             <option value="mc100">1. 100% Trắc nghiệm A/B/C/D (kiểm tra định kì / TX)</option>
@@ -981,7 +981,7 @@ Giám thị 2: .......................................................Ký tên:.
         </div>
       </div>
 
-      <button type="button" class="btn btn-green" onclick="xuatBoMaDe()">Xuất bộ Mã đề Word (.docx) + Excel + Mã QR TNMaker (v8.7)</button>
+      <button type="button" class="btn btn-green" onclick="xuatBoMaDe()">Xuất bộ Mã đề Word (.docx) + Excel + Mã QR TNMaker (v8.9)</button>
       <div id="shuf-msg" class="msg"></div>
       <div id="tnmaker-qr-box" class="card" style="display:none;margin-top:14px;background:#f8fafc;border-color:#93c5fd;text-align:center;">
         <strong style="font-size:14.5px;color:#1e3a8a;display:block;margin-bottom:6px;">📲 Mã QR nhập đáp án trực tiếp vào app TNMaker (tự chọn 3 chữ số: type 7 • 4 chữ số: type 5)</strong>
@@ -1081,7 +1081,7 @@ Giám thị 2: .......................................................Ký tên:.
       btn.classList.add("active");
     }
 
-    /* ============== 1. MÁY TÍNH BỎ TÚI v8.7 ============== */
+    /* ============== 1. MÁY TÍNH BỎ TÚI v8.9 ============== */
     let expr = "", lastAns = 0, angleMode = "DEG", calcHist = [], dangHienPhanSo = false;
     let isShift = false, isAlpha = false;
     try { calcHist = JSON.parse(localStorage.getItem("calc_hist_v1") || "[]"); } catch {}
@@ -2816,20 +2816,117 @@ Giám thị 2: .......................................................Ký tên:.
             sp.setAttribute("w:line", "276");
             sp.setAttribute("w:lineRule", "auto");
 
-            // Căn đều tab stop cho dòng có nhiều phương án A. B. C. D.
-            const hasTab = pEl.getElementsByTagNameNS("*", "tab").length > 0;
+            // Căn đều tab stop cho dòng có nhiều phương án A. B. C. D. (v8.9 — triệt để lỗi thụt đầu dòng & nhảy cột)
             const nOptLbl = (pTxt.match(/(?:^|\s)[ABCD]\./g) || []).length;
-            if (hasTab && nOptLbl >= 2 && !/Họ và tên:/i.test(pTxt)) {
-              [...pPr.getElementsByTagName("w:tabs")].forEach(el => el.parentNode.removeChild(el));
-              const tabsEl = doc.createElementNS(W_NS, "w:tabs");
-              const positions = nOptLbl >= 4 ? [2550, 5100, 7650] : (nOptLbl === 2 ? [5100] : [3400, 6800]);
-              positions.forEach(pos => {
-                const tb = doc.createElementNS(W_NS, "w:tab");
-                tb.setAttributeNS(W_NS, "w:val", "left");
-                tb.setAttributeNS(W_NS, "w:pos", String(pos));
-                tabsEl.appendChild(tb);
-              });
-              pPr.appendChild(tabsEl);
+            if (nOptLbl >= 2 && !/Họ và tên:/i.test(pTxt)) {
+              const IGNORABLE_IN_RUN = new Set(["rPr", "lastRenderedPageBreak", "proofErr", "softHyphen", "noBreakHyphen", "commentReference"]);
+              // Bước 1: Duyệt tuần tự MỌI <w:r> trực tiếp/lồng trong đoạn (bỏ qua pPr/bookmark/proofErr/lastRenderedPageBreak)
+              // để XÓA SẠCH mọi <w:tab/>, <w:ptab/> và khoảng trắng đứng TRƯỚC nội dung đầu tiên (A.)
+              const allRunsInP = [...pEl.getElementsByTagNameNS("*", "r")];
+              let hitContent = false;
+              for (const rEl of allRunsInP) {
+                if (hitContent) break;
+                const kids = [...rEl.childNodes].filter(c => c.nodeType === 1);
+                for (const c of kids) {
+                  const ln = c.localName || "";
+                  if (IGNORABLE_IN_RUN.has(ln)) continue;
+                  if (ln === "tab" || ln === "ptab") {
+                    rEl.removeChild(c);
+                  } else if (ln === "t") {
+                    const orig = c.textContent || "";
+                    const trimmed = orig.replace(/^[\s\u00A0\u200B\t]+/, "");
+                    if (trimmed.length > 0) {
+                      c.textContent = trimmed;
+                      if (trimmed !== orig) c.removeAttribute("xml:space");
+                      hitContent = true;
+                      break;
+                    } else {
+                      rEl.removeChild(c);
+                    }
+                  } else {
+                    // Đụng công thức/ảnh/ký hiệu thật -> dừng xóa đầu dòng
+                    hitContent = true;
+                    break;
+                  }
+                }
+              }
+
+              // Bước 2: Gộp các <w:tab/> liên tiếp (ngay cả khi xen kẽ khoảng trắng) thành ĐÚNG 1 <w:tab/>
+              // để tránh nhảy vượt cột (A -> nhảy 2 Tab -> C!)
+              let prevWasTab = false;
+              let runTabCount = 0;
+              for (const rEl of [...pEl.getElementsByTagNameNS("*", "r")]) {
+                for (const c of [...rEl.childNodes]) {
+                  if (c.nodeType !== 1) continue;
+                  const ln = c.localName || "";
+                  if (IGNORABLE_IN_RUN.has(ln)) continue;
+                  if (ln === "tab" || ln === "ptab") {
+                    if (prevWasTab) { rEl.removeChild(c); }
+                    else { prevWasTab = true; runTabCount++; }
+                  } else if (ln === "t") {
+                    if ((c.textContent || "").replace(/[\s\u00A0\u200B]+/g, "").length > 0) {
+                      prevWasTab = false;
+                    }
+                  } else {
+                    prevWasTab = false;
+                  }
+                }
+              }
+
+              // Bước 3: Nếu đề gốc dùng NHIỀU DẤU CÁCH thay vì Tab để cách A./B./C./D. thì chuyển khoảng cách đó thành 1 <w:tab/>
+              if (runTabCount === 0) {
+                const tList = [...pEl.getElementsByTagNameNS("*", "t")];
+                for (const tEl of tList) {
+                  const s = tEl.textContent || "";
+                  if (/[ \t\u00A0]{2,}(?=[BCD]\.)/.test(s)) {
+                    const parts = s.split(/[ \t\u00A0]{2,}(?=[BCD]\.)/);
+                    const parentR = tEl.parentNode;
+                    if (parentR && (parentR.localName || "") === "r") {
+                      tEl.textContent = parts[0];
+                      let ref = tEl;
+                      for (let pi = 1; pi < parts.length; pi++) {
+                        const tbNode = doc.createElementNS(W_NS, "w:tab");
+                        parentR.insertBefore(tbNode, ref.nextSibling);
+                        const tnNode = doc.createElementNS(W_NS, "w:t");
+                        tnNode.setAttribute("xml:space", "preserve");
+                        tnNode.textContent = parts[pi];
+                        parentR.insertBefore(tnNode, tbNode.nextSibling);
+                        ref = tnNode;
+                        runTabCount++;
+                      }
+                    }
+                  }
+                }
+              }
+
+              // Bước 4: Ép căn lề trái & bộ mốc Tab đều chuẩn khổ A4 (vùng chữ 18 cm = 10205 dxa)
+              // Ghi đè rõ w:firstLine="0", w:hanging="0" để không bị kế thừa thụt dòng từ style gốc!
+              if (runTabCount > 0) {
+                [...pPr.getElementsByTagName("w:tabs")].forEach(el => el.parentNode.removeChild(el));
+                [...pPr.getElementsByTagName("w:ind")].forEach(el => el.parentNode.removeChild(el));
+                [...pPr.getElementsByTagName("w:jc")].forEach(el => el.parentNode.removeChild(el));
+                const jcL = doc.createElementNS(W_NS, "w:jc");
+                jcL.setAttributeNS(W_NS, "w:val", "left");
+                pPr.appendChild(jcL);
+                const indO = doc.createElementNS(W_NS, "w:ind");
+                indO.setAttributeNS(W_NS, "w:left", "200");
+                indO.setAttributeNS(W_NS, "w:firstLine", "0");
+                indO.setAttributeNS(W_NS, "w:hanging", "0");
+                pPr.appendChild(indO);
+                const tabsEl = doc.createElementNS(W_NS, "w:tabs");
+                const positions = nOptLbl >= 4 ? [2600, 5120, 7640] : (nOptLbl === 2 ? [5120] : [3460, 6860]);
+                positions.forEach(pos => {
+                  const tb = doc.createElementNS(W_NS, "w:tab");
+                  tb.setAttributeNS(W_NS, "w:val", "left");
+                  tb.setAttributeNS(W_NS, "w:pos", String(pos));
+                  tabsEl.appendChild(tb);
+                });
+                pPr.appendChild(tabsEl);
+                sp.setAttribute("w:before", "30");
+                sp.setAttribute("w:after", "25");
+                sp.setAttribute("w:line", "288");
+                sp.setAttribute("w:lineRule", "auto");
+              }
             }
           }
 
