@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v8.4)</title>
+  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v8.6)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -463,7 +463,7 @@
       <a href="index.html" class="brand">
         <span class="brand-icon">∑</span>
         <span>Công Cụ Dạy Học</span>
-        <span class="ver-pill-top">v8.4</span>
+        <span class="ver-pill-top">v8.6</span>
       </a>
       <nav class="nav-links">
         <a href="index.html" class="nav-btn">← Thư viện Toán</a>
@@ -482,7 +482,7 @@
       <button type="button" class="tab-btn" onclick="moTab('ocr', this)">📄 PDF / Ảnh → Word</button>
     </div>
 
-    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v8.4 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
+    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v8.6 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
     <div id="pane-calc" class="pane active">
       <div class="calc-subtabs">
         <button type="button" class="calc-subbtn active" data-sub="sci" onclick="moCalcSub('sci', this)">1. Tính toán</button>
@@ -492,7 +492,7 @@
         <button type="button" class="calc-subbtn" data-sub="mat" onclick="moCalcSub('mat', this)">5. Ma trận</button>
         <button type="button" class="calc-subbtn" data-sub="tbl" onclick="moCalcSub('tbl', this)">6. Bảng f(x) / Σ / ∫ / d/dx</button>
         <button type="button" class="calc-subbtn" data-sub="stat" onclick="moCalcSub('stat', this)">7. Thống kê</button>
-        <span class="ver-pill-cc">v8.4</span>
+        <span class="ver-pill-cc">v8.6</span>
       </div>
 
       <!-- 1. TÍNH TOÁN (THÂN MÁY CẦM TAY) -->
@@ -932,11 +932,12 @@ Giám thị 2: .......................................................Ký tên:.
 
       <div class="card" style="margin-bottom:14px;background:#f8fafc;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-          <strong style="font-size:13.5px;color:#0f172a;">Chọn kiểu đề kiểm tra (áp dụng mọi môn) <span class="ver-pill-cc">v8.4</span></strong>
+          <strong style="font-size:13.5px;color:#0f172a;">Chọn kiểu đề kiểm tra (áp dụng mọi môn) <span class="ver-pill-cc">v8.6</span></strong>
           <select id="shuf-preset" onchange="apDungMauDaoDe(this.value)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;color:#1e3a8a;background:#fff;max-width:420px;">
             <option value="cv7991" selected>2. Đề theo Công văn 7991 (4 phần: P1 + P2 + P3 + Tự luận)</option>
             <option value="mc100">1. 100% Trắc nghiệm A/B/C/D (kiểm tra định kì / TX)</option>
             <option value="thpt">3. Đề thi Tốt nghiệp THPT (3 phần: P1 + P2 + P3)</option>
+            <option value="truong">5. Mẫu Trường/Sở của tôi (Phần I: 1., 2., 3. / Phần II: Tự luận)</option>
             <option value="custom">4. Tùy chỉnh riêng (tự tick bên dưới)</option>
           </select>
         </div>
@@ -980,7 +981,7 @@ Giám thị 2: .......................................................Ký tên:.
         </div>
       </div>
 
-      <button type="button" class="btn btn-green" onclick="xuatBoMaDe()">Xuất bộ Mã đề Word (.docx) + Excel + Mã QR TNMaker (v8.4)</button>
+      <button type="button" class="btn btn-green" onclick="xuatBoMaDe()">Xuất bộ Mã đề Word (.docx) + Excel + Mã QR TNMaker (v8.6)</button>
       <div id="shuf-msg" class="msg"></div>
       <div id="tnmaker-qr-box" class="card" style="display:none;margin-top:14px;background:#f8fafc;border-color:#93c5fd;text-align:center;">
         <strong style="font-size:14.5px;color:#1e3a8a;display:block;margin-bottom:6px;">📲 Mã QR nhập đáp án trực tiếp vào app TNMaker (tự chọn 3 chữ số: type 7 • 4 chữ số: type 5)</strong>
@@ -1080,7 +1081,7 @@ Giám thị 2: .......................................................Ký tên:.
       btn.classList.add("active");
     }
 
-    /* ============== 1. MÁY TÍNH BỎ TÚI v8.4 ============== */
+    /* ============== 1. MÁY TÍNH BỎ TÚI v8.6 ============== */
     let expr = "", lastAns = 0, angleMode = "DEG", calcHist = [], dangHienPhanSo = false;
     let isShift = false, isAlpha = false;
     try { calcHist = JSON.parse(localStorage.getItem("calc_hist_v1") || "[]"); } catch {}
@@ -2247,11 +2248,21 @@ Giám thị 2: .......................................................Ký tên:.
           secIdx += (txt.match(/<g>/gi) || []).length;
           continue;
         }
+        // Bỏ qua dòng kết thúc đề / ghi chú cuối / giám thị để không dính vào câu hỏi cuối
+        if (/^[-–—_]{3,}\s*H[ẾE]T\s*[-–—_]{3,}$/i.test(txt)) break;
         if (!hasG) {
-          if (/^PH[ẦA]N\s+(IV|4)\b/i.test(txt)) { secIdx = 3; continue; }
-          if (/^PH[ẦA]N\s+(III|3)\b/i.test(txt)) { secIdx = 2; continue; }
-          if (/^PH[ẦA]N\s+(II|2)\b/i.test(txt)) { secIdx = 1; continue; }
-          if (/^PH[ẦA]N\s+(I|1)\b/i.test(txt)) { secIdx = 0; continue; }
+          // Nhận diện chuẩn cả mẫu MỚI (Phần I: Trắc nghiệm -> 1./2./3. -> Phần II: Tự luận) lẫn mẫu CŨ (PHẦN I/II/III/IV)
+          if (/^PH[ẦA]N\s+(?:II|2)\s*[:\.\-]?\s*T[ỰU]\s*LU[ẬA]N\b/i.test(txt)) { secIdx = 3; continue; }
+          if (/^PH[ẦA]N\s+(?:IV|4)\b/i.test(txt)) { secIdx = 3; continue; }
+          if (/^PH[ẦA]N\s+(?:III|3)\b/i.test(txt) || /^3[\.\)]\s*(?:C[âa]u\s*)?(?:tr[ắa]c\s*nghi[ệe]m\s*)?tr[ảa]\s*l[ờo]i\s*ng[ắa]n\b/i.test(txt)) { secIdx = 2; continue; }
+          if (/^2[\.\)]\s*(?:C[âa]u\s*)?tr[ắa]c\s*nghi[ệe]m\s*đ[úu]ng\s*[,\-\/]?\s*sai\b/i.test(txt)) { secIdx = 1; continue; }
+          if (/^PH[ẦA]N\s+(?:II|2)\b/i.test(txt)) { secIdx = 1; continue; }
+          if (/^1[\.\)]\s*(?:C[âa]u\s*)?tr[ắa]c\s*nghi[ệe]m\s*nhi[ềe]u\s*(?:ph[ươu]ng\s*[áa]n|l[ựu]a\s*ch[ọo]n)\b/i.test(txt)) { secIdx = 0; continue; }
+          if (/^PH[ẦA]N\s+(?:I|1)\b/i.test(txt)) { secIdx = 0; continue; }
+        } else {
+          // Khi có <g>, vẫn lọc bỏ tiêu đề con nếu lỡ nằm trong phần để tránh bị dính vào câu hỏi cuối
+          if (/^PH[ẦA]N\s+(?:I|II|III|IV|1|2|3|4)\s*[:\.\-]\s*(?:Tr[ắa]c\s*nghi[ệe]m|T[ựu]\s*lu[ậa]n)/i.test(txt)) continue;
+          if (/^[123][\.\)]\s*(?:C[âa]u\s*)?(?:tr[ắa]c\s*nghi[ệe]m\s*)?(?:nhi[ềe]u\s*(?:ph[ươu]ng\s*[áa]n|l[ựu]a\s*ch[ọo]n)|đ[úu]ng\s*[,\-\/]?\s*sai|tr[ảa]\s*l[ờo]i\s*ng[ắa]n)\b/i.test(txt)) continue;
         }
         if (secIdx < 0) preamble.push(el);
         else if (secIdx < 4) secNodes[secIdx].push(el);
@@ -2413,6 +2424,13 @@ Giám thị 2: .......................................................Ký tên:.
         document.getElementById("opt-p2-a").checked = true;
         document.getElementById("opt-p3").checked = true;
         document.getElementById("opt-hide-p1-head").checked = false;
+      } else if (val === "truong") {
+        document.getElementById("opt-p1-q").checked = true;
+        document.getElementById("opt-p1-a").checked = true;
+        document.getElementById("opt-p2-q").checked = true;
+        document.getElementById("opt-p2-a").checked = true;
+        document.getElementById("opt-p3").checked = true;
+        document.getElementById("opt-hide-p1-head").checked = false;
       } else if (val === "thpt") {
         document.getElementById("opt-p1-q").checked = true;
         document.getElementById("opt-p1-a").checked = true;
@@ -2513,8 +2531,8 @@ Giám thị 2: .......................................................Ký tên:.
           const o3 = orderByOpt(docLive.p3, s3, byLvl);
           const ansList = [];
 
+          const isMauTruong = (preset === "truong");
           const _fmtPt = (v) => v ? ` (${v.replace(/^\(|\)$/g, "").trim()})` : "";
-          const coNhieuPhanTN = (docLive.p1.length > 0 ? 1 : 0) + (docLive.p2.length > 0 ? 1 : 0) + (docLive.p3.length > 0 ? 1 : 0) >= 1;
           let _daInPhanI = false;
           const _inTieuDePhanI = () => {
             if (_daInPhanI) return;
@@ -2524,15 +2542,19 @@ Giám thị 2: .......................................................Ký tên:.
             ], { before: 100, after: 40 }));
           };
 
-          // PHẦN I — 1. Trắc nghiệm nhiều lựa chọn
+          // PHẦN I — Nhiều lựa chọn
           if (docLive.p1.length) {
             const chiCoP1 = !docLive.p2.length && !docLive.p3.length && !docLive.p4.length;
             if (!(hideP1Head && chiCoP1)) {
-              if (!chiCoP1) _inTieuDePhanI();
-              append(taoDongText(doc, [
-                { t: chiCoP1 ? `Phần I: Trắc nghiệm${_fmtPt(hd.ptP1)}: ` : `1. Trắc nghiệm nhiều lựa chọn${_fmtPt(hd.ptP1)}: `, b: true, i: false, sz: 12 },
-                { t: `Học sinh trả lời từ câu 1 đến câu ${docLive.p1.length}. Mỗi câu hỏi học sinh chỉ ghi một phương án.`, b: false, i: true, sz: 12 }
-              ], { before: 60, after: 40 }));
+              if (isMauTruong) {
+                if (!chiCoP1) _inTieuDePhanI();
+                append(taoDongText(doc, [
+                  { t: chiCoP1 ? `Phần I: Trắc nghiệm${_fmtPt(hd.ptP1)}: ` : `1. Trắc nghiệm nhiều lựa chọn${_fmtPt(hd.ptP1)}: `, b: true, i: false, sz: 12 },
+                  { t: `Học sinh trả lời từ câu 1 đến câu ${docLive.p1.length}. Mỗi câu hỏi học sinh chỉ ghi một phương án.`, b: false, i: true, sz: 12 }
+                ], { before: 60, after: 40 }));
+              } else {
+                append(taoParaHeader(doc, chiCoP1 ? `PHẦN TRẮC NGHIỆM. Thí sinh trả lời từ câu 1 đến câu ${docLive.p1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.` : `PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. Thí sinh trả lời từ câu 1 đến câu ${docLive.p1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.`, true, false, 12));
+              }
             }
             o1.forEach((oi, di) => {
               const q = docLive.p1[oi];
@@ -2555,13 +2577,17 @@ Giám thị 2: .......................................................Ký tên:.
             });
           }
 
-          // PHẦN I — 2. Trắc nghiệm đúng, sai
+          // PHẦN II — Đúng / Sai
           if (docLive.p2.length) {
-            _inTieuDePhanI();
-            append(taoDongText(doc, [
-              { t: `2. Trắc nghiệm đúng, sai${_fmtPt(hd.ptP2)}: `, b: true, i: false, sz: 12 },
-              { t: `Học sinh trả lời từ câu 1 đến câu ${docLive.p2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, học sinh ghi Đúng (Đ) hoặc Sai (S).`, b: false, i: true, sz: 12 }
-            ], { before: 80, after: 40 }));
+            if (isMauTruong) {
+              _inTieuDePhanI();
+              append(taoDongText(doc, [
+                { t: `2. Trắc nghiệm đúng, sai${_fmtPt(hd.ptP2)}: `, b: true, i: false, sz: 12 },
+                { t: `Học sinh trả lời từ câu 1 đến câu ${docLive.p2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, học sinh ghi Đúng (Đ) hoặc Sai (S).`, b: false, i: true, sz: 12 }
+              ], { before: 80, after: 40 }));
+            } else {
+              append(taoParaHeader(doc, `PHẦN II. Câu trắc nghiệm đúng sai. Thí sinh trả lời từ câu 1 đến câu ${docLive.p2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.`, true, false, 12));
+            }
             o2.forEach((oi, di) => {
               const q = docLive.p2[oi];
               const nodes = q.nodes.map(importClean);
@@ -2582,13 +2608,17 @@ Giám thị 2: .......................................................Ký tên:.
             });
           }
 
-          // PHẦN I — 3. Trả lời ngắn
+          // PHẦN III — Trả lời ngắn
           if (docLive.p3.length) {
-            _inTieuDePhanI();
-            append(taoDongText(doc, [
-              { t: `3. Trả lời ngắn${_fmtPt(hd.ptP3)}: `, b: true, i: false, sz: 12 },
-              { t: `Học sinh trả lời từ câu 1 đến câu ${docLive.p3.length}.`, b: false, i: true, sz: 12 }
-            ], { before: 80, after: 40 }));
+            if (isMauTruong) {
+              _inTieuDePhanI();
+              append(taoDongText(doc, [
+                { t: `3. Trả lời ngắn${_fmtPt(hd.ptP3)}: `, b: true, i: false, sz: 12 },
+                { t: `Học sinh trả lời từ câu 1 đến câu ${docLive.p3.length}.`, b: false, i: true, sz: 12 }
+              ], { before: 80, after: 40 }));
+            } else {
+              append(taoParaHeader(doc, `PHẦN III. Câu trắc nghiệm trả lời ngắn. Thí sinh trả lời từ câu 1 đến câu ${docLive.p3.length}.`, true, false, 12));
+            }
             o3.forEach((oi, di) => {
               const q = docLive.p3[oi];
               const nodes = q.nodes.map(importClean);
@@ -2598,11 +2628,15 @@ Giám thị 2: .......................................................Ký tên:.
             });
           }
 
-          // PHẦN II: Tự luận (luôn cố định)
+          // Tự luận (luôn cố định, không đảo)
           if (docLive.p4.length && preset !== "thpt") {
-            append(taoDongText(doc, [
-              { t: `Phần II: Tự luận${_fmtPt(hd.ptP4)}`, b: true, i: false, sz: 12 }
-            ], { before: 100, after: 40 }));
+            if (isMauTruong) {
+              append(taoDongText(doc, [
+                { t: `Phần II: Tự luận${_fmtPt(hd.ptP4)}`, b: true, i: false, sz: 12 }
+              ], { before: 100, after: 40 }));
+            } else {
+              append(taoParaHeader(doc, "PHẦN IV. Tự luận.", true, false, 12));
+            }
             docLive.p4.forEach((q, di) => {
               const nodes = q.nodes.map(importClean);
               doiSoCauNode(nodes[0], di + 1);
