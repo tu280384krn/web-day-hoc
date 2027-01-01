@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v8.2)</title>
+  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v8.4)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -463,7 +463,7 @@
       <a href="index.html" class="brand">
         <span class="brand-icon">∑</span>
         <span>Công Cụ Dạy Học</span>
-        <span class="ver-pill-top">v8.2</span>
+        <span class="ver-pill-top">v8.4</span>
       </a>
       <nav class="nav-links">
         <a href="index.html" class="nav-btn">← Thư viện Toán</a>
@@ -482,7 +482,7 @@
       <button type="button" class="tab-btn" onclick="moTab('ocr', this)">📄 PDF / Ảnh → Word</button>
     </div>
 
-    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v8.2 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
+    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v8.4 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
     <div id="pane-calc" class="pane active">
       <div class="calc-subtabs">
         <button type="button" class="calc-subbtn active" data-sub="sci" onclick="moCalcSub('sci', this)">1. Tính toán</button>
@@ -492,7 +492,7 @@
         <button type="button" class="calc-subbtn" data-sub="mat" onclick="moCalcSub('mat', this)">5. Ma trận</button>
         <button type="button" class="calc-subbtn" data-sub="tbl" onclick="moCalcSub('tbl', this)">6. Bảng f(x) / Σ / ∫ / d/dx</button>
         <button type="button" class="calc-subbtn" data-sub="stat" onclick="moCalcSub('stat', this)">7. Thống kê</button>
-        <span class="ver-pill-cc">v8.2</span>
+        <span class="ver-pill-cc">v8.4</span>
       </div>
 
       <!-- 1. TÍNH TOÁN (THÂN MÁY CẦM TAY) -->
@@ -911,17 +911,28 @@
             </div>
             <div style="grid-column: span 2;">
               <label>Ô chữ ký cuối đề (ngăn cách bằng dấu | — để trống nếu không cần)</label>
-              <input type="text" id="ft-chuky" value="Giám thị 1: ............................   Ký tên: .................." placeholder="VD: Giám thị 1: ... Ký tên: ... (hoặc tách cột bằng dấu |)" oninput="luuHeader()">
+              <textarea id="ft-chuky" rows="2" placeholder="Mỗi dòng là 1 dòng Giám thị (hoặc dùng | để chia nhiều cột ký)" oninput="luuHeader()" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:13px;resize:vertical;">Giám thị 1: .......................................................Ký tên:...........................
+Giám thị 2: .......................................................Ký tên:...........................</textarea>
             </div>
           </div>
         </div>
 
+        <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;">
+          <strong style="font-size:13px;color:#1e3a8a;display:block;margin-bottom:6px;">Điểm hiển thị cạnh tiêu đề từng phần (theo mẫu trường — để trống nếu không ghi)</strong>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
+            <div><label>Phần I (TN)</label><input type="text" id="pt-p1all" value="8.0 điểm" placeholder="8.0 điểm" oninput="luuHeader()"></div>
+            <div><label>1. Nhiều LC</label><input type="text" id="pt-p1" value="3.0 điểm" placeholder="3.0 điểm" oninput="luuHeader()"></div>
+            <div><label>2. Đúng, sai</label><input type="text" id="pt-p2" value="3.0 điểm" placeholder="3.0 điểm" oninput="luuHeader()"></div>
+            <div><label>3. TL ngắn</label><input type="text" id="pt-p3" value="2.0 điểm" placeholder="2.0 điểm" oninput="luuHeader()"></div>
+            <div><label>Phần II (TL)</label><input type="text" id="pt-p4" value="2.0 điểm" placeholder="2.0 điểm" oninput="luuHeader()"></div>
+          </div>
+        </div>
         <div id="hd-ft-preview" style="margin-top:12px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;font-family:'Times New Roman',serif;font-size:12.5px;color:#0f172a;line-height:1.35;"></div>
       </div>
 
       <div class="card" style="margin-bottom:14px;background:#f8fafc;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-          <strong style="font-size:13.5px;color:#0f172a;">Chọn kiểu đề kiểm tra (áp dụng mọi môn) <span class="ver-pill-cc">v8.2</span></strong>
+          <strong style="font-size:13.5px;color:#0f172a;">Chọn kiểu đề kiểm tra (áp dụng mọi môn) <span class="ver-pill-cc">v8.4</span></strong>
           <select id="shuf-preset" onchange="apDungMauDaoDe(this.value)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;color:#1e3a8a;background:#fff;max-width:420px;">
             <option value="cv7991" selected>2. Đề theo Công văn 7991 (4 phần: P1 + P2 + P3 + Tự luận)</option>
             <option value="mc100">1. 100% Trắc nghiệm A/B/C/D (kiểm tra định kì / TX)</option>
@@ -969,7 +980,7 @@
         </div>
       </div>
 
-      <button type="button" class="btn btn-green" onclick="xuatBoMaDe()">Xuất bộ Mã đề Word (.docx) + Excel + Mã QR TNMaker (v8.2)</button>
+      <button type="button" class="btn btn-green" onclick="xuatBoMaDe()">Xuất bộ Mã đề Word (.docx) + Excel + Mã QR TNMaker (v8.4)</button>
       <div id="shuf-msg" class="msg"></div>
       <div id="tnmaker-qr-box" class="card" style="display:none;margin-top:14px;background:#f8fafc;border-color:#93c5fd;text-align:center;">
         <strong style="font-size:14.5px;color:#1e3a8a;display:block;margin-bottom:6px;">📲 Mã QR nhập đáp án trực tiếp vào app TNMaker (tự chọn 3 chữ số: type 7 • 4 chữ số: type 5)</strong>
@@ -1069,7 +1080,7 @@
       btn.classList.add("active");
     }
 
-    /* ============== 1. MÁY TÍNH BỎ TÚI v8.2 ============== */
+    /* ============== 1. MÁY TÍNH BỎ TÚI v8.4 ============== */
     let expr = "", lastAns = 0, angleMode = "DEG", calcHist = [], dangHienPhanSo = false;
     let isShift = false, isAlpha = false;
     try { calcHist = JSON.parse(localStorage.getItem("calc_hist_v1") || "[]"); } catch {}
@@ -1928,7 +1939,8 @@
       ftNote1: "Thí sinh không được sử dụng tài liệu.",
       ftNote2: "Giám thị coi kiểm tra không giải thích gì thêm.",
       ftChutrai: "Mã đề {MA}",
-      ftChuky: "Giám thị 1: ............................   Ký tên: .................."
+      ftChuky: "Giám thị 1: .......................................................Ký tên:...........................\nGiám thị 2: .......................................................Ký tên:...........................",
+      ptP1All: "8.0 điểm", ptP1: "3.0 điểm", ptP2: "3.0 điểm", ptP3: "2.0 điểm", ptP4: "2.0 điểm"
     };
     function _escHtmlPrev(s) {
       return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1941,7 +1953,7 @@
       const ftChu = g("ft-chutrai").replace(/\{MA\}/gi, firstCode);
       const ckParts = g("ft-chuky").split("|").map(x => x.trim()).filter(Boolean);
       box.innerHTML = `<div style="font-family:'Be Vietnam Pro',sans-serif;font-size:10.5px;color:#64748b;font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:.3px;">Xem trước phần đầu &amp; cuối đề (mã thử: ${_escHtmlPrev(firstCode)})</div>
-        <div style="display:grid;grid-template-columns:44% 56%;gap:6px;text-align:center;border-bottom:1px dashed #cbd5e1;padding-bottom:8px;">
+        <div style="display:grid;grid-template-columns:40% 60%;gap:6px;text-align:center;border-bottom:1px dashed #cbd5e1;padding-bottom:8px;">
           <div>
             <div>${_escHtmlPrev(g("hd-so"))}</div>
             <div style="font-weight:700;">${_escHtmlPrev(g("hd-truong"))}</div>
@@ -1965,7 +1977,16 @@
           ${g("ft-het") ? `<div style="font-weight:700;">${_escHtmlPrev(g("ft-het"))}</div>` : ""}
           ${g("ft-note1") ? `<div style="font-weight:700;font-style:italic;font-size:11.5px;">${_escHtmlPrev(g("ft-note1"))}</div>` : ""}
           ${g("ft-note2") ? `<div style="font-weight:700;font-style:italic;font-size:11.5px;">${_escHtmlPrev(g("ft-note2"))}</div>` : ""}
-          ${ckParts.length === 1 ? `<div style="font-size:11.5px;margin-top:8px;">${_escHtmlPrev(ckParts[0])}</div>` : (ckParts.length > 1 ? `<div style="display:grid;grid-template-columns:repeat(${ckParts.length},1fr);text-align:center;font-weight:700;font-size:11.5px;margin-top:8px;">${ckParts.map(p => `<div>${_escHtmlPrev(p)}</div>`).join("")}</div>` : "")}
+          ${(() => {
+            const rawCk = g("ft-chuky");
+            if (!rawCk) return "";
+            if (rawCk.includes("|")) {
+              const cols = rawCk.split("|").map(x => x.trim()).filter(Boolean);
+              return `<div style="display:grid;grid-template-columns:repeat(${cols.length},1fr);text-align:center;font-weight:700;font-size:11.5px;margin-top:8px;">${cols.map(p => `<div>${_escHtmlPrev(p)}</div>`).join("")}</div>`;
+            }
+            const lines = rawCk.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+            return `<div style="text-align:left;font-size:11.5px;margin-top:8px;line-height:1.8;">${lines.map(l => `<div>${_escHtmlPrev(l)}</div>`).join("")}</div>`;
+          })()}
         </div>
         <div style="border-top:1px solid #0f172a;margin-top:8px;padding-top:3px;display:flex;justify-content:space-between;font-size:11px;color:#334155;">
           <span>${_escHtmlPrev(ftChu || ("Mã đề " + firstCode))}</span>
@@ -1990,6 +2011,11 @@
       document.getElementById("ft-note2").value = m.ftNote2;
       document.getElementById("ft-chutrai").value = m.ftChutrai;
       document.getElementById("ft-chuky").value = m.ftChuky;
+      document.getElementById("pt-p1all").value = m.ptP1All;
+      document.getElementById("pt-p1").value = m.ptP1;
+      document.getElementById("pt-p2").value = m.ptP2;
+      document.getElementById("pt-p3").value = m.ptP3;
+      document.getElementById("pt-p4").value = m.ptP4;
       luuHeader();
     }
     function luuHeader() {
@@ -2009,14 +2035,19 @@
         ftNote1: document.getElementById("ft-note1").value,
         ftNote2: document.getElementById("ft-note2").value,
         ftChutrai: document.getElementById("ft-chutrai").value,
-        ftChuky: document.getElementById("ft-chuky").value
+        ftChuky: document.getElementById("ft-chuky").value,
+        ptP1All: document.getElementById("pt-p1all").value,
+        ptP1: document.getElementById("pt-p1").value,
+        ptP2: document.getElementById("pt-p2").value,
+        ptP3: document.getElementById("pt-p3").value,
+        ptP4: document.getElementById("pt-p4").value
       };
-      try { localStorage.setItem("gv_exam_header_v2", JSON.stringify(data)); } catch {}
+      try { localStorage.setItem("gv_exam_header_v3", JSON.stringify(data)); } catch {}
       veXemTruocDauCuoi();
     }
     (function taiHeaderDaLuu() {
       try {
-        const d = JSON.parse(localStorage.getItem("gv_exam_header_v2") || "null");
+        const d = JSON.parse(localStorage.getItem("gv_exam_header_v3") || "null");
         if (d) {
           if (d.so !== undefined) document.getElementById("hd-so").value = d.so;
           if (d.truong !== undefined) document.getElementById("hd-truong").value = d.truong;
@@ -2034,6 +2065,11 @@
           if (d.ftNote2 !== undefined) document.getElementById("ft-note2").value = d.ftNote2;
           if (d.ftChutrai !== undefined) document.getElementById("ft-chutrai").value = d.ftChutrai;
           if (d.ftChuky !== undefined) document.getElementById("ft-chuky").value = d.ftChuky;
+          if (d.ptP1All !== undefined) document.getElementById("pt-p1all").value = d.ptP1All;
+          if (d.ptP1 !== undefined) document.getElementById("pt-p1").value = d.ptP1;
+          if (d.ptP2 !== undefined) document.getElementById("pt-p2").value = d.ptP2;
+          if (d.ptP3 !== undefined) document.getElementById("pt-p3").value = d.ptP3;
+          if (d.ptP4 !== undefined) document.getElementById("pt-p4").value = d.ptP4;
         }
       } catch {}
       veXemTruocDauCuoi();
@@ -2105,7 +2141,7 @@
       tbl.appendChild(tblPr);
 
       const tblGrid = doc.createElementNS(W_NS, "w:tblGrid");
-      for (const gw of [4500, 5500]) {
+      for (const gw of [4000, 6000]) {
         const gc = doc.createElementNS(W_NS, "w:gridCol");
         gc.setAttributeNS(W_NS, "w:w", String(gw));
         tblGrid.appendChild(gc);
@@ -2143,8 +2179,8 @@
         ...(hd.mon ? [taoDongText(doc, hd.mon, { center: true, bold: true, sz: 11, after: 20 })] : []),
         ...(tgFull ? [taoDongText(doc, tgFull, { center: true, italic: true, sz: 11, after: 40 })] : [])
       ];
-      tr.appendChild(mkCell(2250, leftParas));
-      tr.appendChild(mkCell(2750, rightParas));
+      tr.appendChild(mkCell(2000, leftParas));
+      tr.appendChild(mkCell(3000, rightParas));
       tbl.appendChild(tr);
 
       const infoLine = taoDongText(doc, [
@@ -2408,7 +2444,12 @@
         ftNote1: document.getElementById("ft-note1").value.trim(),
         ftNote2: document.getElementById("ft-note2").value.trim(),
         ftChutrai: document.getElementById("ft-chutrai").value.trim(),
-        ftChuky: document.getElementById("ft-chuky").value.trim()
+        ftChuky: document.getElementById("ft-chuky").value,
+        ptP1All: document.getElementById("pt-p1all").value,
+        ptP1: document.getElementById("pt-p1").value,
+        ptP2: document.getElementById("pt-p2").value,
+        ptP3: document.getElementById("pt-p3").value,
+        ptP4: document.getElementById("pt-p4").value.trim()
       };
       const s1q = document.getElementById("opt-p1-q").checked;
       const s1a = document.getElementById("opt-p1-a").checked;
@@ -2472,11 +2513,26 @@
           const o3 = orderByOpt(docLive.p3, s3, byLvl);
           const ansList = [];
 
-          // PHẦN I
+          const _fmtPt = (v) => v ? ` (${v.replace(/^\(|\)$/g, "").trim()})` : "";
+          const coNhieuPhanTN = (docLive.p1.length > 0 ? 1 : 0) + (docLive.p2.length > 0 ? 1 : 0) + (docLive.p3.length > 0 ? 1 : 0) >= 1;
+          let _daInPhanI = false;
+          const _inTieuDePhanI = () => {
+            if (_daInPhanI) return;
+            _daInPhanI = true;
+            append(taoDongText(doc, [
+              { t: `Phần I: Trắc nghiệm${_fmtPt(hd.ptP1All)}`, b: true, i: false, sz: 12 }
+            ], { before: 100, after: 40 }));
+          };
+
+          // PHẦN I — 1. Trắc nghiệm nhiều lựa chọn
           if (docLive.p1.length) {
             const chiCoP1 = !docLive.p2.length && !docLive.p3.length && !docLive.p4.length;
             if (!(hideP1Head && chiCoP1)) {
-              append(taoParaHeader(doc, chiCoP1 ? `PHẦN TRẮC NGHIỆM. Thí sinh trả lời từ câu 1 đến câu ${docLive.p1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.` : `PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. Thí sinh trả lời từ câu 1 đến câu ${docLive.p1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.`, true, false, 12));
+              if (!chiCoP1) _inTieuDePhanI();
+              append(taoDongText(doc, [
+                { t: chiCoP1 ? `Phần I: Trắc nghiệm${_fmtPt(hd.ptP1)}: ` : `1. Trắc nghiệm nhiều lựa chọn${_fmtPt(hd.ptP1)}: `, b: true, i: false, sz: 12 },
+                { t: `Học sinh trả lời từ câu 1 đến câu ${docLive.p1.length}. Mỗi câu hỏi học sinh chỉ ghi một phương án.`, b: false, i: true, sz: 12 }
+              ], { before: 60, after: 40 }));
             }
             o1.forEach((oi, di) => {
               const q = docLive.p1[oi];
@@ -2499,9 +2555,13 @@
             });
           }
 
-          // PHẦN II
+          // PHẦN I — 2. Trắc nghiệm đúng, sai
           if (docLive.p2.length) {
-            append(taoParaHeader(doc, `PHẦN II. Câu trắc nghiệm đúng sai. Thí sinh trả lời từ câu 1 đến câu ${docLive.p2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.`, true, false, 12));
+            _inTieuDePhanI();
+            append(taoDongText(doc, [
+              { t: `2. Trắc nghiệm đúng, sai${_fmtPt(hd.ptP2)}: `, b: true, i: false, sz: 12 },
+              { t: `Học sinh trả lời từ câu 1 đến câu ${docLive.p2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, học sinh ghi Đúng (Đ) hoặc Sai (S).`, b: false, i: true, sz: 12 }
+            ], { before: 80, after: 40 }));
             o2.forEach((oi, di) => {
               const q = docLive.p2[oi];
               const nodes = q.nodes.map(importClean);
@@ -2522,9 +2582,13 @@
             });
           }
 
-          // PHẦN III
+          // PHẦN I — 3. Trả lời ngắn
           if (docLive.p3.length) {
-            append(taoParaHeader(doc, `PHẦN III. Câu trắc nghiệm trả lời ngắn. Thí sinh trả lời từ câu 1 đến câu ${docLive.p3.length}.`, true, false, 12));
+            _inTieuDePhanI();
+            append(taoDongText(doc, [
+              { t: `3. Trả lời ngắn${_fmtPt(hd.ptP3)}: `, b: true, i: false, sz: 12 },
+              { t: `Học sinh trả lời từ câu 1 đến câu ${docLive.p3.length}.`, b: false, i: true, sz: 12 }
+            ], { before: 80, after: 40 }));
             o3.forEach((oi, di) => {
               const q = docLive.p3[oi];
               const nodes = q.nodes.map(importClean);
@@ -2534,9 +2598,11 @@
             });
           }
 
-          // PHẦN IV (luôn cố định)
+          // PHẦN II: Tự luận (luôn cố định)
           if (docLive.p4.length && preset !== "thpt") {
-            append(taoParaHeader(doc, "PHẦN IV. Tự luận.", true, false, 12));
+            append(taoDongText(doc, [
+              { t: `Phần II: Tự luận${_fmtPt(hd.ptP4)}`, b: true, i: false, sz: 12 }
+            ], { before: 100, after: 40 }));
             docLive.p4.forEach((q, di) => {
               const nodes = q.nodes.map(importClean);
               doiSoCauNode(nodes[0], di + 1);
@@ -2547,9 +2613,13 @@
           if (hd.ftHet) append(taoParaHeader(doc, hd.ftHet, true, true, 12));
           if (hd.ftNote1) append(taoDongText(doc, hd.ftNote1.replace(/\{MA\}/gi, code), { center: true, bold: true, italic: true, sz: 11, after: 15 }));
           if (hd.ftNote2) append(taoDongText(doc, hd.ftNote2.replace(/\{MA\}/gi, code), { center: true, bold: true, italic: true, sz: 11, after: 120 }));
-          const ckArr = (hd.ftChuky || "").split("|").map(x => x.trim()).filter(Boolean);
-          if (ckArr.length === 1) {
-            append(taoDongText(doc, ckArr[0].replace(/\{MA\}/gi, code), { center: true, sz: 11, after: 60 }));
+          const ckRaw = (hd.ftChuky || "").trim();
+          const ckArr = ckRaw.includes("|") ? ckRaw.split("|").map(x => x.trim()).filter(Boolean) : [];
+          const ckLines = (!ckRaw.includes("|") && ckRaw) ? ckRaw.split(/\r?\n/).map(x => x.trim()).filter(Boolean) : [];
+          if (ckLines.length) {
+            ckLines.forEach((ln, li) => {
+              append(taoDongText(doc, ln.replace(/\{MA\}/gi, code), { center: false, sz: 11.5, before: li === 0 ? 120 : 80, after: li === ckLines.length - 1 ? 60 : 120 }));
+            });
           } else if (ckArr.length > 1) {
             const cTbl = doc.createElementNS(W_NS, "w:tbl");
             const cPr = doc.createElementNS(W_NS, "w:tblPr");
