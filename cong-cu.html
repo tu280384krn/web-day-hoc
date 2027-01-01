@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v8.0)</title>
+  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v8.2)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -463,7 +463,7 @@
       <a href="index.html" class="brand">
         <span class="brand-icon">∑</span>
         <span>Công Cụ Dạy Học</span>
-        <span class="ver-pill-top">v8.0</span>
+        <span class="ver-pill-top">v8.2</span>
       </a>
       <nav class="nav-links">
         <a href="index.html" class="nav-btn">← Thư viện Toán</a>
@@ -482,7 +482,7 @@
       <button type="button" class="tab-btn" onclick="moTab('ocr', this)">📄 PDF / Ảnh → Word</button>
     </div>
 
-    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v8.0 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
+    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v8.2 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
     <div id="pane-calc" class="pane active">
       <div class="calc-subtabs">
         <button type="button" class="calc-subbtn active" data-sub="sci" onclick="moCalcSub('sci', this)">1. Tính toán</button>
@@ -492,7 +492,7 @@
         <button type="button" class="calc-subbtn" data-sub="mat" onclick="moCalcSub('mat', this)">5. Ma trận</button>
         <button type="button" class="calc-subbtn" data-sub="tbl" onclick="moCalcSub('tbl', this)">6. Bảng f(x) / Σ / ∫ / d/dx</button>
         <button type="button" class="calc-subbtn" data-sub="stat" onclick="moCalcSub('stat', this)">7. Thống kê</button>
-        <span class="ver-pill-cc">v8.0</span>
+        <span class="ver-pill-cc">v8.2</span>
       </div>
 
       <!-- 1. TÍNH TOÁN (THÂN MÁY CẦM TAY) -->
@@ -836,21 +836,24 @@
         <div class="row-3">
           <div>
             <label>Đơn vị chủ quản (dòng 1 trái)</label>
-            <input type="text" id="hd-so" value="SỞ GD - ĐT TỈNH LÂM ĐỒNG" oninput="luuHeader()">
+            <input type="text" id="hd-so" value="SỞ GIÁO DỤC VÀ ĐÀO TẠO LÂM ĐỒNG" oninput="luuHeader()">
           </div>
           <div>
             <label>Tên trường (dòng 2 trái, in đậm)</label>
             <input type="text" id="hd-truong" value="TRƯỜNG THPT KRÔNG NÔ" oninput="luuHeader()">
           </div>
           <div>
-            <label>Số trang ghi chú (dòng dưới trái)</label>
-            <input type="text" id="hd-trang" value="Đề thi có 3 trang" oninput="luuHeader()">
+            <label>Loại đề &amp; Số trang (cột trái)</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <input type="text" id="hd-loaide" value="ĐỀ CHÍNH THỨC" placeholder="ĐỀ CHÍNH THỨC" oninput="luuHeader()">
+              <input type="text" id="hd-trang" value="Đề có 04 trang" placeholder="Đề có 04 trang" oninput="luuHeader()">
+            </div>
           </div>
         </div>
         <div class="row-3">
           <div>
             <label>Tên kỳ kiểm tra (dòng 1 phải, in đậm)</label>
-            <input type="text" id="shuf-title" value="KIỂM TRA GIỮA HỌC KÌ 1" oninput="luuHeader()">
+            <input type="text" id="shuf-title" value="KỲ KIỂM TRA CUỐI HỌC KỲ I" oninput="luuHeader()">
           </div>
           <div>
             <label>Năm học (dòng 2 phải, in đậm)</label>
@@ -858,24 +861,67 @@
           </div>
           <div>
             <label>Môn &amp; Lớp (dòng 3 phải, in đậm)</label>
-            <input type="text" id="hd-mon" value="MÔN: Toán 11" oninput="luuHeader()">
+            <input type="text" id="hd-mon" value="MÔN: TOÁN 11" oninput="luuHeader()">
+          </div>
+        </div>
+        <div class="row-3">
+          <div>
+            <label>Thời gian làm bài</label>
+            <input type="text" id="hd-thoigian" value="90 phút" oninput="luuHeader()">
+          </div>
+          <div>
+            <label>Dòng phụ thời gian</label>
+            <input type="text" id="hd-thoigian-phu" value="không kể thời gian giao đề" placeholder="Để trống nếu không cần" oninput="luuHeader()">
+          </div>
+          <div>
+            <label>Đường kẻ dưới tên trường</label>
+            <input type="text" id="hd-gach-truong" value="___________________" placeholder="Để trống nếu bỏ kẻ" oninput="luuHeader()">
           </div>
         </div>
         <div class="row-3" style="margin-bottom:0;">
-          <div>
-            <label>Thời gian làm bài (phút)</label>
-            <input type="text" id="hd-thoigian" value="90 phút" oninput="luuHeader()">
-          </div>
           <div style="grid-column: span 2;">
-            <label>Danh sách Mã đề (nhập cách nhau bằng dấu phẩy hoặc khoảng trắng)</label>
-            <input type="text" id="shuf-codes" value="111, 113, 115, 117" placeholder="VD: 111, 113, 115, 117 hoặc 101, 102, 103, 104" oninput="luuHeader()">
+            <label>Danh sách Mã đề (cách nhau bằng dấu phẩy hoặc khoảng trắng)</label>
+            <input type="text" id="shuf-codes" value="1101, 1102, 1103, 1104" placeholder="VD: 111, 113, 115, 117 hoặc 101, 102, 103, 104" oninput="luuHeader()">
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="button" onclick="khoiPhucMauDauCuoi()" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;">↺ Khôi phục mặc định</button>
           </div>
         </div>
+
+        <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #cbd5e1;">
+          <strong style="font-size:13.5px;color:#1e3a8a;display:block;margin-bottom:8px;">Phần cuối của đề (tự lưu trên máy — dùng {MA} để chèn mã đề)</strong>
+          <div class="row-3">
+            <div>
+              <label>Dòng kết thúc đề</label>
+              <input type="text" id="ft-het" value="---------- HẾT ----------" placeholder="Để trống nếu bỏ" oninput="luuHeader()">
+            </div>
+            <div>
+              <label>Ghi chú thí sinh (dòng 1)</label>
+              <input type="text" id="ft-note1" value="Thí sinh không được sử dụng tài liệu." placeholder="Để trống nếu không ghi" oninput="luuHeader()">
+            </div>
+            <div>
+              <label>Ghi chú giám thị (dòng 2)</label>
+              <input type="text" id="ft-note2" value="Giám thị coi kiểm tra không giải thích gì thêm." placeholder="Để trống nếu không ghi" oninput="luuHeader()">
+            </div>
+          </div>
+          <div class="row-3" style="margin-bottom:0;">
+            <div>
+              <label>Chân trang / Ghi chú cuối ({MA})</label>
+              <input type="text" id="ft-chutrai" value="Mã đề {MA}" placeholder="VD: Trang 1 - Mã đề {MA}" oninput="luuHeader()">
+            </div>
+            <div style="grid-column: span 2;">
+              <label>Ô chữ ký cuối đề (ngăn cách bằng dấu | — để trống nếu không cần)</label>
+              <input type="text" id="ft-chuky" value="Giám thị 1: ............................   Ký tên: .................." placeholder="VD: Giám thị 1: ... Ký tên: ... (hoặc tách cột bằng dấu |)" oninput="luuHeader()">
+            </div>
+          </div>
+        </div>
+
+        <div id="hd-ft-preview" style="margin-top:12px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;font-family:'Times New Roman',serif;font-size:12.5px;color:#0f172a;line-height:1.35;"></div>
       </div>
 
       <div class="card" style="margin-bottom:14px;background:#f8fafc;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-          <strong style="font-size:13.5px;color:#0f172a;">Chọn kiểu đề kiểm tra (áp dụng mọi môn) <span class="ver-pill-cc">v8.0</span></strong>
+          <strong style="font-size:13.5px;color:#0f172a;">Chọn kiểu đề kiểm tra (áp dụng mọi môn) <span class="ver-pill-cc">v8.2</span></strong>
           <select id="shuf-preset" onchange="apDungMauDaoDe(this.value)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;color:#1e3a8a;background:#fff;max-width:420px;">
             <option value="cv7991" selected>2. Đề theo Công văn 7991 (4 phần: P1 + P2 + P3 + Tự luận)</option>
             <option value="mc100">1. 100% Trắc nghiệm A/B/C/D (kiểm tra định kì / TX)</option>
@@ -923,7 +969,7 @@
         </div>
       </div>
 
-      <button type="button" class="btn btn-green" onclick="xuatBoMaDe()">Xuất bộ Mã đề Word (.docx) + Excel + Mã QR TNMaker (v8.0)</button>
+      <button type="button" class="btn btn-green" onclick="xuatBoMaDe()">Xuất bộ Mã đề Word (.docx) + Excel + Mã QR TNMaker (v8.2)</button>
       <div id="shuf-msg" class="msg"></div>
       <div id="tnmaker-qr-box" class="card" style="display:none;margin-top:14px;background:#f8fafc;border-color:#93c5fd;text-align:center;">
         <strong style="font-size:14.5px;color:#1e3a8a;display:block;margin-bottom:6px;">📲 Mã QR nhập đáp án trực tiếp vào app TNMaker (tự chọn 3 chữ số: type 7 • 4 chữ số: type 5)</strong>
@@ -1023,7 +1069,7 @@
       btn.classList.add("active");
     }
 
-    /* ============== 1. MÁY TÍNH BỎ TÚI v8.0 ============== */
+    /* ============== 1. MÁY TÍNH BỎ TÚI v8.2 ============== */
     let expr = "", lastAns = 0, angleMode = "DEG", calcHist = [], dangHienPhanSo = false;
     let isShift = false, isAlpha = false;
     try { calcHist = JSON.parse(localStorage.getItem("calc_hist_v1") || "[]"); } catch {}
@@ -1866,32 +1912,131 @@
       }
     }
 
+    const DEFAULT_HEADER_FOOTER = {
+      so: "SỞ GIÁO DỤC VÀ ĐÀO TẠO LÂM ĐỒNG",
+      truong: "TRƯỜNG THPT KRÔNG NÔ",
+      loaiDe: "ĐỀ CHÍNH THỨC",
+      trang: "Đề có 04 trang",
+      gachTruong: "___________________",
+      title: "KỲ KIỂM TRA CUỐI HỌC KỲ I",
+      namhoc: "NĂM HỌC 2026 - 2027",
+      mon: "MÔN: TOÁN 11",
+      thoigian: "90 phút",
+      thoigianPhu: "không kể thời gian giao đề",
+      codes: "1101, 1102, 1103, 1104",
+      ftHet: "---------- HẾT ----------",
+      ftNote1: "Thí sinh không được sử dụng tài liệu.",
+      ftNote2: "Giám thị coi kiểm tra không giải thích gì thêm.",
+      ftChutrai: "Mã đề {MA}",
+      ftChuky: "Giám thị 1: ............................   Ký tên: .................."
+    };
+    function _escHtmlPrev(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
+    function veXemTruocDauCuoi() {
+      const box = document.getElementById("hd-ft-preview");
+      if (!box) return;
+      const g = (id) => (document.getElementById(id)?.value || "").trim();
+      const firstCode = (g("shuf-codes").split(/[\s,;]+/).filter(Boolean)[0]) || "111";
+      const ftChu = g("ft-chutrai").replace(/\{MA\}/gi, firstCode);
+      const ckParts = g("ft-chuky").split("|").map(x => x.trim()).filter(Boolean);
+      box.innerHTML = `<div style="font-family:'Be Vietnam Pro',sans-serif;font-size:10.5px;color:#64748b;font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:.3px;">Xem trước phần đầu &amp; cuối đề (mã thử: ${_escHtmlPrev(firstCode)})</div>
+        <div style="display:grid;grid-template-columns:44% 56%;gap:6px;text-align:center;border-bottom:1px dashed #cbd5e1;padding-bottom:8px;">
+          <div>
+            <div>${_escHtmlPrev(g("hd-so"))}</div>
+            <div style="font-weight:700;">${_escHtmlPrev(g("hd-truong"))}</div>
+            ${g("hd-gach-truong") ? `<div style="font-size:11px;margin-top:-2px;">${_escHtmlPrev(g("hd-gach-truong"))}</div>` : ""}
+            ${g("hd-loaide") ? `<div style="font-size:11.5px;margin-top:4px;">${_escHtmlPrev(g("hd-loaide"))}</div>` : ""}
+            ${g("hd-trang") ? `<div style="font-style:italic;font-size:11.5px;">(${_escHtmlPrev(g("hd-trang").replace(/^\(|\)$/g,""))})</div>` : ""}
+          </div>
+          <div>
+            <div style="font-weight:700;">${_escHtmlPrev(g("shuf-title"))}</div>
+            ${g("hd-namhoc") ? `<div style="font-weight:700;">${_escHtmlPrev(g("hd-namhoc"))}</div>` : ""}
+            ${g("hd-mon") ? `<div style="font-weight:700;">${_escHtmlPrev(g("hd-mon"))}</div>` : ""}
+            ${g("hd-thoigian") ? `<div style="font-style:italic;font-size:11.5px;">Thời gian làm bài: ${_escHtmlPrev(g("hd-thoigian"))}${g("hd-thoigian-phu") ? ", " + _escHtmlPrev(g("hd-thoigian-phu")) : ""}</div>` : ""}
+          </div>
+        </div>
+        <div style="border-bottom:1.5px solid #0f172a;padding:5px 0 3px;font-size:11.5px;display:flex;justify-content:space-between;gap:8px;">
+          <span>Họ và tên: ......................................... Số báo danh: ............</span>
+          <strong>Mã đề ${_escHtmlPrev(firstCode)}</strong>
+        </div>
+        <div style="text-align:center;padding:6px 0;font-size:11px;color:#94a3b8;font-style:italic;">[ ... Nội dung câu hỏi đã đảo nằm ở đây ... ]</div>
+        <div style="border-top:1px dashed #cbd5e1;padding-top:6px;text-align:center;">
+          ${g("ft-het") ? `<div style="font-weight:700;">${_escHtmlPrev(g("ft-het"))}</div>` : ""}
+          ${g("ft-note1") ? `<div style="font-weight:700;font-style:italic;font-size:11.5px;">${_escHtmlPrev(g("ft-note1"))}</div>` : ""}
+          ${g("ft-note2") ? `<div style="font-weight:700;font-style:italic;font-size:11.5px;">${_escHtmlPrev(g("ft-note2"))}</div>` : ""}
+          ${ckParts.length === 1 ? `<div style="font-size:11.5px;margin-top:8px;">${_escHtmlPrev(ckParts[0])}</div>` : (ckParts.length > 1 ? `<div style="display:grid;grid-template-columns:repeat(${ckParts.length},1fr);text-align:center;font-weight:700;font-size:11.5px;margin-top:8px;">${ckParts.map(p => `<div>${_escHtmlPrev(p)}</div>`).join("")}</div>` : "")}
+        </div>
+        <div style="border-top:1px solid #0f172a;margin-top:8px;padding-top:3px;display:flex;justify-content:space-between;font-size:11px;color:#334155;">
+          <span>${_escHtmlPrev(ftChu || ("Mã đề " + firstCode))}</span>
+          <span>Trang 1/4</span>
+        </div>`;
+    }
+    function khoiPhucMauDauCuoi() {
+      const m = DEFAULT_HEADER_FOOTER;
+      document.getElementById("hd-so").value = m.so;
+      document.getElementById("hd-truong").value = m.truong;
+      document.getElementById("hd-loaide").value = m.loaiDe;
+      document.getElementById("hd-trang").value = m.trang;
+      document.getElementById("hd-gach-truong").value = m.gachTruong;
+      document.getElementById("shuf-title").value = m.title;
+      document.getElementById("hd-namhoc").value = m.namhoc;
+      document.getElementById("hd-mon").value = m.mon;
+      document.getElementById("hd-thoigian").value = m.thoigian;
+      document.getElementById("hd-thoigian-phu").value = m.thoigianPhu;
+      document.getElementById("shuf-codes").value = m.codes;
+      document.getElementById("ft-het").value = m.ftHet;
+      document.getElementById("ft-note1").value = m.ftNote1;
+      document.getElementById("ft-note2").value = m.ftNote2;
+      document.getElementById("ft-chutrai").value = m.ftChutrai;
+      document.getElementById("ft-chuky").value = m.ftChuky;
+      luuHeader();
+    }
     function luuHeader() {
       const data = {
         so: document.getElementById("hd-so").value,
         truong: document.getElementById("hd-truong").value,
+        loaiDe: document.getElementById("hd-loaide").value,
         trang: document.getElementById("hd-trang").value,
+        gachTruong: document.getElementById("hd-gach-truong").value,
         title: document.getElementById("shuf-title").value,
         namhoc: document.getElementById("hd-namhoc").value,
         mon: document.getElementById("hd-mon").value,
         thoigian: document.getElementById("hd-thoigian").value,
-        codes: document.getElementById("shuf-codes").value
+        thoigianPhu: document.getElementById("hd-thoigian-phu").value,
+        codes: document.getElementById("shuf-codes").value,
+        ftHet: document.getElementById("ft-het").value,
+        ftNote1: document.getElementById("ft-note1").value,
+        ftNote2: document.getElementById("ft-note2").value,
+        ftChutrai: document.getElementById("ft-chutrai").value,
+        ftChuky: document.getElementById("ft-chuky").value
       };
-      try { localStorage.setItem("gv_exam_header_v1", JSON.stringify(data)); } catch {}
+      try { localStorage.setItem("gv_exam_header_v2", JSON.stringify(data)); } catch {}
+      veXemTruocDauCuoi();
     }
     (function taiHeaderDaLuu() {
       try {
-        const d = JSON.parse(localStorage.getItem("gv_exam_header_v1") || "null");
-        if (!d) return;
-        if (d.so !== undefined) document.getElementById("hd-so").value = d.so;
-        if (d.truong !== undefined) document.getElementById("hd-truong").value = d.truong;
-        if (d.trang !== undefined) document.getElementById("hd-trang").value = d.trang;
-        if (d.title !== undefined) document.getElementById("shuf-title").value = d.title;
-        if (d.namhoc !== undefined) document.getElementById("hd-namhoc").value = d.namhoc;
-        if (d.mon !== undefined) document.getElementById("hd-mon").value = d.mon;
-        if (d.thoigian !== undefined) document.getElementById("hd-thoigian").value = d.thoigian;
-        if (d.codes !== undefined) document.getElementById("shuf-codes").value = d.codes;
+        const d = JSON.parse(localStorage.getItem("gv_exam_header_v2") || "null");
+        if (d) {
+          if (d.so !== undefined) document.getElementById("hd-so").value = d.so;
+          if (d.truong !== undefined) document.getElementById("hd-truong").value = d.truong;
+          if (d.loaiDe !== undefined) document.getElementById("hd-loaide").value = d.loaiDe;
+          if (d.trang !== undefined) document.getElementById("hd-trang").value = d.trang;
+          if (d.gachTruong !== undefined) document.getElementById("hd-gach-truong").value = d.gachTruong;
+          if (d.title !== undefined) document.getElementById("shuf-title").value = d.title;
+          if (d.namhoc !== undefined) document.getElementById("hd-namhoc").value = d.namhoc;
+          if (d.mon !== undefined) document.getElementById("hd-mon").value = d.mon;
+          if (d.thoigian !== undefined) document.getElementById("hd-thoigian").value = d.thoigian;
+          if (d.thoigianPhu !== undefined) document.getElementById("hd-thoigian-phu").value = d.thoigianPhu;
+          if (d.codes !== undefined) document.getElementById("shuf-codes").value = d.codes;
+          if (d.ftHet !== undefined) document.getElementById("ft-het").value = d.ftHet;
+          if (d.ftNote1 !== undefined) document.getElementById("ft-note1").value = d.ftNote1;
+          if (d.ftNote2 !== undefined) document.getElementById("ft-note2").value = d.ftNote2;
+          if (d.ftChutrai !== undefined) document.getElementById("ft-chutrai").value = d.ftChutrai;
+          if (d.ftChuky !== undefined) document.getElementById("ft-chuky").value = d.ftChuky;
+        }
       } catch {}
+      veXemTruocDauCuoi();
     })();
 
     function taoDongText(doc, text, opts = {}) {
@@ -1980,18 +2125,23 @@
         return tc;
       };
 
+      const trangClean = (hd.trang || "").replace(/^\(|\)$/g, "").trim();
       const leftParas = [
-        taoDongText(doc, hd.so, { center: true, sz: 11, after: 10 }),
-        taoDongText(doc, hd.truong, { center: true, bold: true, sz: 11, after: 60 }),
-        taoDongText(doc, "-------------------", { center: true, sz: 11, after: 30 }),
-        taoDongText(doc, `(${hd.trang})`, { center: true, italic: true, sz: 11, after: 40 })
+        ...(hd.so ? [taoDongText(doc, hd.so, { center: true, sz: 11, after: 10 })] : []),
+        ...(hd.truong ? [taoDongText(doc, hd.truong, { center: true, bold: true, sz: 11, after: 15 })] : []),
+        ...(hd.gachTruong ? [taoDongText(doc, hd.gachTruong, { center: true, sz: 11, after: 40 })] : []),
+        ...(hd.loaiDe ? [taoDongText(doc, hd.loaiDe, { center: true, sz: 11, after: 10 })] : []),
+        ...(trangClean ? [taoDongText(doc, `(${trangClean})`, { center: true, italic: true, sz: 11, after: 40 })] : [])
       ];
+      if (!leftParas.length) leftParas.push(taoDongText(doc, "", { center: true, sz: 11 }));
+      const tgFull = hd.thoigian
+        ? (`Thời gian làm bài: ${hd.thoigian}` + (hd.thoigianPhu ? `, ${hd.thoigianPhu}` : ""))
+        : (hd.thoigianPhu || "");
       const rightParas = [
         taoDongText(doc, hd.title, { center: true, bold: true, sz: 12, after: 15 }),
-        taoDongText(doc, hd.namhoc, { center: true, bold: true, sz: 11, after: 15 }),
-        taoDongText(doc, hd.mon, { center: true, bold: true, sz: 11, after: 20 }),
-        taoDongText(doc, `Thời gian làm bài: ${hd.thoigian}`, { center: true, italic: true, sz: 11, after: 10 }),
-        taoDongText(doc, "(không kể thời gian phát đề)", { center: true, italic: true, sz: 10.5, after: 40 })
+        ...(hd.namhoc ? [taoDongText(doc, hd.namhoc, { center: true, bold: true, sz: 11, after: 15 })] : []),
+        ...(hd.mon ? [taoDongText(doc, hd.mon, { center: true, bold: true, sz: 11, after: 20 })] : []),
+        ...(tgFull ? [taoDongText(doc, tgFull, { center: true, italic: true, sz: 11, after: 40 })] : [])
       ];
       tr.appendChild(mkCell(2250, leftParas));
       tr.appendChild(mkCell(2750, rightParas));
@@ -2246,11 +2396,19 @@
       const hd = {
         so: document.getElementById("hd-so").value.trim(),
         truong: document.getElementById("hd-truong").value.trim(),
+        loaiDe: document.getElementById("hd-loaide").value.trim(),
         trang: document.getElementById("hd-trang").value.trim(),
+        gachTruong: document.getElementById("hd-gach-truong").value.trim(),
         title: document.getElementById("shuf-title").value.trim() || "ĐỀ KIỂM TRA",
         namhoc: document.getElementById("hd-namhoc").value.trim(),
         mon: document.getElementById("hd-mon").value.trim(),
-        thoigian: document.getElementById("hd-thoigian").value.trim()
+        thoigian: document.getElementById("hd-thoigian").value.trim(),
+        thoigianPhu: document.getElementById("hd-thoigian-phu").value.trim(),
+        ftHet: document.getElementById("ft-het").value.trim(),
+        ftNote1: document.getElementById("ft-note1").value.trim(),
+        ftNote2: document.getElementById("ft-note2").value.trim(),
+        ftChutrai: document.getElementById("ft-chutrai").value.trim(),
+        ftChuky: document.getElementById("ft-chuky").value.trim()
       };
       const s1q = document.getElementById("opt-p1-q").checked;
       const s1a = document.getElementById("opt-p1-a").checked;
@@ -2386,7 +2544,83 @@
             });
           }
 
-          append(taoParaHeader(doc, "------ HẾT ------", true, true, 12));
+          if (hd.ftHet) append(taoParaHeader(doc, hd.ftHet, true, true, 12));
+          if (hd.ftNote1) append(taoDongText(doc, hd.ftNote1.replace(/\{MA\}/gi, code), { center: true, bold: true, italic: true, sz: 11, after: 15 }));
+          if (hd.ftNote2) append(taoDongText(doc, hd.ftNote2.replace(/\{MA\}/gi, code), { center: true, bold: true, italic: true, sz: 11, after: 120 }));
+          const ckArr = (hd.ftChuky || "").split("|").map(x => x.trim()).filter(Boolean);
+          if (ckArr.length === 1) {
+            append(taoDongText(doc, ckArr[0].replace(/\{MA\}/gi, code), { center: true, sz: 11, after: 60 }));
+          } else if (ckArr.length > 1) {
+            const cTbl = doc.createElementNS(W_NS, "w:tbl");
+            const cPr = doc.createElementNS(W_NS, "w:tblPr");
+            const cW = doc.createElementNS(W_NS, "w:tblW");
+            cW.setAttributeNS(W_NS, "w:w", "5000"); cW.setAttributeNS(W_NS, "w:type", "pct");
+            cPr.appendChild(cW);
+            const cBdr = doc.createElementNS(W_NS, "w:tblBorders");
+            for (const side of ["top","left","bottom","right","insideH","insideV"]) {
+              const b = doc.createElementNS(W_NS, `w:${side}`); b.setAttributeNS(W_NS, "w:val", "none"); cBdr.appendChild(b);
+            }
+            cPr.appendChild(cBdr); cTbl.appendChild(cPr);
+            const cGrid = doc.createElementNS(W_NS, "w:tblGrid");
+            const gw = Math.floor(10000 / ckArr.length);
+            ckArr.forEach(() => { const gc = doc.createElementNS(W_NS, "w:gridCol"); gc.setAttributeNS(W_NS, "w:w", String(gw)); cGrid.appendChild(gc); });
+            cTbl.appendChild(cGrid);
+            const cTr = doc.createElementNS(W_NS, "w:tr");
+            ckArr.forEach(lbl => {
+              const tc = doc.createElementNS(W_NS, "w:tc");
+              const tcPr = doc.createElementNS(W_NS, "w:tcPr");
+              const tcW = doc.createElementNS(W_NS, "w:tcW");
+              tcW.setAttributeNS(W_NS, "w:w", String(Math.floor(5000 / ckArr.length))); tcW.setAttributeNS(W_NS, "w:type", "pct");
+              tcPr.appendChild(tcW); tc.appendChild(tcPr);
+              tc.appendChild(taoDongText(doc, lbl, { center: true, bold: true, sz: 11, after: 400 }));
+              tc.appendChild(taoDongText(doc, " ", { center: true, sz: 10, after: 20 }));
+              cTr.appendChild(tc);
+            });
+            cTbl.appendChild(cTr);
+            append(cTbl);
+          }
+
+          // Ghi chân trang Word THẬT (trái: Mã đề {MA}, phải: Trang PAGE/NUMPAGES, có đường kẻ ngang mảnh ở trên)
+          const ftTextEsc = _escHtmlPrev((hd.ftChutrai || "Mã đề {MA}").replace(/\{MA\}/gi, code));
+          const footerXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:p>
+    <w:pPr>
+      <w:pBdr><w:top w:val="single" w:sz="6" w:space="2" w:color="000000"/></w:pBdr>
+      <w:tabs><w:tab w:val="right" w:pos="10205"/></w:tabs>
+      <w:spacing w:before="40" w:after="0"/>
+    </w:pPr>
+    <w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><w:t xml:space="preserve">${ftTextEsc}</w:t></w:r>
+    <w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><w:tab/><w:t xml:space="preserve">Trang </w:t></w:r>
+    <w:fldSimple w:instr=" PAGE "><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple>
+    <w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><w:t>/</w:t></w:r>
+    <w:fldSimple w:instr=" NUMPAGES "><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple>
+  </w:p>
+</w:ftr>`;
+          cloned.file("word/footer_mau_de.xml", footerXml);
+          try {
+            let ctStr = await cloned.file("[Content_Types].xml").async("string");
+            if (!ctStr.includes("footer_mau_de.xml")) {
+              ctStr = ctStr.replace("</Types>", `<Override PartName="/word/footer_mau_de.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>`);
+              cloned.file("[Content_Types].xml", ctStr);
+            }
+            const relsPath = "word/_rels/document.xml.rels";
+            let relsStr = await cloned.file(relsPath).async("string");
+            let ftRid = "rIdFooterMauDe";
+            if (!relsStr.includes("footer_mau_de.xml")) {
+              relsStr = relsStr.replace("</Relationships>", `<Relationship Id="${ftRid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer_mau_de.xml"/></Relationships>`);
+              cloned.file(relsPath, relsStr);
+            }
+            if (sectPr) {
+              [...sectPr.getElementsByTagName("w:footerReference")].forEach(el => {
+                if ((el.getAttribute("w:type") || "default") === "default") el.parentNode.removeChild(el);
+              });
+              const fRef = doc.createElementNS(W_NS, "w:footerReference");
+              fRef.setAttributeNS(W_NS, "w:type", "default");
+              fRef.setAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "r:id", ftRid);
+              sectPr.insertBefore(fRef, sectPr.firstChild);
+            }
+          } catch {}
 
           // Chuẩn hóa lề giấy A4 (trên 1cm, phải 1cm, dưới 1cm, trái 2cm) giống mẫu in đẹp
           if (sectPr) {
