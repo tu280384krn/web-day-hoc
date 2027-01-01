@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v9.3)</title>
+  <title>Công Cụ Hỗ Trợ Giáo Viên &amp; Học Sinh (v9.5)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -456,7 +456,7 @@
     }
     .emu-bar a:hover { background: #1d4ed8; color: #fff; }
   
-  /* ============== 6. VẼ HÌNH 2D & 3D (v9.3) ============== */
+  /* ============== 6. VẼ HÌNH 2D & 3D (v9.5) ============== */
   .geo-layout{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
   @media(max-width:960px){.geo-layout{grid-template-columns:1fr}}
   .geo-side{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;max-height:760px;overflow-y:auto}
@@ -503,7 +503,7 @@
       <a href="index.html" class="brand">
         <span class="brand-icon">∑</span>
         <span>Công Cụ Dạy Học</span>
-        <span class="ver-pill-top">v9.3</span>
+        <span class="ver-pill-top">v9.5</span>
       </a>
       <nav class="nav-links">
         <a href="index.html" class="nav-btn">← Thư viện Toán</a>
@@ -523,7 +523,7 @@
       <button type="button" class="tab-btn" onclick="moTab('geo', this)">📐 Vẽ hình 2D &amp; 3D</button>
     </div>
 
-    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v9.3 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
+    <!-- TAB 1: MÁY TÍNH BỎ TÚI (v9.5 GIAO DIỆN CẦM TAY QUEN THUỘC) -->
     <div id="pane-calc" class="pane active">
       <div class="calc-subtabs">
         <button type="button" class="calc-subbtn active" data-sub="sci" onclick="moCalcSub('sci', this)">1. Tính toán</button>
@@ -533,7 +533,7 @@
         <button type="button" class="calc-subbtn" data-sub="mat" onclick="moCalcSub('mat', this)">5. Ma trận</button>
         <button type="button" class="calc-subbtn" data-sub="tbl" onclick="moCalcSub('tbl', this)">6. Bảng f(x) / Σ / ∫ / d/dx</button>
         <button type="button" class="calc-subbtn" data-sub="stat" onclick="moCalcSub('stat', this)">7. Thống kê</button>
-        <span class="ver-pill-cc">v9.3</span>
+        <span class="ver-pill-cc">v9.5</span>
       </div>
 
       <!-- 1. TÍNH TOÁN (THÂN MÁY CẦM TAY) -->
@@ -973,7 +973,7 @@ Giám thị 2: .......................................................Ký tên:.
 
       <div class="card" style="margin-bottom:14px;background:#f8fafc;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-          <strong style="font-size:13.5px;color:#0f172a;">Chọn kiểu đề kiểm tra (áp dụng mọi môn) <span class="ver-pill-cc">v9.3</span></strong>
+          <strong style="font-size:13.5px;color:#0f172a;">Chọn kiểu đề kiểm tra (áp dụng mọi môn) <span class="ver-pill-cc">v9.5</span></strong>
           <select id="shuf-preset" onchange="apDungMauDaoDe(this.value)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;color:#1e3a8a;background:#fff;max-width:420px;">
             <option value="cv7991" selected>2. Đề theo Công văn 7991 (4 phần: P1 + P2 + P3 + Tự luận)</option>
             <option value="mc100">1. 100% Trắc nghiệm A/B/C/D (kiểm tra định kì / TX)</option>
@@ -1022,7 +1022,7 @@ Giám thị 2: .......................................................Ký tên:.
         </div>
       </div>
 
-      <button type="button" class="btn btn-green" onclick="xuatBoMaDe()">Xuất bộ Mã đề Word (.docx) + Excel + Mã QR TNMaker (v9.3)</button>
+      <button type="button" class="btn btn-green" onclick="xuatBoMaDe()">Xuất bộ Mã đề Word (.docx) + Excel + Mã QR TNMaker (v9.5)</button>
       <div id="shuf-msg" class="msg"></div>
       <div id="tnmaker-qr-box" class="card" style="display:none;margin-top:14px;background:#f8fafc;border-color:#93c5fd;text-align:center;">
         <strong style="font-size:14.5px;color:#1e3a8a;display:block;margin-bottom:6px;">📲 Mã QR nhập đáp án trực tiếp vào app TNMaker (tự chọn 3 chữ số: type 7 • 4 chữ số: type 5)</strong>
@@ -1112,7 +1112,7 @@ Giám thị 2: .......................................................Ký tên:.
       </div>
     </div>
 
-    <!-- TAB 6: VẼ HÌNH 2D & 3D (v9.3 — XOAY 360°, OFFLINE + ĐỌC ẢNH AI) -->
+    <!-- TAB 6: VẼ HÌNH 2D & 3D (v9.5 — XOAY 360°, OFFLINE + ĐỌC ẢNH AI) -->
     <div id="pane-geo" class="pane">
       <div class="geo-layout">
         <aside class="geo-side">
@@ -1191,13 +1191,16 @@ Giám thị 2: .......................................................Ký tên:.
         <section class="geo-stage-wrap">
           <div class="geo-toolbar">
             <div class="geo-tb-group">
-              <button type="button" class="geo-tb-btn" onclick="geoSetView(-0.58, 0.42)">Nghiêng SGK</button>
+              <button type="button" class="geo-tb-btn" onclick="geoSetView(-0.52, 0.34)">Nghiêng SGK</button>
               <button type="button" class="geo-tb-btn" onclick="geoSetView(0, 0.08)">Mặt trước</button>
               <button type="button" class="geo-tb-btn" onclick="geoSetView(0, 1.48)">Từ trên</button>
               <button type="button" class="geo-tb-btn" onclick="geoSetView(1.52, 0.12)">Bên phải</button>
               <button type="button" class="geo-tb-btn" id="geo-btn-spin" onclick="geoToggleSpin()">🔁 Tự xoay</button>
             </div>
             <div class="geo-tb-group">
+              <button type="button" class="geo-tb-btn on" id="geo-btn-ortho" onclick="geoToggleOpt('orthoMode', this)">Song song SGK</button>
+              <button type="button" class="geo-tb-btn on" id="geo-btn-shade" onclick="geoToggleOpt('shade3D', this)">🎨 Đổ bóng 3D</button>
+              <button type="button" class="geo-tb-btn" onclick="geoQuickCenterHeight()" title="Thêm nhanh tâm đáy O, đường chéo AC/BD và đường cao SO">⊕ Tâm đáy &amp; đường cao</button>
               <button type="button" class="geo-tb-btn on" id="geo-btn-hidden" onclick="geoToggleOpt('autoHidden', this)">Tự nét đứt</button>
               <button type="button" class="geo-tb-btn on" id="geo-btn-labels" onclick="geoToggleOpt('showLabels', this)">Nhãn điểm</button>
               <button type="button" class="geo-tb-btn" id="geo-btn-bw" onclick="geoToggleOpt('bwMode', this)">◐ Đen trắng in đề</button>
@@ -1215,7 +1218,7 @@ Giám thị 2: .......................................................Ký tên:.
 
           <div class="geo-hint">
             <span id="geo-info">Chóp S.ABCD (đáy hình bình hành) — Kéo chuột/tay để xoay 360°, lăn chuột để phóng to/thu nhỏ.</span>
-            <span>Nháy đúp vào hình để đặt lại góc nhìn chuẩn SGK</span>
+            <span>Kéo riêng từng chữ (A, B, C...) để né nét • Nháy đúp đặt lại</span>
           </div>
         </section>
       </div>
@@ -1233,7 +1236,7 @@ Giám thị 2: .......................................................Ký tên:.
       if (name === "geo" && typeof geoEnsureInit === "function") geoEnsureInit();
     }
 
-    /* ============== 1. MÁY TÍNH BỎ TÚI v9.3 ============== */
+    /* ============== 1. MÁY TÍNH BỎ TÚI v9.5 ============== */
     let expr = "", lastAns = 0, angleMode = "DEG", calcHist = [], dangHienPhanSo = false;
     let isShift = false, isAlpha = false;
     try { calcHist = JSON.parse(localStorage.getItem("calc_hist_v1") || "[]"); } catch {}
@@ -2660,7 +2663,7 @@ Giám thị 2: .......................................................Ký tên:.
       }
     }
 
-    // Tách & đảo an toàn 4 phương án A./B./C./D. đang nằm chung trên 1 hoặc 2 dòng <w:p> (v9.3)
+    // Tách & đảo an toàn 4 phương án A./B./C./D. đang nằm chung trên 1 hoặc 2 dòng <w:p> (v9.5)
     // Khớp nhãn XUYÊN QUA nhiều thẻ <w:r> (vd: <w:r>B</w:r><w:r>. </w:r> như Câu 6 PHÔI 1.docx!)
     // Giữ nguyên 100% MathType (<w:object>), OLE embedding, Word Equation, phông chữ & dấu câu!
     function tachVaTronPhuongAnInline(doc, optNodes, perm, mode) {
@@ -3223,7 +3226,7 @@ Giám thị 2: .......................................................Ký tên:.
             sp.setAttribute("w:line", "276");
             sp.setAttribute("w:lineRule", "auto");
 
-            // Căn đều tab stop thống nhất cho MỌI dòng phương án A. B. C. D. (v9.3 — gồm cả 1, 2, 3, 4 phương án/dòng)
+            // Căn đều tab stop thống nhất cho MỌI dòng phương án A. B. C. D. (v9.5 — gồm cả 1, 2, 3, 4 phương án/dòng)
             const nOptLbl = (pTxt.match(/(?:^|\s)[ABCD]\./g) || []).length;
             const isSingleOptLine = nOptLbl === 1 && /^[ABCD]\./.test(pTxt);
             if ((nOptLbl >= 2 || isSingleOptLine) && !/Họ và tên:/i.test(pTxt)) {
@@ -4324,7 +4327,7 @@ Nếu không có hình vẽ thì bỏ qua khối <<<FIGURES>>>.`;
       }
     }
 
-    /* ============== 6. VẼ HÌNH 2D & 3D (v9.3 — ENGINE CANVAS THUẦN, OFFLINE + AI) ============== */
+    /* ============== 6. VẼ HÌNH 2D & 3D (v9.5 — ENGINE CANVAS THUẦN, OFFLINE + AI) ============== */
     const GEO_STATE = {
       inited: false,
       mode: "3d", // "3d" | "2d"
@@ -4337,8 +4340,14 @@ Nếu không có hình vẽ thì bỏ qua khối <<<FIGURES>>>.`;
       circles: [], // 2D: [{ cx, cy, r, label? }]
       axes2d: false,
       rightAngles: [], // [{ p, v1, v2 }]
-      yaw: -0.58,
-      pitch: 0.42,
+      yaw: -0.52,
+      pitch: 0.34,
+      orthoMode: true,
+      shade3D: true,
+      labelOffsets: {}, // { A: [dx, dy] } — kéo thả tự do từng chữ
+      labelScreenPos: {}, // vị trí màn hình thực tế của từng nhãn để bắt chuột
+      draggingLabel: null,
+      midMarks: [], // [{ p1, p2, mid }] — gạch đánh dấu trung điểm chuẩn SGK
       zoom: 1.0,
       autoHidden: true,
       showLabels: true,
@@ -4356,9 +4365,9 @@ Nếu không có hình vẽ thì bỏ qua khối <<<FIGURES>>>.`;
       chop_hbh: () => ({
         mode: "3d", name: "Chóp S.ABCD (đáy hình bình hành)", solidType: null, axes2d: false, circles: [],
         points: {
-          A: [-1.4, -1.0, -0.9], B: [1.1, -1.0, -0.9],
-          C: [1.8, -1.0, 0.9], D: [-0.7, -1.0, 0.9],
-          S: [0.05, 1.85, -0.1]
+          A: [-1.45, -0.95, -0.9], B: [1.05, -0.95, -0.9],
+          C: [1.75, -0.95, 0.9], D: [-0.75, -0.95, 0.9],
+          S: [0.15, 1.55, -0.05]
         },
         edges: [
           {a:"A",b:"B",style:"auto"},{a:"B",b:"C",style:"auto"},{a:"C",b:"D",style:"auto"},{a:"D",b:"A",style:"auto"},
@@ -4435,10 +4444,10 @@ Nếu không có hình vẽ thì bỏ qua khối <<<FIGURES>>>.`;
       hinh_hop: () => ({
         mode: "3d", name: "Hình hộp ABCD.A'B'C'D'", solidType: null, axes2d: false, circles: [],
         points: {
-          A: [-1.25, -1.15, -0.85], B: [1.25, -1.15, -0.85],
-          C: [1.25, -1.15, 0.85], D: [-1.25, -1.15, 0.85],
-          "A'": [-1.25, 1.15, -0.85], "B'": [1.25, 1.15, -0.85],
-          "C'": [1.25, 1.15, 0.85], "D'": [-1.25, 1.15, 0.85]
+          A: [-1.35, -0.95, -0.85], B: [1.35, -0.95, -0.85],
+          C: [1.35, -0.95, 0.85], D: [-1.35, -0.95, 0.85],
+          "A'": [-1.35, 0.95, -0.85], "B'": [1.35, 0.95, -0.85],
+          "C'": [1.35, 0.95, 0.85], "D'": [-1.35, 0.95, 0.85]
         },
         edges: [
           {a:"A",b:"B",style:"auto"},{a:"B",b:"C",style:"auto"},{a:"C",b:"D",style:"auto"},{a:"D",b:"A",style:"auto"},
@@ -4517,16 +4526,44 @@ Nếu không có hình vẽ thì bỏ qua khối <<<FIGURES>>>.`;
       if (!GEO_STATE.inited) {
         GEO_STATE.inited = true;
         const cv = document.getElementById("geo-canvas");
-        const onDown = (x, y) => { GEO_STATE.dragging = true; GEO_STATE.lastX = x; GEO_STATE.lastY = y; };
+        const _hitLabel = (clientX, clientY) => {
+          if (!GEO_STATE.showLabels) return null;
+          const rect = cv.getBoundingClientRect();
+          const mx = clientX - rect.left, my = clientY - rect.top;
+          let best = null, bestD = 22;
+          for (const k of Object.keys(GEO_STATE.labelScreenPos)) {
+            const lp = GEO_STATE.labelScreenPos[k];
+            const d = Math.hypot(mx - lp.x, my - lp.y);
+            if (d < bestD) { bestD = d; best = k; }
+          }
+          return best;
+        };
+        const onDown = (x, y) => {
+          GEO_STATE.lastX = x; GEO_STATE.lastY = y;
+          const hit = _hitLabel(x, y);
+          if (hit) { GEO_STATE.draggingLabel = hit; GEO_STATE.dragging = false; cv.style.cursor = "move"; }
+          else { GEO_STATE.dragging = true; GEO_STATE.draggingLabel = null; }
+        };
         const onMove = (x, y) => {
-          if (!GEO_STATE.dragging || GEO_STATE.mode !== "3d") return;
           const dx = x - GEO_STATE.lastX, dy = y - GEO_STATE.lastY;
           GEO_STATE.lastX = x; GEO_STATE.lastY = y;
+          if (GEO_STATE.draggingLabel) {
+            const k = GEO_STATE.draggingLabel;
+            const prev = GEO_STATE.labelOffsets[k] || [0, 0];
+            GEO_STATE.labelOffsets[k] = [prev[0] + dx, prev[1] + dy];
+            geoRender();
+            return;
+          }
+          if (!GEO_STATE.dragging) {
+            cv.style.cursor = _hitLabel(x, y) ? "move" : (GEO_STATE.mode === "3d" ? "grab" : "default");
+            return;
+          }
+          if (GEO_STATE.mode !== "3d") return;
           GEO_STATE.yaw += dx * 0.0085;
           GEO_STATE.pitch = Math.max(-1.52, Math.min(1.52, GEO_STATE.pitch + dy * 0.0085));
           geoRender();
         };
-        const onUp = () => { GEO_STATE.dragging = false; };
+        const onUp = () => { GEO_STATE.dragging = false; GEO_STATE.draggingLabel = null; cv.style.cursor = "grab"; };
         cv.addEventListener("mousedown", e => onDown(e.clientX, e.clientY));
         window.addEventListener("mousemove", e => onMove(e.clientX, e.clientY));
         window.addEventListener("mouseup", onUp);
@@ -4534,7 +4571,7 @@ Nếu không có hình vẽ thì bỏ qua khối <<<FIGURES>>>.`;
         cv.addEventListener("touchmove", e => { if (e.touches[0]) { e.preventDefault(); onMove(e.touches[0].clientX, e.touches[0].clientY); } }, {passive:false});
         cv.addEventListener("touchend", onUp);
         cv.addEventListener("wheel", e => { e.preventDefault(); geoZoom(e.deltaY < 0 ? 1.1 : 0.91); }, {passive:false});
-        cv.addEventListener("dblclick", () => geoSetView(-0.58, 0.42));
+        cv.addEventListener("dblclick", () => { GEO_STATE.labelOffsets = {}; geoSetView(-0.52, 0.34); });
 
         // Dán ảnh Ctrl + V trực tiếp trên toàn tab
         const box = document.getElementById("geo-paste-box");
@@ -4583,8 +4620,10 @@ Nếu không có hình vẽ thì bỏ qua khối <<<FIGURES>>>.`;
       GEO_STATE.circles = data.circles || [];
       GEO_STATE.axes2d = !!data.axes2d;
       GEO_STATE.rightAngles = data.rightAngles || [];
+      GEO_STATE.labelOffsets = {};
+      GEO_STATE.midMarks = [];
       GEO_STATE.zoom = 1.0;
-      if (GEO_STATE.mode === "3d") { GEO_STATE.yaw = -0.58; GEO_STATE.pitch = 0.42; }
+      if (GEO_STATE.mode === "3d") { GEO_STATE.yaw = -0.52; GEO_STATE.pitch = 0.34; }
       geoSyncDropdowns();
       geoRender();
       geoStatus("");
@@ -4624,6 +4663,7 @@ Nếu không có hình vẽ thì bỏ qua khối <<<FIGURES>>>.`;
       if (!name || !GEO_STATE.points[p1] || !GEO_STATE.points[p2] || isNaN(k)) { geoStatus("Nhập tên điểm và tỉ lệ k hợp lệ.", true); return; }
       const A = GEO_STATE.points[p1], B = GEO_STATE.points[p2];
       GEO_STATE.points[name] = [A[0] + k * (B[0] - A[0]), A[1] + k * (B[1] - A[1]), A[2] + k * (B[2] - A[2])];
+      if (Math.abs(k - 0.5) < 0.001) GEO_STATE.midMarks.push({ p1, p2, mid: name });
       document.getElementById("geo-pt-name").value = "";
       geoSyncDropdowns(); geoRender();
       geoStatus(`Đã thêm điểm ${name} (${p1}${name} = ${k}·${p1}${p2}).`);
@@ -4655,6 +4695,31 @@ Nếu không có hình vẽ thì bỏ qua khối <<<FIGURES>>>.`;
       geoStatus(`Đã tô mặt phẳng (${pts.join("")}).`);
     }
 
+    function geoQuickCenterHeight() {
+      const pts = GEO_STATE.points;
+      if (pts.A && pts.B && pts.C && pts.D) {
+        pts.O = [(pts.A[0]+pts.C[0])/2, (pts.A[1]+pts.C[1])/2, (pts.A[2]+pts.C[2])/2];
+        [["A","C"],["B","D"]].forEach(([a,b]) => {
+          if (!GEO_STATE.edges.some(e => (e.a===a&&e.b===b)||(e.a===b&&e.b===a))) {
+            GEO_STATE.edges.push({ a, b, style: "dashed", extra: true, color: "#475569" });
+          }
+        });
+        if (pts.S && !GEO_STATE.edges.some(e => (e.a==="S"&&e.b==="O")||(e.a==="O"&&e.b==="S"))) {
+          GEO_STATE.edges.push({ a: "S", b: "O", style: "dashed", extra: true, color: "#dc2626" });
+        }
+        geoSyncDropdowns(); geoRender();
+        geoStatus("Đã thêm tâm đáy O, đường chéo AC/BD" + (pts.S ? " và đường cao SO (màu đỏ nét đứt)." : "."));
+      } else if (pts.A && pts.B && pts.C) {
+        pts.G = [(pts.A[0]+pts.B[0]+pts.C[0])/3, (pts.A[1]+pts.B[1]+pts.C[1])/3, (pts.A[2]+pts.B[2]+pts.C[2])/3];
+        if (pts.S && !GEO_STATE.edges.some(e => (e.a==="S"&&e.b==="G")||(e.a==="G"&&e.b==="S"))) {
+          GEO_STATE.edges.push({ a: "S", b: "G", style: "dashed", extra: true, color: "#dc2626" });
+        }
+        geoSyncDropdowns(); geoRender();
+        geoStatus("Đã thêm trọng tâm đáy G" + (pts.S ? " và trục SG (màu đỏ nét đứt)." : "."));
+      } else {
+        geoStatus("Nút này áp dụng cho hình chóp, hình hộp hoặc lăng trụ có đáy tam giác/tứ giác.", true);
+      }
+    }
     function geoSetView(yaw, pitch) { GEO_STATE.yaw = yaw; GEO_STATE.pitch = pitch; geoRender(); }
     function geoZoom(f) { GEO_STATE.zoom = Math.max(0.45, Math.min(2.6, GEO_STATE.zoom * f)); geoRender(); }
     function geoToggleOpt(key, btn) { GEO_STATE[key] = !GEO_STATE[key]; btn.classList.toggle("on", GEO_STATE[key]); geoRender(); }
@@ -4732,6 +4797,7 @@ Nếu không có hình vẽ thì bỏ qua khối <<<FIGURES>>>.`;
         if (GEO_STATE.points[a] && GEO_STATE.points[b]) {
           const A = GEO_STATE.points[a], B = GEO_STATE.points[b];
           GEO_STATE.points[nm] = [(A[0]+B[0])/2, (A[1]+B[1])/2, (A[2]+B[2])/2];
+          GEO_STATE.midMarks.push({ p1: a, p2: b, mid: nm });
           added.push(nm);
         }
       }
@@ -4821,7 +4887,7 @@ Quy tắc:
         GEO_STATE.axes2d = !!obj.axes2d;
         GEO_STATE.rightAngles = [];
         GEO_STATE.zoom = 1.0;
-        if (GEO_STATE.mode === "3d") { GEO_STATE.yaw = -0.58; GEO_STATE.pitch = 0.42; }
+        if (GEO_STATE.mode === "3d") { GEO_STATE.yaw = -0.52; GEO_STATE.pitch = 0.34; }
         geoSyncDropdowns(); geoRender();
         geoStatus(`✅ AI đã dựng xong: ${GEO_STATE.name}!`);
       } catch (err) {
@@ -4829,20 +4895,24 @@ Quy tắc:
       }
     }
 
-    // Phép chiếu 3D -> 2D chuẩn sắc nét
-    function geoProject(pt, cx, cy, scale) {
-      if (GEO_STATE.mode === "2d") {
-        return { x: cx + pt[0] * scale, y: cy - pt[1] * scale, z: 0 };
-      }
+    function geoRot3D(pt) {
       const cyw = Math.cos(GEO_STATE.yaw), syw = Math.sin(GEO_STATE.yaw);
       const cp = Math.cos(GEO_STATE.pitch), sp = Math.sin(GEO_STATE.pitch);
       const x1 = pt[0] * cyw + pt[2] * syw;
       const z1 = -pt[0] * syw + pt[2] * cyw;
       const y2 = pt[1] * cp - z1 * sp;
       const z2 = pt[1] * sp + z1 * cp;
-      const dist = 7.2;
-      const k = dist / (dist - z2);
-      return { x: cx + x1 * scale * k, y: cy - y2 * scale * k, z: z2 };
+      return [x1, y2, z2];
+    }
+    // Phép chiếu 3D -> 2D chuẩn SGK (giữ song song sạch, không méo hình thang)
+    function geoProject(pt, cx, cy, scale) {
+      if (GEO_STATE.mode === "2d") {
+        return { x: cx + pt[0] * scale, y: cy - pt[1] * scale, z: 0 };
+      }
+      const r = geoRot3D(pt);
+      const dist = GEO_STATE.orthoMode ? 32.0 : 9.5;
+      const k = dist / (dist - r[2]);
+      return { x: cx + r[0] * scale * k, y: cy - r[1] * scale * k, z: r[2] };
     }
 
     function geoDrawToCtx(ctx, w, h) {
@@ -4976,12 +5046,13 @@ Quy tắc:
         sc = [sc[0]/allKeys.length, sc[1]/allKeys.length, sc[2]/allKeys.length];
         const outDir = [fc[0]-sc[0], fc[1]-sc[1], fc[2]-sc[2]];
         if (n[0]*outDir[0] + n[1]*outDir[1] + n[2]*outDir[2] < 0) n = [-n[0], -n[1], -n[2]];
-        // Xoay pháp tuyến theo yaw/pitch
-        const cyw = Math.cos(GEO_STATE.yaw), syw = Math.sin(GEO_STATE.yaw);
-        const cp = Math.cos(GEO_STATE.pitch), sp = Math.sin(GEO_STATE.pitch);
-        const nz1 = -n[0]*syw + n[2]*cyw;
-        const nz2 = n[1]*sp + nz1*cp;
-        if (nz2 > 0) {
+        // Kiểm tra hướng mặt bằng tích vô hướng với vector từ tâm mặt tới camera (chuẩn xác 360°!)
+        const distCam = GEO_STATE.orthoMode ? 32.0 : 9.5;
+        const nRot = geoRot3D(n);
+        const fcRot = geoRot3D(fc);
+        const vx = -fcRot[0], vy = -fcRot[1], vz = distCam - fcRot[2];
+        const facing = nRot[0]*vx + nRot[1]*vy + nRot[2]*vz;
+        if (facing > 0) {
           frontFaces.add(f);
           for (let i = 0; i < f.pts.length; i++) {
             const e1 = f.pts[i], e2 = f.pts[(i+1)%f.pts.length];
@@ -4991,17 +5062,20 @@ Quy tắc:
         }
       }
 
-      // Tô mặt phẳng (ưu tiên mặt phụ thiết diện để dễ quan sát)
+      // Tô mặt phẳng nhẹ giúp học sinh nhìn rõ mặt trước / mặt sau khi xoay 3D (tắt tự động ở chế độ Đen trắng in đề)
       for (const f of GEO_STATE.faces) {
-        if (f.structural && bw) continue;
         if (!f.pts.every(v => proj[v])) continue;
+        if (f.structural && (bw || !GEO_STATE.shade3D)) continue;
+        const isFront = frontFaces.has(f);
         ctx.save();
         ctx.beginPath();
         f.pts.forEach((v, i) => { if (i===0) ctx.moveTo(proj[v].x, proj[v].y); else ctx.lineTo(proj[v].x, proj[v].y); });
         ctx.closePath();
-        ctx.fillStyle = f.extra
-          ? (bw ? "rgba(0,0,0,0.08)" : (f.color || "rgba(37,99,235,0.22)"))
-          : (f.color || "rgba(148,163,184,0.06)");
+        if (f.extra) {
+          ctx.fillStyle = bw ? "rgba(0,0,0,0.08)" : (f.color || "rgba(37,99,235,0.24)");
+        } else {
+          ctx.fillStyle = isFront ? "rgba(219,234,254,0.28)" : "rgba(148,163,184,0.05)";
+        }
         ctx.fill();
         ctx.restore();
       }
@@ -5022,24 +5096,57 @@ Quy tắc:
         ctx.stroke(); ctx.restore();
       }
 
-      // Vẽ cạnh (tự động nét liền / nét đứt!)
-      for (const e of GEO_STATE.edges) {
-        const p1 = proj[e.a], p2 = proj[e.b];
-        if (!p1 || !p2) continue;
+      // Vẽ cạnh nét đứt trước, nét liền đè lên trên cho giao điểm sắc nét chuẩn SGK!
+      const _isEdgeDashed = (e) => {
+        if (e.style === "dashed") return true;
+        if (e.style === "solid") return false;
         const ek = e.a < e.b ? `${e.a}|${e.b}` : `${e.b}|${e.a}`;
-        let dashed = false;
-        if (e.style === "dashed") dashed = true;
-        else if (e.style === "auto" && GEO_STATE.mode === "3d" && GEO_STATE.autoHidden) {
-          dashed = !(edgeVisibleCount[ek] > 0) && GEO_STATE.faces.some(f => f.structural);
+        return GEO_STATE.mode === "3d" && GEO_STATE.autoHidden && !(edgeVisibleCount[ek] > 0) && GEO_STATE.faces.some(f => f.structural);
+      };
+      const _drawPass = (wantDashed) => {
+        for (const e of GEO_STATE.edges) {
+          const p1 = proj[e.a], p2 = proj[e.b];
+          if (!p1 || !p2) continue;
+          const d = _isEdgeDashed(e);
+          if (d !== wantDashed) continue;
+          ctx.save();
+          ctx.lineCap = "round";
+          ctx.strokeStyle = bw ? "#000000" : (e.color || ink);
+          ctx.lineWidth = e.extra ? 2.0 : (d ? 1.25 : 1.75);
+          ctx.setLineDash(d ? [6, 4] : []);
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+          ctx.restore();
         }
-        ctx.save();
-        ctx.strokeStyle = bw ? "#000000" : (e.color || ink);
-        ctx.lineWidth = e.extra ? 2.2 : (dashed ? 1.45 : 2.0);
-        ctx.setLineDash(dashed ? [7, 5] : []);
-        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-        ctx.restore();
+      };
+      _drawPass(true);
+      _drawPass(false);
+
+      // Vẽ gạch đánh dấu trung điểm chuẩn SGK (nét ngắn vuông góc ở giữa 2 nửa đoạn)
+      for (let mi = 0; mi < GEO_STATE.midMarks.length; mi++) {
+        const mm = GEO_STATE.midMarks[mi];
+        const P1 = proj[mm.p1], P2 = proj[mm.p2], M = proj[mm.mid];
+        if (!P1 || !P2 || !M) continue;
+        const tickCount = (mi % 2) + 1; // xen kẽ 1 gạch / 2 gạch cho dễ phân biệt
+        [[P1, M], [M, P2]].forEach(([A, B]) => {
+          const dx = B.x - A.x, dy = B.y - A.y;
+          const len = Math.hypot(dx, dy);
+          if (len < 12) return;
+          const nx = -dy / len * 5, ny = dx / len * 5;
+          const ux = dx / len, uy = dy / len;
+          const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+          ctx.save(); ctx.strokeStyle = bw ? "#000000" : "#1d4ed8"; ctx.lineWidth = 1.4;
+          for (let ti = 0; ti < tickCount; ti++) {
+            const off = (ti - (tickCount - 1) / 2) * 4;
+            ctx.beginPath();
+            ctx.moveTo(mx + ux * off - nx, my + uy * off - ny);
+            ctx.lineTo(mx + ux * off + nx, my + uy * off + ny);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
       }
 
+      GEO_STATE.labelScreenPos = {};
       // Vẽ điểm & nhãn (Times New Roman in nghiêng chuẩn SGK!)
       const allKeys = Object.keys(proj);
       let midX = 0, midY = 0;
@@ -5050,18 +5157,20 @@ Quy tắc:
         const p = proj[k];
         ctx.save();
         ctx.fillStyle = bw ? "#000000" : "#0f172a";
-        ctx.beginPath(); ctx.arc(p.x, p.y, 3.3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2); ctx.fill();
         if (GEO_STATE.showLabels) {
           let dx = p.x - midX, dy = p.y - midY;
           const d = Math.hypot(dx, dy) || 1;
-          const ox = (dx / d) * 15, oy = (dy / d) * 15;
-          ctx.font = "italic bold 16px 'Times New Roman', serif";
+          const dragOff = GEO_STATE.labelOffsets[k] || [0, 0];
+          const lx = p.x + (dx / d) * 16 + dragOff[0];
+          const ly = p.y + (dy / d) * 16 + dragOff[1];
+          GEO_STATE.labelScreenPos[k] = { x: lx, y: ly };
+          ctx.font = "italic bold 15px 'Times New Roman', serif";
           ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          // Viền trắng nhỏ dưới chữ giúp không bị cạnh cắt đè
-          ctx.lineWidth = 4; ctx.strokeStyle = "#ffffff";
-          ctx.strokeText(k, p.x + ox, p.y + oy);
+          ctx.lineWidth = 2.6; ctx.strokeStyle = "#ffffff";
+          ctx.strokeText(k, lx, ly);
           ctx.fillStyle = bw ? "#000000" : "#0f172a";
-          ctx.fillText(k, p.x + ox, p.y + oy);
+          ctx.fillText(k, lx, ly);
         }
         ctx.restore();
       }
